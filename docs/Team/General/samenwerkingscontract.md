@@ -1,7 +1,7 @@
 ### Samenwerkingscontract
 
 ## Namen van de projectleden
-1. Jaden Kasimberg
+1. Jaden Kasimbeg
 2. Jody Sowidjojo
 3. Jaydan Lynch
 4. Kyran
