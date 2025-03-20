@@ -334,7 +334,6 @@ public class DutchElectionProcessor<E> {
 
             while (parser.getLocalName().equals(CONTEST)) {
                 int contestId = 0;
-                int totalVotes = 0;
                 String contestName = null;
 
                 if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
@@ -346,6 +345,28 @@ public class DutchElectionProcessor<E> {
                     }
                     parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
                 }
+                if (parser.findBeginTag(TOTAL_VOTES)) {
+                    while (parser.getLocalName().equals(SELECTION)) {
+                        int partyId = 0;
+                        String partyName = null;
+                        int candidateId = -1;
+                        int votes = 0;
+
+
+                        while (parser.getLocalName().equals(SELECTION)) {
+                            parser.next();
+                            switch (parser.getLocalName()) {
+                                case AFFILIATION_IDENTIFIER:
+                                    partyId = parser.getIntegerAttributeValue(null, ID, 0);
+                                    partyName = parser.getElementText();
+                                    parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
+                                    break;
+                            }
+                        }
+
+                    }
+                }
+
             }
         }
     }
