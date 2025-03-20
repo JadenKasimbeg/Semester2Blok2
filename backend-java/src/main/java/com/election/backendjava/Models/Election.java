@@ -1,4 +1,4 @@
-package com.election.backendjava.Utils;
+package com.election.backendjava.Models;
 
 import java.util.Map;
 
