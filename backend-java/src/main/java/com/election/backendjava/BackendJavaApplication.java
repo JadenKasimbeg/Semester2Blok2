@@ -2,7 +2,7 @@ package com.election.backendjava;
 
 import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
-import com.election.backendjava.Models.Election;
+import com.election.backendjava.Utils.Election;
 import com.election.backendjava.Utils.PathUtils;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
