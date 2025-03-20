@@ -1,6 +1,7 @@
 package com.election.backendjava.Utils;
 
-import com.election.backendjava.Utils.Transformer;
+//import com.election.backendjava.Utils.Transformer;
+import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
@@ -10,6 +11,7 @@ import java.util.Map;
  * <br>
  * <b>Please do NOT include this code in you project!</b>
  */
+@Component
 public class DutchElectionTransformer implements Transformer<Election> {
     private final Election election = new Election();
 
