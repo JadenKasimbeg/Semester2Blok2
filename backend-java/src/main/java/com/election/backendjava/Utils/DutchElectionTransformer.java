@@ -33,10 +33,22 @@ public class DutchElectionTransformer implements Transformer<Election> {
         System.out.printf("Found affiliation information: %s\n", affiliationData);
     }
 
+
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
         election.data = candidateData;
         System.out.printf("Found candidate information: %s\n", candidateData);
+    }
+
+    /**
+     *
+     * @param constituencyVoteData a {@code Map} containing information about the election, contest, affiliation and the
+     *                            candidates/parties.
+     */
+    @Override
+    public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
+        election.data = constituencyVoteData;
+        System.out.printf("Found consistency vote information: %s\n", constituencyVoteData);
     }
 
     @Override

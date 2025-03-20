@@ -63,6 +63,7 @@ public class DutchElectionProcessor<E> {
      The tag names on the contest level within the XML files which are also used as keys in the maps when calling
      the methods of the transformer.
      */
+    public static final String CONTESTS = "Contests";
     public static final String CONTEST = "Contest";
     public static final String CONTEST_IDENTIFIER = "ContestIdentifier";
     public static final String CONTEST_NAME = "ContestName";
@@ -97,6 +98,7 @@ public class DutchElectionProcessor<E> {
     public static final String SELECTION = "Selection";
     public static final String REPORTING_UNIT_VOTES = "ReportingUnitVotes";
     public static final String VALID_VOTES = "ValidVotes";
+    public static final String TOTAL_VOTES = "TotalVotes";
     public static final String ZIPCODE = "ZipCode"; // For convenience, is used as a key in the data-maps.
 
     // Used internally
@@ -107,6 +109,7 @@ public class DutchElectionProcessor<E> {
     /**
      * Creates a new instance that will use the provided transformer for transforming the data into the
      * application specific models.
+     *
      * @param transformer the {@link Transformer} that will take care of transforming the data into the application
      *                    specific models.
      */
@@ -121,12 +124,13 @@ public class DutchElectionProcessor<E> {
      * <pre>
      * NOTE: It assumes that there are <b>NO</b> whitespace characters between the tags other than within text values!
      * </pre>
+     *
      * @param electionId the identifier for the of the files that should be processed, for example <i>TK2023</i>.
      * @param folderName The name of the folder that contains the files containing the election data.
      * @return returns the result as defined by the {@link Transformer#retrieve()} method.
-     * @throws IOException in case something goes wrong while reading the file.
+     * @throws IOException        in case something goes wrong while reading the file.
      * @throws XMLStreamException when a file has not the expected format. One example is a file that has been formatted
-     * for better readability.
+     *                            for better readability.
      */
     public E processResults(String electionId, String folderName) throws IOException, XMLStreamException {
         LOG.info("Loading election data from %s".formatted(folderName));
@@ -140,6 +144,12 @@ public class DutchElectionProcessor<E> {
             XMLParser parser = new XMLParser(new FileInputStream(electionFile.toString()));
             processElection(electionData, parser);
             processContest(electionData, parser);
+        }
+
+        for (Path votesPerConstituencyFile : PathUtils.findFilesToScan(folderName, "Telling_%s_kieskring".formatted(electionId))) {
+            LOG.fine("Found: %s".formatted(votesPerConstituencyFile));
+            XMLParser parser = new XMLParser(new FileInputStream(votesPerConstituencyFile.toString()));
+            processElection(electionData, parser);
         }
 
         for (Path votesPerReportingStationFile : PathUtils.findFilesToScan(folderName, "Telling_%s_gemeente".formatted(electionId))) {
@@ -316,6 +326,27 @@ public class DutchElectionProcessor<E> {
             }
 
             parser.findAndAcceptEndTag(CONTEST);
+        }
+    }
+
+    private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        if (parser.findBeginTag(CONTESTS)) {
+
+            while (parser.getLocalName().equals(CONTEST)) {
+                int contestId = 0;
+                int totalVotes = 0;
+                String contestName = null;
+
+                if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
+                    contestId = parser.getIntegerAttributeValue(null, ID, 0);
+
+                    if (parser.findBeginTag(CONTEST_NAME)) {
+                        contestName = parser.getElementText();
+                        parser.findAndAcceptEndTag(CONTEST_NAME);
+                    }
+                    parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
+                }
+            }
         }
     }
 
