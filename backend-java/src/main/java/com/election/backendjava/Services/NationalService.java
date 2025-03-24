@@ -5,10 +5,7 @@ import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,14 +27,20 @@ public class NationalService {
         Election election = transformer.retrieve();
         List<Map<String, Object>> results = new ArrayList<>();
 
+        Set<String> seen = new HashSet<>();
+
         for (var contest : election.getContests()) {
             for (var party : contest.getAffiliations()) {
-                Map<String,Object> partyData = new HashMap<>();
+                if (seen.contains(party.getRegisteredName())) continue;
+                seen.add(party.getRegisteredName());
+
+                Map<String, Object> partyData = new HashMap<>();
                 partyData.put("partyName", party.getRegisteredName());
                 partyData.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
                 results.add(partyData);
             }
         }
+
 
 //        Sort parties by highest votes first
         return results.stream()
