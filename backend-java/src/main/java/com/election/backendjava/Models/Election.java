@@ -34,4 +34,13 @@ public class Election {
     public void setElectionId(String electionId) {
         this.electionId = electionId;
     }
+
+    public void setName(String electionName) {
+    }
+
+    public void setCategory(String electionCategory) {
+    }
+
+    public void setDate(String electionDate) {
+    }
 }

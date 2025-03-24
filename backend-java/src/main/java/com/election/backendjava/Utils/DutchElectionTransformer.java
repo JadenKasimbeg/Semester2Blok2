@@ -69,9 +69,17 @@ public class DutchElectionTransformer implements Transformer<Election> {
     @Override
     public void registerVotes(Map<String, String> votesData) {
         String partyId = votesData.get("AFFILIATION_IDENTIFIER");
-        int votes = Integer.parseInt(votesData.get("VALID_VOTES"));
+        String votesStr = votesData.get("VALID_VOTES");
         String municipality = votesData.get("MUNICIPALITY_NAME");
         String province = votesData.get("PROVINCE_NAME");
+
+        int votes;
+        try {
+            votes = Integer.parseInt(votesStr);
+        } catch (NumberFormatException e) {
+//            System.out.println("Skipping vote registration: invalid number for party " + partyId + " → " + votesStr);
+            return;
+        }
 
         if (partyMap.containsKey(partyId)) {
             Affiliation party = partyMap.get(partyId);
@@ -79,7 +87,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
             party.addVotes(province, votes);
             party.addVotes(municipality, votes);
         }
+
+        System.out.printf("Registered votes for party %s: %d%n", partyId, votes);
     }
+
 
     @Override
     public Election retrieve() {

@@ -2,7 +2,7 @@ package com.election.backendjava;
 
 import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
-import com.election.backendjava.Utils.Election;
+import com.election.backendjava.Models.Election;
 import com.election.backendjava.Utils.PathUtils;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,9 +11,9 @@ import org.springframework.context.annotation.ComponentScan;
 
 import javax.xml.stream.XMLStreamException;
 import java.io.IOException;
+import java.util.Arrays;
 
 @SpringBootApplication
-@ComponentScan(basePackages = "com.election.backendjava.Utils")
 public class BackendJavaApplication {
 
 	public static void main(String[] args) throws XMLStreamException, IOException {
@@ -33,6 +33,10 @@ public class BackendJavaApplication {
 
 			System.out.println("All the files are processed.\n");
 			System.out.println(election);
+
+			System.out.println("Beans loaded:");
+			Arrays.stream(context.getBeanDefinitionNames()).forEach(System.out::println);
+
 		}
 	}
 
