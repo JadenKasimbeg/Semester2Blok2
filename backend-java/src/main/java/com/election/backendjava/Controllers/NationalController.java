@@ -1,15 +1,24 @@
 package com.election.backendjava.Controllers;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.election.backendjava.Services.NationalService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/national")
 public class NationalController {
 
-    @GetMapping
-    public String testEndpoint() {
-        return "Hello World!";
+    private final NationalService nationalService;
+
+    public NationalController(NationalService nationalService) {
+        this.nationalService = nationalService;
+    }
+
+    @GetMapping("/parties")
+    public List<Map<String, Object>> getParties(@RequestParam(defaultValue = "national") String level) {
+        return nationalService.getPartiesWithVotes(level);
     }
 }
+
