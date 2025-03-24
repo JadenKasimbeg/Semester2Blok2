@@ -46,8 +46,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerAffiliation(Map<String, String> affiliationData) {
-        String partyId = affiliationData.get("AFFILIATION_IDENTIFIER");
-        String registeredName = affiliationData.get("REGISTERED_NAME");
+        String partyId = affiliationData.get("AffiliationIdentifier");
+        String registeredName = affiliationData.get("RegisteredName");
         String contestId = affiliationData.get("CONTEST_IDENTIFIER");
 
         // Only add party if not already present
@@ -58,24 +58,29 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
 
-        System.out.printf("Found affiliation information: %s\n", affiliationData);
+
+        Affiliation party = new Affiliation(partyId, registeredName);
+        partyMap.put(partyId, party);
+
+//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
-        System.out.printf("Found candidate information: %s\n", candidateData);
+//        System.out.printf("Found candidate information: %s\n", candidateData);
     }
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
-        String partyId = votesData.get("AFFILIATION_IDENTIFIER");
-        String votesStr = votesData.get("VALID_VOTES");
+        String partyId = votesData.get("AffiliationIdentifier");
+        String votesStr = votesData.get("ValidVotes");
         String municipality = votesData.get("MUNICIPALITY_NAME");
         String province = votesData.get("PROVINCE_NAME");
 
         int votes;
         try {
             votes = Integer.parseInt(votesStr);
+
         } catch (NumberFormatException e) {
 //            System.out.println("Skipping vote registration: invalid number for party " + partyId + " → " + votesStr);
             return;
@@ -88,12 +93,18 @@ public class DutchElectionTransformer implements Transformer<Election> {
             party.addVotes(municipality, votes);
         }
 
-        System.out.printf("Registered votes for party %s: %d%n", partyId, votes);
+//        if (votes > 0) {
+//            System.out.printf("✅ Registered votes for party %s: %d%n", partyId, votes);
+//        }
     }
 
 
     @Override
     public Election retrieve() {
         return election;
+    }
+
+    public Map<String, Affiliation> getPartyMap() {
+        return this.partyMap;
     }
 }

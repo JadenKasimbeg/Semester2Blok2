@@ -1,5 +1,6 @@
 package com.election.backendjava.Services;
 
+import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Election;
 import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
@@ -24,28 +25,24 @@ public class NationalService {
      */
 
     public List<Map<String, Object>> getPartiesWithVotes(String level) {
-        Election election = transformer.retrieve();
         List<Map<String, Object>> results = new ArrayList<>();
+        Election election = transformer.retrieve();
 
-        Set<String> seen = new HashSet<>();
+        // ✅ Access the real partyMap where votes are actually stored
+        Map<String, Affiliation> partyMap = transformer.getPartyMap(); // Create getter if needed
 
-        for (var contest : election.getContests()) {
-            for (var party : contest.getAffiliations()) {
-                if (seen.contains(party.getRegisteredName())) continue;
-                seen.add(party.getRegisteredName());
+        for (Map.Entry<String, Affiliation> entry : partyMap.entrySet()) {
+            Affiliation party = entry.getValue();
 
-                Map<String, Object> partyData = new HashMap<>();
-                partyData.put("partyName", party.getRegisteredName());
-                partyData.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
-                results.add(partyData);
-            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("partyName", party.getRegisteredName());
+            data.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
+
+            results.add(data);
         }
 
-
-//        Sort parties by highest votes first
         return results.stream()
                 .sorted((a, b) -> Integer.compare((int) b.get("votes"), (int) a.get("votes")))
                 .collect(Collectors.toList());
-
     }
 }
