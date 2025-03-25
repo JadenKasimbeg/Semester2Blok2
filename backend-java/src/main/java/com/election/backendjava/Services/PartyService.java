@@ -2,7 +2,6 @@ package com.election.backendjava.Services;
 
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Election;
-import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.stereotype.Service;
 
@@ -10,10 +9,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class NationalService {
+public class PartyService {
     private final DutchElectionTransformer transformer;
 
-    public NationalService(DutchElectionTransformer transformer) {
+    public PartyService(DutchElectionTransformer transformer) {
         this.transformer = transformer;
     }
 
