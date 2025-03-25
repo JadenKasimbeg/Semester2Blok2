@@ -28,16 +28,18 @@ public class BackendJavaApplication {
 
 		if(resourcePath == null || resourcePath.isEmpty()) {
 			throw new IllegalArgumentException("elections resource path is null or empty");
-		} else {
-			Election election = electionProcessor.processResults("TK2023", resourcePath);
-
-			System.out.println("All the files are processed.\n");
-			System.out.println(election);
-
-			System.out.println("Beans loaded:");
-			Arrays.stream(context.getBeanDefinitionNames()).forEach(System.out::println);
-
 		}
+
+
+		Election election = electionProcessor.processResults("TK2023", resourcePath);
+
+		System.out.println("All the files are processed.\n");
+		System.out.println(election);
+
+		System.out.println("Beans loaded:");
+		Arrays.stream(context.getBeanDefinitionNames()).forEach(System.out::println);
+
+
 	}
 
 }
