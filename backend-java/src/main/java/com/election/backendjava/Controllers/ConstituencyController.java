@@ -1,0 +1,28 @@
+package com.election.backendjava.Controllers;
+
+import com.election.backendjava.Models.Constituency;
+import com.election.backendjava.Services.ConstituencyService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/constituency")
+public class ConstituencyController {
+
+    private final ConstituencyService constituencyService;
+
+    public ConstituencyController(ConstituencyService constituencyService) {
+        this.constituencyService = constituencyService;
+    }
+
+//    @GetMapping
+//    public List<Constituency> getAll() {
+//        return constituencyService.getConstituencyVotes();
+//    }
+
+}
