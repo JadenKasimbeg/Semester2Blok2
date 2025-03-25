@@ -29,7 +29,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         election.setCategory(electionData.get("ELECTION_CATEGORY"));
         election.setDate(electionData.get("ELECTION_DATE"));
 
-        System.out.printf("Found election information: %s\n", electionData);
+//        System.out.printf("Found election information: %s\n", electionData);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         contestMap.putIfAbsent(contestId, new Contest(contestId, name));
         election.addContest(contestMap.get(contestId));
 
-        System.out.printf("Found contest information: %s\n", contestData);
+//        System.out.printf("Found contest information: %s\n", contestData);
     }
 
     @Override
@@ -58,10 +58,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
 
-
-        Affiliation party = new Affiliation(partyId, registeredName);
-        partyMap.put(partyId, party);
-
 //        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
@@ -72,31 +68,27 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
-        String partyId = votesData.get("AffiliationIdentifier");
-        String votesStr = votesData.get("ValidVotes");
-        String municipality = votesData.get("MUNICIPALITY_NAME");
-        String province = votesData.get("PROVINCE_NAME");
-
-        int votes;
-        try {
-            votes = Integer.parseInt(votesStr);
-
-        } catch (NumberFormatException e) {
-//            System.out.println("Skipping vote registration: invalid number for party " + partyId + " → " + votesStr);
+        String electionDate = votesData.get("ElectionDate");
+        if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
         }
 
-        if (partyMap.containsKey(partyId)) {
-            Affiliation party = partyMap.get(partyId);
-            party.addVotes("national", votes);
-            party.addVotes(province, votes);
-            party.addVotes(municipality, votes);
-        }
+        String votesStr = votesData.get("ValidVotes");
+        String partyId = votesData.get("AffiliationIdentifier");
 
-//        if (votes > 0) {
-//            System.out.printf("✅ Registered votes for party %s: %d%n", partyId, votes);
-//        }
+        try {
+            int votes = Integer.parseInt(votesStr);
+
+            if (partyMap.containsKey(partyId)) {
+                Affiliation party = partyMap.get(partyId);
+                party.addVotes("national", votes);
+            }
+
+        } catch (NumberFormatException e) {
+//            System.out.printf("⚠️ Could not parse votes: '%s'%n", votesStr);
+        }
     }
+
 
 
     @Override
