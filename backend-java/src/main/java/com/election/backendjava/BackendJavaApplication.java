@@ -13,7 +13,6 @@ import javax.xml.stream.XMLStreamException;
 import java.io.IOException;
 
 @SpringBootApplication
-@ComponentScan(basePackages = "com.election.backendjava.Utils")
 public class BackendJavaApplication {
 
 	public static void main(String[] args) throws XMLStreamException, IOException {
