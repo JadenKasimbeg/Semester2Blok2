@@ -100,7 +100,7 @@ public class DutchElectionProcessor<E> {
     public static final String REPORTING_UNIT_VOTES = "ReportingUnitVotes";
     public static final String VALID_VOTES = "ValidVotes";
     public static final String VALID_PARTY_VOTES = "ValidPartyVotes";
-    public static final String TOTAL_VOTES = "TotalVotes";
+    public static final String VALID_CANDIDATE_VOTES = "ValidCandidateVotes";
     public static final String ZIPCODE = "ZipCode"; // For convenience, is used as a key in the data-maps.
 
     // Used internally
@@ -333,6 +333,7 @@ public class DutchElectionProcessor<E> {
     }
 
     private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        Map<String, String> constituencyVotesData = new HashMap<>(electionData);
         if (parser.findBeginTag(CONTEST)) {
             int contestId = 0;
             String contestName = null;
@@ -340,7 +341,6 @@ public class DutchElectionProcessor<E> {
 
             if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
                 contestId = parser.getIntegerAttributeValue(null, ID, 0);
-//                System.out.println("DEBUG Found Contest shit");
 
                 if (parser.findBeginTag(CONTEST_NAME)) {
                     contestName = parser.getElementText().trim();
@@ -349,11 +349,7 @@ public class DutchElectionProcessor<E> {
                 parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
             }
 
-//            System.out.println("DEBUG: Found Contest - ID: " + contestId + ", Name: " + contestName);
-
-
             while (parser.findBeginTag(SELECTION)) {
-//                System.out.println("DEBUG Found SELECTION shit");
                 parser.next();
                 int affiliationId = 0;
                 int candidateId = 0;
@@ -367,63 +363,46 @@ public class DutchElectionProcessor<E> {
 
                         if (parser.findBeginTag(REGISTERED_NAME)) {
                             registeredName = parser.getElementText().trim();
+                            constituencyVotesData.put(REGISTERED_NAME, registeredName);
                             parser.findAndAcceptEndTag(REGISTERED_NAME);
-//                            System.out.println("Found Registered Name: " + registeredName + "PartyId: " + affiliationId);
                         }
                         parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
 
                         if (parser.findBeginTag(VALID_VOTES)) {
                             partyVotes = Integer.parseInt(parser.getElementText().trim());
                             parser.findAndAcceptEndTag(VALID_VOTES);
-//                            System.out.println("Found Registered Name: " + registeredName + "PartyId: " + affiliationId + "PartyVotes: " + votes);
                         }
                         break;
 
                     case CANDIDATE:
                         if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
                             candidateId = parser.getIntegerAttributeValue(null, ID, 0);
-//                            System.out.println("Found Candidate Id: " + candidateId);
                         }
+
                         parser.findAndAcceptEndTag(CANDIDATE);
 
                         if (parser.findBeginTag(VALID_VOTES)) {
                             candidateVotes = Integer.parseInt(parser.getElementText().trim());
                             parser.findAndAcceptEndTag(VALID_VOTES);
-//                            System.out.println("Found Candidate Id: " + candidateId + "CandidateVotes: " + votes);
                         }
                         break;
                     default:
                         LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
                 }
 
-                if (affiliationId > 0) {
-                    Map<String, String> partyVoteData = new HashMap<>(electionData);
-                    partyVoteData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-                    if (contestName != null) {
-                        partyVoteData.put(CONTEST_NAME, contestName);
-                    }
-                    if (registeredName != null) {
-                        partyVoteData.put(REGISTERED_NAME, registeredName);
-                    }
-                    partyVoteData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
-                    partyVoteData.put(VALID_VOTES, String.valueOf(partyVotes));
 
-                    transformer.registerConstituencyVotes(partyVoteData);
-//                    System.out.println("DEBUG: Stored Party Votes: " + partyVoteData);
+                if (affiliationId > 0 || candidateId >= 0 || candidateVotes >= 0) {
+
+                    constituencyVotesData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
+                    constituencyVotesData.put(CONTEST_NAME, contestName);
+                    constituencyVotesData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
+                    constituencyVotesData.put(VALID_PARTY_VOTES, String.valueOf(partyVotes));
+                    constituencyVotesData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
+                    constituencyVotesData.put(VALID_CANDIDATE_VOTES, String.valueOf(candidateVotes));
+
+                    transformer.registerConstituencyVotes(constituencyVotesData);
                 }
 
-                if (candidateId > 0 && candidateVotes > 0) {
-                    Map<String, String> candidateVoteData = new HashMap<>(electionData);
-                    candidateVoteData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-                    if (contestName != null) {
-                        candidateVoteData.put(CONTEST_NAME, contestName);
-                    }
-                    candidateVoteData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
-                    candidateVoteData.put(VALID_VOTES, String.valueOf(candidateVotes));
-
-                    transformer.registerConstituencyVotes(candidateVoteData);
-//                    System.out.println("DEBUG: Stored Candidate Votes: " + candidateVoteData);
-                }
             }
             parser.findAndAcceptEndTag(SELECTION);
 
