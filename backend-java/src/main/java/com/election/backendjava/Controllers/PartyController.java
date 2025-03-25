@@ -1,6 +1,6 @@
 package com.election.backendjava.Controllers;
 
-import com.election.backendjava.Services.NationalService;
+import com.election.backendjava.Services.PartyService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -8,11 +8,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/national")
-public class NationalController {
+public class PartyController {
 
-    private final NationalService nationalService;
+    private final PartyService nationalService;
 
-    public NationalController(NationalService nationalService) {
+    public PartyController(PartyService nationalService) {
         this.nationalService = nationalService;
     }
 
