@@ -1,24 +1,23 @@
 package com.election.backendjava.Models;
 
 public class Municipality {
-    private int municipalityId;
-    private int partyId;
+    private String contestId;
+    private String partyId;
     private int totalVotes;
     private String candidateName;
 
-
-    public Municipality(int municipalityId, int partyId, int totalVotes, String candidateName) {
-        this.municipalityId = municipalityId;
+    public Municipality(String contestId, String partyId, int totalVotes, String candidateName) {
+        this.contestId = contestId;
         this.partyId = partyId;
         this.totalVotes = totalVotes;
         this.candidateName = candidateName;
     }
 
-    public int getMunicipalityId() {
-        return municipalityId;
+    public String getContestId() {
+        return contestId;
     }
 
-    public int getPartyId() {
+    public String getPartyId() {
         return partyId;
     }
 
