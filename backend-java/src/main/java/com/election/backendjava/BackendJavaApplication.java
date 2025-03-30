@@ -7,7 +7,9 @@ import com.election.backendjava.Utils.PathUtils;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.xml.stream.XMLStreamException;
 import java.io.IOException;
@@ -30,7 +32,6 @@ public class BackendJavaApplication {
 			throw new IllegalArgumentException("elections resource path is null or empty");
 		}
 
-
 		Election election = electionProcessor.processResults("TK2023", resourcePath);
 
 		System.out.println("All the files are processed.\n");
@@ -38,8 +39,19 @@ public class BackendJavaApplication {
 
 		System.out.println("Beans loaded:");
 		Arrays.stream(context.getBeanDefinitionNames()).forEach(System.out::println);
-
-
 	}
 
+	// 🔧 Add this bean inside the class (outside the main method)
+	@Bean
+	public WebMvcConfigurer corsConfigurer() {
+		return new WebMvcConfigurer() {
+			@Override
+			public void addCorsMappings(CorsRegistry registry) {
+				registry.addMapping("/**")
+						.allowedOrigins("http://localhost:5173")
+						.allowedMethods("GET", "POST", "PUT", "DELETE")
+						.allowedHeaders("*");
+			}
+		};
+	}
 }
