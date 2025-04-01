@@ -89,6 +89,26 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     @Override
+    public void registerVotesMunicipal(Map<String, String> votesData){
+        String electionDate = votesData.get("ElectionDate");
+        if (electionDate == null || !electionDate.startsWith("2023")) {
+            return;
+        }
+        String votesStr = votesData.get("ValidVotes");
+        String partyId = votesData.get("AffiliationIdentifier");
+
+        try {
+            int votes = Integer.parseInt(votesStr);
+            if (partyMap.containsKey(partyId)) {
+                Affiliation party = partyMap.get(partyId);
+                party.addVotes("municipal", votes);
+            }
+        } catch (NumberFormatException e) {
+
+        }
+    }
+
+    @Override
     public Election retrieve() {
         return election;
     }
