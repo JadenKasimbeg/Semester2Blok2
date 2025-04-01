@@ -1,6 +1,5 @@
 package com.election.backendjava.Utils;
 
-//import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
@@ -58,7 +57,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
 
-//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
+//        System.out.printf("Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
@@ -85,11 +84,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
             }
 
         } catch (NumberFormatException e) {
-//            System.out.printf("⚠️ Could not parse votes: '%s'%n", votesStr);
+//            System.out.printf("Could not parse votes: '%s'%n", votesStr);
         }
     }
-
-
 
     @Override
     public Election retrieve() {
