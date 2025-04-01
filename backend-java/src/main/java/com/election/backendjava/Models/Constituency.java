@@ -3,31 +3,31 @@ package com.election.backendjava.Models;
 import java.util.Date;
 
 public class Constituency {
-    private String electionCatogery;
-    private String registeredName;
-    private String contestName;
-    private int validPartyVotes;
-    private String electionName;
-    private int electionIdentifier;
-    private int affiliationIdentifier;
-    private int contestIdentifier;
-    private int validCandidateVotes;
-    private Date ElectionDate;
-    private int candidateIdentifier;
+    private final String electionCategory;
+    private final String registeredName;
+    private final String contestName;
+    private final int validPartyVotes;
+    private final String electionName;
+    private final String electionIdentifier;
+    private final int affiliationIdentifier;
+    private final int contestIdentifier;
+    private final int validCandidateVotes;
+    private final String ElectionDate;
+    private final int candidateIdentifier;
 
 
-    public Constituency(String electionCatogery,
+    public Constituency(String electionCategory,
                         String registeredName,
                         String contestName,
                         int validPartyVotes,
                         String electionName,
-                        int electionIdentifier,
+                        String electionIdentifier,
                         int affiliationIdentifier,
                         int contestIdentifier,
                         int validCandidateVotes,
-                        Date electionDate,
+                        String electionDate,
                         int candidateIdentifier) {
-        this.electionCatogery = electionCatogery;
+        this.electionCategory = electionCategory;
         this.registeredName = registeredName;
         this.contestName = contestName;
         this.validPartyVotes = validPartyVotes;
@@ -40,8 +40,8 @@ public class Constituency {
         this.candidateIdentifier = candidateIdentifier;
     }
 
-    public String getElectionCatogery() {
-        return electionCatogery;
+    public String getElectionCategory() {
+        return electionCategory;
     }
 
     public String getRegisteredName() {
@@ -60,7 +60,7 @@ public class Constituency {
         return electionName;
     }
 
-    public int getElectionIdentifier() {
+    public String getElectionIdentifier() {
         return electionIdentifier;
     }
 
@@ -76,7 +76,7 @@ public class Constituency {
         return validCandidateVotes;
     }
 
-    public Date getElectionDate() {
+    public String getElectionDate() {
         return ElectionDate;
     }
 
