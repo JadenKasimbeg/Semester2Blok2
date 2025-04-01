@@ -325,6 +325,16 @@ public class DutchElectionProcessor<E> {
         }
     }
 
+    //TODO alle tags toevoegen wat nodig is om data gemeentelijk niveau te wijzen en het linken met de transformer
+    private void processVotesMunicipal(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        Map<String, String> municipalityData = new HashMap<>(electionData);
+
+        if (parser.findBeginTag(CONTEST)) {
+
+
+        }
+    }
+
     //KIJK WELKE STEMBUREAU NAAM EN POSTCODE
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
