@@ -77,5 +77,8 @@ public interface Transformer<E> {
      * Returns an instance that encapsulates all the registered data about the election.
      * @return an instance that encapsulates all the data for an election.
      */
+
+    void registerVotesMunicipal(Map<String, String> votesMunicipalData);
+
     E retrieve();
 }
