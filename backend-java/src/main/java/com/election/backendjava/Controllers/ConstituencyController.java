@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/constituency")
+@RequestMapping("/constituency")     
 public class ConstituencyController {
 
     private final ConstituencyService constituencyService;
@@ -20,9 +20,9 @@ public class ConstituencyController {
         this.constituencyService = constituencyService;
     }
 
-//    @GetMapping
-//    public List<Constituency> getAll() {
-//        return constituencyService.getConstituencyVotes();
-//    }
+    @GetMapping("")
+    public List<Constituency> getAll() {
+        return constituencyService.getConstituencyVotes();
+    }
 
 }
