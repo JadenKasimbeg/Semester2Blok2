@@ -94,8 +94,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
         }
-        String votesStr = votesData.get("ValidVotes");
+        String contestId = votesData.get("ContestIdentifier");
         String partyId = votesData.get("AffiliationIdentifier");
+        String votesStr = votesData.get("ValidVotes");
+        String candidateId = votesData.get("CandidateIdentifier");
 
         try {
             int votes = Integer.parseInt(votesStr);
@@ -104,6 +106,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 party.addVotes("municipal", votes);
             }
         } catch (NumberFormatException e) {
+            System.out.print("gaat fout kill");
 
         }
     }
