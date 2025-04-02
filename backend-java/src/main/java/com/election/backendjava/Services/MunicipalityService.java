@@ -31,6 +31,8 @@ public class MunicipalityService {
             Map<String, Object> data = new HashMap<>();
             data.put("partyName", party.getRegisteredName());
             data.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
+            data.put("contests", party.getContestIds());
+            data.put("candidateVotes", party.getCandidateVotes());
 
             results.add(data);
         }
@@ -39,6 +41,4 @@ public class MunicipalityService {
                 .sorted((a, b) -> Integer.compare((int) b.get("votes"), (int) a.get("votes")))
                 .collect(Collectors.toList());
     }
-
-
 }
