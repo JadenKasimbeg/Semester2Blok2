@@ -104,7 +104,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
         election.data = constituencyVoteData;
 
-        System.out.printf("Found consistency vote information: %s\n", constituencyVoteData);
+//        System.out.printf("Found consistency vote information: %s\n", constituencyVoteData);
     }
 
     @Override
