@@ -45,6 +45,7 @@ import java.util.logging.Logger;
  */
 public class DutchElectionProcessor<E> {
     private static final Logger LOG = Logger.getLogger(DutchElectionProcessor.class.getName());
+    private static final String TOTAL_VOTES = "TotalVotes";
     private final Transformer<E> transformer;
 
     // Common attribute name that is use on multiple tags.
@@ -334,6 +335,7 @@ public class DutchElectionProcessor<E> {
 
     private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         Map<String, String> constituencyVotesData = new HashMap<>(electionData);
+
         if (parser.findBeginTag(CONTEST)) {
             int contestId = 0;
             String contestName = null;
@@ -349,63 +351,70 @@ public class DutchElectionProcessor<E> {
                 parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
             }
 
-            while (parser.findBeginTag(SELECTION)) {
-                parser.next();
-                int affiliationId = 0;
-                int candidateId = 0;
-                String registeredName = null;
-                int partyVotes = 0;
-                int candidateVotes = 0;
+            if (parser.findBeginTag(TOTAL_VOTES)) {
 
-                switch (parser.getLocalName()) {
-                    case AFFILIATION_IDENTIFIER:
-                        affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
+                while (parser.findBeginTag(SELECTION)) {
+                    parser.next();
+                    int affiliationId = 0;
+                    int candidateId = 0;
+                    String registeredName = null;
+                    int partyVotes = 0;
+                    int candidateVotes = 0;
 
-                        if (parser.findBeginTag(REGISTERED_NAME)) {
-                            registeredName = parser.getElementText().trim();
-                            constituencyVotesData.put(REGISTERED_NAME, registeredName);
-                            parser.findAndAcceptEndTag(REGISTERED_NAME);
-                        }
-                        parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
+                    switch (parser.getLocalName()) {
+                        case AFFILIATION_IDENTIFIER:
+                            affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
 
-                        if (parser.findBeginTag(VALID_VOTES)) {
-                            partyVotes = Integer.parseInt(parser.getElementText().trim());
-                            parser.findAndAcceptEndTag(VALID_VOTES);
-                        }
-                        break;
+                            if (parser.findBeginTag(REGISTERED_NAME)) {
+                                registeredName = parser.getElementText().trim();
+                                constituencyVotesData.put(REGISTERED_NAME, registeredName);
+                                parser.findAndAcceptEndTag(REGISTERED_NAME);
+                            }
+                            parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
 
-                    case CANDIDATE:
-                        if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                            candidateId = parser.getIntegerAttributeValue(null, ID, 0);
-                        }
+                            if (parser.findBeginTag(VALID_VOTES)) {
+                                partyVotes = Integer.parseInt(parser.getElementText().trim());
+                                parser.findAndAcceptEndTag(VALID_VOTES);
+                            }
+                            break;
 
-                        parser.findAndAcceptEndTag(CANDIDATE);
+                        case CANDIDATE:
+                            if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
+                                candidateId = parser.getIntegerAttributeValue(null, ID, 0);
+                            }
 
-                        if (parser.findBeginTag(VALID_VOTES)) {
-                            candidateVotes = Integer.parseInt(parser.getElementText().trim());
-                            parser.findAndAcceptEndTag(VALID_VOTES);
-                        }
-                        break;
-                    default:
-                        LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
+                            parser.findAndAcceptEndTag(CANDIDATE);
+
+                            if (parser.findBeginTag(VALID_VOTES)) {
+                                candidateVotes = Integer.parseInt(parser.getElementText().trim());
+                                parser.findAndAcceptEndTag(VALID_VOTES);
+                            }
+                            break;
+                        default:
+                            LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
+                    }
+
+
+                    if (affiliationId > 0 || candidateId >= 0 || candidateVotes >= 0) {
+
+                        constituencyVotesData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
+                        constituencyVotesData.put(CONTEST_NAME, contestName);
+                        constituencyVotesData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
+                        constituencyVotesData.put(VALID_PARTY_VOTES, String.valueOf(partyVotes));
+                        constituencyVotesData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
+                        constituencyVotesData.put(VALID_CANDIDATE_VOTES, String.valueOf(candidateVotes));
+
+                        transformer.registerConstituencyVotes(constituencyVotesData);
+                    }
+
                 }
-
-
-                if (affiliationId > 0 || candidateId >= 0 || candidateVotes >= 0) {
-
-                    constituencyVotesData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-                    constituencyVotesData.put(CONTEST_NAME, contestName);
-                    constituencyVotesData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
-                    constituencyVotesData.put(VALID_PARTY_VOTES, String.valueOf(partyVotes));
-                    constituencyVotesData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
-                    constituencyVotesData.put(VALID_CANDIDATE_VOTES, String.valueOf(candidateVotes));
-
-                    transformer.registerConstituencyVotes(constituencyVotesData);
-                }
-
+                parser.findAndAcceptEndTag(SELECTION);
             }
-            parser.findAndAcceptEndTag(SELECTION);
-
+            parser.findAndAcceptEndTag(TOTAL_VOTES);
+        }
+        // **Skip reportingunit als die voorkomt**
+        while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
+            parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
         }
         parser.findAndAcceptEndTag(CONTEST);
     }
