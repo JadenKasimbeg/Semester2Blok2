@@ -3,7 +3,12 @@
 </script>
 
 <template>
-
+  <div>
+    <h1>Hier is de homepage</h1>
+    <router-link to="/parties">
+      <button>Bekijk partijen</button>
+    </router-link>
+  </div>
 </template>
 
 <style scoped>
