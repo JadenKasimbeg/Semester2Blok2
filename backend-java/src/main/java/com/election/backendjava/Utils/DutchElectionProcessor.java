@@ -1,6 +1,5 @@
 package com.election.backendjava.Utils;
 
-import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -45,7 +44,6 @@ import java.util.logging.Logger;
  */
 public class DutchElectionProcessor<E> {
     private static final Logger LOG = Logger.getLogger(DutchElectionProcessor.class.getName());
-    private static final String TOTAL_VOTES = "TotalVotes";
     private final Transformer<E> transformer;
 
     // Common attribute name that is use on multiple tags.
@@ -65,7 +63,6 @@ public class DutchElectionProcessor<E> {
      The tag names on the contest level within the XML files which are also used as keys in the maps when calling
      the methods of the transformer.
      */
-    public static final String CONTESTS = "Contests";
     public static final String CONTEST = "Contest";
     public static final String CONTEST_IDENTIFIER = "ContestIdentifier";
     public static final String CONTEST_NAME = "ContestName";
@@ -100,8 +97,6 @@ public class DutchElectionProcessor<E> {
     public static final String SELECTION = "Selection";
     public static final String REPORTING_UNIT_VOTES = "ReportingUnitVotes";
     public static final String VALID_VOTES = "ValidVotes";
-    public static final String VALID_PARTY_VOTES = "ValidPartyVotes";
-    public static final String VALID_CANDIDATE_VOTES = "ValidCandidateVotes";
     public static final String ZIPCODE = "ZipCode"; // For convenience, is used as a key in the data-maps.
 
     // Used internally
@@ -112,7 +107,6 @@ public class DutchElectionProcessor<E> {
     /**
      * Creates a new instance that will use the provided transformer for transforming the data into the
      * application specific models.
-     *
      * @param transformer the {@link Transformer} that will take care of transforming the data into the application
      *                    specific models.
      */
@@ -127,13 +121,12 @@ public class DutchElectionProcessor<E> {
      * <pre>
      * NOTE: It assumes that there are <b>NO</b> whitespace characters between the tags other than within text values!
      * </pre>
-     *
      * @param electionId the identifier for the of the files that should be processed, for example <i>TK2023</i>.
      * @param folderName The name of the folder that contains the files containing the election data.
      * @return returns the result as defined by the {@link Transformer#retrieve()} method.
-     * @throws IOException        in case something goes wrong while reading the file.
+     * @throws IOException in case something goes wrong while reading the file.
      * @throws XMLStreamException when a file has not the expected format. One example is a file that has been formatted
-     *                            for better readability.
+     * for better readability.
      */
     public E processResults(String electionId, String folderName) throws IOException, XMLStreamException {
         LOG.info("Loading election data from %s".formatted(folderName));
@@ -147,13 +140,6 @@ public class DutchElectionProcessor<E> {
             XMLParser parser = new XMLParser(new FileInputStream(electionFile.toString()));
             processElection(electionData, parser);
             processContest(electionData, parser);
-        }
-
-        for (Path votesPerConstituencyFile : PathUtils.findFilesToScan(folderName, "Telling_%s_kieskring".formatted(electionId))) {
-            LOG.fine("Found: %s".formatted(votesPerConstituencyFile));
-            XMLParser parser = new XMLParser(new FileInputStream(votesPerConstituencyFile.toString()));
-            processElection(electionData, parser);
-            processConstituencyVotes(electionData, parser);
         }
 
         for (Path votesPerReportingStationFile : PathUtils.findFilesToScan(folderName, "Telling_%s_gemeente".formatted(electionId))) {
@@ -333,95 +319,7 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-    private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
-        Map<String, String> constituencyVotesData = new HashMap<>(electionData);
-
-        if (parser.findBeginTag(CONTEST)) {
-            int contestId = 0;
-            String contestName = null;
-
-
-            if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
-                contestId = parser.getIntegerAttributeValue(null, ID, 0);
-
-                if (parser.findBeginTag(CONTEST_NAME)) {
-                    contestName = parser.getElementText().trim();
-                    parser.findAndAcceptEndTag(CONTEST_NAME);
-                }
-                parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
-            }
-
-            if (parser.findBeginTag(TOTAL_VOTES)) {
-
-                while (parser.findBeginTag(SELECTION)) {
-                    parser.next();
-                    int affiliationId = 0;
-                    int candidateId = 0;
-                    String registeredName = null;
-                    int partyVotes = 0;
-                    int candidateVotes = 0;
-
-                    switch (parser.getLocalName()) {
-                        case AFFILIATION_IDENTIFIER:
-                            affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
-
-                            if (parser.findBeginTag(REGISTERED_NAME)) {
-                                registeredName = parser.getElementText().trim();
-                                constituencyVotesData.put(REGISTERED_NAME, registeredName);
-                                parser.findAndAcceptEndTag(REGISTERED_NAME);
-                            }
-                            parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
-
-                            if (parser.findBeginTag(VALID_VOTES)) {
-                                partyVotes = Integer.parseInt(parser.getElementText().trim());
-                                parser.findAndAcceptEndTag(VALID_VOTES);
-                            }
-                            break;
-
-                        case CANDIDATE:
-                            if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                                candidateId = parser.getIntegerAttributeValue(null, ID, 0);
-                            }
-
-                            parser.findAndAcceptEndTag(CANDIDATE);
-
-                            if (parser.findBeginTag(VALID_VOTES)) {
-                                candidateVotes = Integer.parseInt(parser.getElementText().trim());
-                                parser.findAndAcceptEndTag(VALID_VOTES);
-                            }
-                            break;
-                        default:
-                            LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
-                    }
-
-
-                    if (affiliationId > 0 || candidateId >= 0 || candidateVotes >= 0) {
-
-                        constituencyVotesData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-                        constituencyVotesData.put(CONTEST_NAME, contestName);
-                        constituencyVotesData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
-                        constituencyVotesData.put(VALID_PARTY_VOTES, String.valueOf(partyVotes));
-                        constituencyVotesData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
-                        constituencyVotesData.put(VALID_CANDIDATE_VOTES, String.valueOf(candidateVotes));
-
-                        transformer.registerConstituencyVotes(constituencyVotesData);
-                    }
-
-                }
-                parser.findAndAcceptEndTag(SELECTION);
-            }
-            parser.findAndAcceptEndTag(TOTAL_VOTES);
-        }
-        // **Skip reportingunit als die voorkomt**
-        while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
-            parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
-        }
-        parser.findAndAcceptEndTag(CONTEST);
-    }
-
-
-    private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws
-            XMLStreamException {
+    private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
             String reportingUnitId = null;
             String reportingUnitName = null;

@@ -63,13 +63,6 @@ public interface Transformer<E> {
     void registerCandidate(Map<String, String> candidateData);
 
     /**
-     *
-     * @param constituencyVoteData a {@code Map} containing information about the election, contest, affiliation and the
-     *                            candidates/parties.
-     */
-    void registerConstituencyVotes(Map<String, String> constituencyVoteData);
-
-    /**
      * Called multiple times per file with information about a candidate. The {@code votesData} can hold the
      * same information as {@code candidateData} in {@link #registerCandidate(Map)}, and the following information:
      * <ul>
