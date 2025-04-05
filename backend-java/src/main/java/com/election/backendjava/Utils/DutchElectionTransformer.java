@@ -2,6 +2,7 @@ package com.election.backendjava.Utils;
 
 //import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.Models.Affiliation;
+import com.election.backendjava.Models.Candidate;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
@@ -63,8 +64,18 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
-//        System.out.printf("Found candidate information: %s\n", candidateData);
+        String candidateId = candidateData.get("CandidateIdentifier");
+        String firstName = candidateData.get("FirstName");
+        String lastName = candidateData.get("LastName");
+        String affiliationId = candidateData.get("AffiliationIdentifier");
+
+        Candidate candidate = new Candidate(candidateId, firstName, lastName, affiliationId);
+
+        if (partyMap.containsKey(affiliationId)) {
+            partyMap.get(affiliationId).addCandidate(candidate);
+        }
     }
+
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
