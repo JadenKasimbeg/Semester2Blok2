@@ -1,6 +1,5 @@
 <template>
   <div>
-    <h1>Partijen & Stemmen ({{ level }})</h1>
     <ul>
       <li v-for="party in parties" :key="party.partyName">
         {{ party.partyName }} — {{ party.votes.toLocaleString() }} stemmen

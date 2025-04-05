@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <PartyList/>
+    <router-view></router-view>
   </div>
 </template>
 
