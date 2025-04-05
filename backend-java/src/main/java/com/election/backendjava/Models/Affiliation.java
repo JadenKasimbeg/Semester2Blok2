@@ -33,4 +33,8 @@ public class Affiliation {
     public List<Candidate> getCandidates() {
         return candidates;
     }
+
+    public String getId() {
+        return this.partyId;
+    }
 }

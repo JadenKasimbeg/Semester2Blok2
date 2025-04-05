@@ -2,8 +2,8 @@
   <div>
     <ul>
       <li v-for="party in parties" :key="party.partyName">
-        <router-link to="/parties/${party.id}">
-        {{ party.partyName }} — {{ party.votes.toLocaleString() }} stemmen
+        <router-link :to="`/parties/${party.id}`">
+          {{ party.partyName }} — {{ party.votes.toLocaleString() }} stemmen
         </router-link>
       </li>
     </ul>

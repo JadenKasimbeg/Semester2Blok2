@@ -36,6 +36,7 @@ public class PartyService {
             Map<String, Object> data = new HashMap<>();
             data.put("partyName", party.getRegisteredName());
             data.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
+            data.put("id", party.getId());
 
             results.add(data);
         }

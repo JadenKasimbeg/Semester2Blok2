@@ -1,11 +1,10 @@
-<script setup>
-
-</script>
-
 <template>
-
+  <div>
+    <h1>Partij Detail</h1>
+    <CandidateList />
+  </div>
 </template>
 
-<style scoped>
-
-</style>
+<script setup>
+import CandidateList from '@/components/CandidateList.vue';
+</script>
