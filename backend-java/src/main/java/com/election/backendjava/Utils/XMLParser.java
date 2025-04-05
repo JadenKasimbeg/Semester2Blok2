@@ -139,4 +139,11 @@ class XMLParser extends StreamReaderDelegate {
                 " whitespace=" + isWhiteSpace() +
                 " name=" + getLocalName());
     }
+
+//    void skipTag() throws XMLStreamException {
+//        while (nextTag()) { // Beweeg naar de volgende tag
+//            findAndAcceptEndTag(getLocalName()); // Sluit de huidige tag
+//            break;
+//        }
+//    }
 }
