@@ -86,19 +86,28 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
+        String candidateId = votesData.get("CandidateIdentifier");
 
         try {
             int votes = Integer.parseInt(votesStr);
 
+            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
                 party.addVotes("national", votes);
+
+                // Add to individual candidate
+                for (Candidate candidate : party.getCandidates()) {
+                    if (candidate.getId().equals(candidateId)) {
+                        candidate.setVotes(candidate.getVotes() + votes);
+                        break;
+                    }
+                }
             }
 
-        } catch (NumberFormatException e) {
-//            System.out.printf("⚠️ Could not parse votes: '%s'%n", votesStr);
-        }
+        } catch (NumberFormatException e) {}
     }
+
 
 
 
