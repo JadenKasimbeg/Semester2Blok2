@@ -1,6 +1,9 @@
 <script setup>
 
 import PartyList from "@/components/PartyList.vue";
+
+console.log('✅ PartyPage.vue loaded');
+
 </script>
 
 <template>
