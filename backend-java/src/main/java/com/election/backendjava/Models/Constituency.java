@@ -6,7 +6,7 @@ public class Constituency {
     private final String electionCategory;
     private final String registeredName;
     private final String contestName;
-    private final int validPartyVotes;
+    private  int validPartyVotes;
     private final String electionName;
     private final String electionIdentifier;
     private final int affiliationIdentifier;
@@ -56,6 +56,10 @@ public class Constituency {
         return validPartyVotes;
     }
 
+    public void setValidPartyVotes(int validPartyVotes) {
+        this.validPartyVotes = validPartyVotes;
+    }
+
     public String getElectionName() {
         return electionName;
     }
@@ -67,6 +71,7 @@ public class Constituency {
     public int getAffiliationIdentifier() {
         return affiliationIdentifier;
     }
+
 
     public int getContestIdentifier() {
         return contestIdentifier;
