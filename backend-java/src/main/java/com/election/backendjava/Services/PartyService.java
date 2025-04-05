@@ -36,6 +36,7 @@ public class PartyService {
             Map<String, Object> data = new HashMap<>();
             data.put("partyName", party.getRegisteredName());
             data.put("votes", party.getVotesPerLevel().getOrDefault(level, 0));
+            data.put("id", party.getId());
 
             results.add(data);
         }
@@ -44,4 +45,30 @@ public class PartyService {
                 .sorted((a, b) -> Integer.compare((int) b.get("votes"), (int) a.get("votes")))
                 .collect(Collectors.toList());
     }
+
+    public Map<String, Object> getPartyDetails(String partyId) {
+        Map<String, Affiliation> partyMap = transformer.getPartyMap();
+        Election election = transformer.retrieve();
+
+        Affiliation party = partyMap.get(partyId);
+        if (party == null) {
+            throw new IllegalArgumentException("Party not found: " + partyId);
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("partyName", party.getRegisteredName());
+        result.put("totalVotes", party.getVotesPerLevel().getOrDefault("national", 0));
+
+        List<Map<String, Object>> candidates = party.getCandidates().stream().map(candidate -> {
+            Map<String, Object> candidateMap = new HashMap<>();
+            candidateMap.put("name", candidate.getFirstName() + " " + candidate.getLastName());
+            candidateMap.put("votes", candidate.getVotes());
+            return candidateMap;
+        }).collect(Collectors.toList());
+
+        result.put("candidates", candidates);
+
+        return result;
+    }
+
 }
