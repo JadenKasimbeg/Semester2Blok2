@@ -51,7 +51,7 @@ public class Contest {
     // Add votes for a party
     public void addVotesForParty(String partyId, int votes) {
         for (Affiliation affiliation : affiliations) {
-            if (affiliation.getPartyId().equals(partyId)) {
+            if (affiliation.getId().equals(partyId)) {
                 affiliation.addVotesForCandidate(partyId, votes); // Update votes for the party
                 break;
             }
