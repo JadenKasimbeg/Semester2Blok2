@@ -1,10 +1,8 @@
 package com.election.backendjava.Utils;
 
-//import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
-import com.election.backendjava.Models.Municipality;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -18,10 +16,10 @@ import java.util.Map;
  */
 @Component
 public class DutchElectionTransformer implements Transformer<Election> {
+
     private final Election election = new Election();
     private final Map<String, Contest> contestMap = new HashMap<>();
     private final Map<String, Affiliation> partyMap = new HashMap<>();
-    private final Map<String, Municipality> municipalityMap = new HashMap<>();
 
     @Override
     public void registerElection(Map<String, String> electionData) {
@@ -97,23 +95,37 @@ public class DutchElectionTransformer implements Transformer<Election> {
             return;
         }
 
-        String contestId = votesData.get("ContestIdentifier");
+        String contestId = votesData.get("CONTEST_IDENTIFIER");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
         String votesStr = votesData.get("ValidVotes");
 
         try {
+            // Parse the number of valid votes
             int votes = Integer.parseInt(votesStr);
 
+            // Check if the contest and party exist
             if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
+                // Retrieve the contest and affiliation objects
+                Contest contest = contestMap.get(contestId);
                 Affiliation party = partyMap.get(partyId);
-                party.addVotes(contestId, votes); // Track votes per contest ID (municipality)
+
+                // If party and contest exist, register the vote
+                if (contest != null && party != null) {
+
+                    party.addVotesForCandidate(candidateId, votes);
+                    contest.addVotesForParty(partyId, votes);
+
+                }
+
             }
 
         } catch (NumberFormatException e) {
-            // Log or handle error silently
+            // Log the error if votes are not a valid integer
+
         }
     }
+
 
     public void registerMunicipality(Map<String, String> contestData) {
         String contestId = contestData.get("CONTEST_IDENTIFIER");
@@ -138,10 +150,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.putIfAbsent(contestId, contest);
 
             // Log the successful registration
-            logger.info("Municipality registered successfully: contestId={}", contestId);
         } else {
             // Log a warning if either party or contest is not found
-            logger.warn("Either partyId {} or contestId {} does not exist.", partyId, contestId);
         }
     }
 
@@ -158,8 +168,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
         return this.partyMap;
     }
 
-    public Map<String, Municipality> getMunicipalityMap() {
-        return this.municipalityMap;
+    public Map<String, Contest> getContestMap() {
+        return this.contestMap;
     }
 
 }
