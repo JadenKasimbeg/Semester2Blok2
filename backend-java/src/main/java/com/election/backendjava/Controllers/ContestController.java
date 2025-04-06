@@ -1,6 +1,6 @@
 package com.election.backendjava.Controllers;
 
-import com.election.backendjava.Services.MunicipalityService;
+import com.election.backendjava.Services.ContestService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -8,11 +8,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/municipal")
-public class MunicipalityController {
+public class ContestController {
 
-    private final MunicipalityService municipalityService;
+    private final ContestService municipalityService;
 
-    public MunicipalityController(MunicipalityService municipalityService) {this.municipalityService = municipalityService;}
+    public ContestController(ContestService municipalityService) {this.municipalityService = municipalityService;}
 
     @GetMapping("/parties")
     public List<Map<String, Object>> getMunicipalParties(@RequestParam(defaultValue = "municipal") String level) {
