@@ -6,8 +6,8 @@ public class Affiliation {
     private String partyId;
     private String registeredName;
     private Map<String, Integer> votesPerLevel = new HashMap<>();
-    private Set<String> contestIds = new HashSet<>(); // Store contest IDs
-    private Map<String, Integer> candidateVotes = new HashMap<>(); // Candidate votes
+    private List<Candidate> candidates = new ArrayList<>();
+
 
     public Affiliation(String partyId, String registeredName) {
         this.partyId = partyId;
@@ -18,12 +18,8 @@ public class Affiliation {
         votesPerLevel.put(level, votesPerLevel.getOrDefault(level, 0) + votes);
     }
 
-    public void addCandidateVotes(String candidateId, int votes) {
-        candidateVotes.put(candidateId, candidateVotes.getOrDefault(candidateId, 0) + votes);
-    }
-
-    public void addContest(String contestId) {
-        contestIds.add(contestId);
+    public void addCandidate(Candidate candidate) {
+        candidates.add(candidate);
     }
 
     public Map<String, Integer> getVotesPerLevel() {
@@ -34,11 +30,11 @@ public class Affiliation {
         return registeredName;
     }
 
-    public Set<String> getContestIds() {
-        return contestIds;
+    public List<Candidate> getCandidates() {
+        return candidates;
     }
 
-    public Map<String, Integer> getCandidateVotes() {
-        return candidateVotes;
+    public String getId() {
+        return this.partyId;
     }
 }

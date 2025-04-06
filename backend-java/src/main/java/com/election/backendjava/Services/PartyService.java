@@ -27,7 +27,7 @@ public class PartyService {
         List<Map<String, Object>> results = new ArrayList<>();
         Election election = transformer.retrieve();
 
-        // Access the real partyMap where votes are actually stored
+        // ✅ Access the real partyMap where votes are actually stored
         Map<String, Affiliation> partyMap = transformer.getPartyMap(); // Create getter if needed
 
         for (Map.Entry<String, Affiliation> entry : partyMap.entrySet()) {

@@ -1,5 +1,6 @@
 package com.election.backendjava.Utils;
 
+//import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
@@ -57,7 +58,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
 
-//        System.out.printf("Registered party: %s (%s)%n", registeredName, partyId);
+//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
@@ -88,28 +89,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-    @Override
-    public void registerVotesMunicipal(Map<String, String> votesData){
-        String electionDate = votesData.get("ElectionDate");
-        if (electionDate == null || !electionDate.startsWith("2023")) {
-            return;
-        }
-        String contestId = votesData.get("ContestIdentifier");
-        String partyId = votesData.get("AffiliationIdentifier");
-        String votesStr = votesData.get("ValidVotes");
-        String candidateId = votesData.get("CandidateIdentifier");
 
-        try {
-            int votes = Integer.parseInt(votesStr);
-            if (partyMap.containsKey(partyId)) {
-                Affiliation party = partyMap.get(partyId);
-                party.addVotes("municipal", votes);
-            }
-        } catch (NumberFormatException e) {
-            System.out.print("gaat fout kill");
-
-        }
-    }
 
     @Override
     public Election retrieve() {
