@@ -115,23 +115,39 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-    public void registerMunicipality(Map<String, String> municipalityData) {
-        String municipalityId = municipalityData.get("MunicipalityIdentifier");
-        String partyId = municipalityData.get("AffiliationIdentifier");
-        String contestId = municipalityData.get("CONTEST_IDENTIFIER");
+    public void registerMunicipality(Map<String, String> contestData) {
+        String contestId = contestData.get("CONTEST_IDENTIFIER");
+        String partyId = contestData.get("AffiliationIdentifier");
+        String contestName = contestData.get("ContestName");
 
         // Check if contest and party exist
         if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
-            Municipality municipality = new Municipality(
-                    municipalityId,
-                    municipalityData.get("MunicipalityName"),
-                    partyId,
-                    new HashMap<>()
-            );
+            // If no vote data exists, initialize an empty map
+            Map<String, Integer> votesPerLevel = new HashMap<>();
 
-            municipalityMap.putIfAbsent(municipalityId, municipality);
+            // Create a new Contest object with the given data
+            Contest contest = new Contest(contestId, contestName);
+
+            // Set the partyName for the contest
+            contest.setPartyName(partyId);
+
+            // Optionally set the candidateId if needed. For now, we'll pass an empty string.
+            contest.setCandidateId(""); // You can replace this with the actual candidateId if required
+
+            // Add the contest to the contestMap (avoiding duplicates)
+            contestMap.putIfAbsent(contestId, contest);
+
+            // Log the successful registration
+            logger.info("Municipality registered successfully: contestId={}", contestId);
+        } else {
+            // Log a warning if either party or contest is not found
+            logger.warn("Either partyId {} or contestId {} does not exist.", partyId, contestId);
         }
     }
+
+
+
+
 
     @Override
     public Election retrieve() {
