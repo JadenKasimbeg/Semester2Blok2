@@ -23,8 +23,8 @@ public class Affiliation {
         candidateVotes.put(candidateId, candidateVotes.getOrDefault(candidateId, 0) + votes);
     }
 
-    public String getPartyId() {
-        return partyId;
+    public String getId() {
+        return this.partyId;
     }
 
     public String getRegisteredName() {
