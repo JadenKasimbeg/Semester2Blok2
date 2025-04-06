@@ -418,8 +418,9 @@ public class DutchElectionProcessor<E> {
             if (parser.findBeginTag(REPORTING_UNIT_IDENTIFIER)) {
                 reportingUnitId = parser.getAttributeValue(null, ID);
                 reportingUnitName = parser.getElementText();
-
                 parser.findAndAcceptEndTag(REPORTING_UNIT_IDENTIFIER);
+
+                // Optional: Extract the zip code if present
                 int postCodeIndex = reportingUnitName.indexOf("(postcode:");
                 if (postCodeIndex >= 0) {
                     int postCodeEndIndex = reportingUnitName.indexOf(')', postCodeIndex);
@@ -430,47 +431,45 @@ public class DutchElectionProcessor<E> {
                 }
             }
 
+            // Register municipality data
             Map<String, String> reportingUnitData = new HashMap<>(contestData);
             reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
             reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
             reportingUnitData.put(ZIPCODE, zipCode);
 
-            // Register municipality data here
             transformer.registerMunicipality(reportingUnitData); // This registers the municipality in the transformer
 
-            int affiliationId = 0;
             while (parser.getLocalName().equals(SELECTION)) {
                 parser.next();
                 switch (parser.getLocalName()) {
                     case AFFILIATION_IDENTIFIER:
-                        affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
+                        String partyId = parser.getAttributeValue(null, ID);
+                        String partyName = parser.getElementText();
                         parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
 
-                        // Skip total valid votes for affiliation
+                        reportingUnitData.put(AFFILIATION_IDENTIFIER, partyId);
+                        reportingUnitData.put("partyName", partyName); // Store the party name
+
+                        // Register party votes
                         if (parser.findBeginTag(VALID_VOTES)) {
+                            String validVotes = parser.getElementText();
+                            reportingUnitData.put(VALID_VOTES, validVotes);
+                            transformer.registerMunicipalityVotes(reportingUnitData); // This registers party votes in the municipality
                             parser.findAndAcceptEndTag(VALID_VOTES);
                         }
-                        reportingUnitData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
                         break;
 
                     case CANDIDATE:
-                        int candidateId = 0;
-                        if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                            candidateId = parser.getIntegerAttributeValue(null, ID, 0);
-                        }
-
+                        String candidateId = parser.getAttributeValue(null, ID);
                         parser.findAndAcceptEndTag(CANDIDATE);
+
                         if (parser.findBeginTag(VALID_VOTES)) {
-                            int voteCount = Integer.parseInt(parser.getElementText());
+                            String validVotes = parser.getElementText();
+                            reportingUnitData.put(CANDIDATE_IDENTIFIER, candidateId);
+                            reportingUnitData.put(VALID_VOTES, validVotes);
+
+                            transformer.registerMunicipalityVotes(reportingUnitData); // Register candidate votes in the municipality
                             parser.findAndAcceptEndTag(VALID_VOTES);
-
-                            reportingUnitData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
-                            reportingUnitData.put(VALID_VOTES, String.valueOf(voteCount));
-
-                            transformer.registerMunicipalityVotes(reportingUnitData); // This continues to register the municipality votes
-                        } else {
-                            LOG.warning("Missing %s tag, unable to register municipality votes for candidate %d of affiliation %d in unit %s.".formatted(
-                                    VALID_VOTES, candidateId, affiliationId, reportingUnitName));
                         }
                         break;
 
@@ -484,6 +483,7 @@ public class DutchElectionProcessor<E> {
             parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
         }
     }
+
 
 
 
