@@ -1,35 +1,157 @@
-@import './base.css';
+/* Global Reset & Sizing */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f1f1;
+  color: #27374D;
+  overflow-x: hidden;
+}
 
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+/* App Wrapper */
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main Layout Container */
+.page-container {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 100vh;
+}
+
+h1 {
+  border: solid 2px #27374D;
+  color: white;
+  background-color: #27374D;
+  padding: 5px;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+/* Sidebar */
+.sidebar {
+  background-color: #9DB2BF;
+  color: white;
+  padding: 1rem;
+  width: 200px;
+}
+
+.sidebar ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar li {
+  margin-bottom: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+  text-transform: uppercase;
+  font-size: 20px;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
   padding: 2rem;
-  font-weight: normal;
+  background-color: #DDE6ED;
+  overflow-y: auto;
 }
 
-a,
-.green {
+/* Buttons */
+button {
+  padding: 0.5rem 1rem;
+  margin: 0.25rem;
+  border: none;
+  background-color: #002fff;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0019aa;
+}
+
+/* Party List Layout */
+.party-list-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.party-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Each party link as a card */
+.party-item-link {
+  display: block;
+  width: 500px;
+  max-width: 600px;
+  margin-bottom: 10px;
+  border: 2px solid #27374D;
+  border-radius: 5px;
+  padding: 20px;
+  text-align: center;
+  background-color: white;
+  cursor: pointer;
   text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+  color: black;
+  transition: background-color 0.2s ease;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+.party-item-link:hover {
+  background-color: #dbe9ff;
+  color: #27374D;
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+/* Remove default bullet points */
+ul, li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+/* Reset link styles globally */
+a:link,
+a:visited {
+  color: black;
+  text-decoration: none;
+}
+
+/* Candidate list (2-column grid) */
+.candidate-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.candidate-card {
+  background-color: white;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 500;
+  border: 2px solid #27374D;
+  width: 300px;
 }

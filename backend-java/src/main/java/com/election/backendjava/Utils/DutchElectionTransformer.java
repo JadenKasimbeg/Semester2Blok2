@@ -1,6 +1,7 @@
 package com.election.backendjava.Utils;
 
 import com.election.backendjava.Models.Affiliation;
+import com.election.backendjava.Models.Candidate;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
@@ -62,8 +63,18 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
-//        System.out.printf("Found candidate information: %s\n", candidateData);
+        String candidateId = candidateData.get("CandidateIdentifier");
+        String firstName = candidateData.get("FirstName");
+        String lastName = candidateData.get("LastName");
+        String affiliationId = candidateData.get("AffiliationIdentifier");
+
+        Candidate candidate = new Candidate(candidateId, firstName, lastName, affiliationId);
+
+        if (partyMap.containsKey(affiliationId)) {
+            partyMap.get(affiliationId).addCandidate(candidate);
+        }
     }
+
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
@@ -74,18 +85,26 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
+        String candidateId = votesData.get("CandidateIdentifier");
 
         try {
             int votes = Integer.parseInt(votesStr);
 
+            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
                 party.addVotes("national", votes);
+
+                // Add to individual candidate
+                for (Candidate candidate : party.getCandidates()) {
+                    if (candidate.getId().equals(candidateId)) {
+                        candidate.setVotes(candidate.getVotes() + votes);
+                        break;
+                    }
+                }
             }
 
-        } catch (NumberFormatException e) {
-//            System.out.printf("Could not parse votes: '%s'%n", votesStr);
-        }
+        } catch (NumberFormatException e) {}
     }
 
     @Override
@@ -110,6 +129,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
         }
     }
+
 
     @Override
     public Election retrieve() {

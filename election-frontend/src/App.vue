@@ -1,7 +1,6 @@
 <template>
   <div id="app">
-<!--    <PartyList/>-->
-    <munici-list/>
+    <router-view></router-view>
   </div>
 </template>
 
