@@ -24,8 +24,11 @@ public class PartyController {
     }
 
     @GetMapping("/parties/{partyId}")
-    public Map<String, Object> getPartyDetails(@PathVariable String partyId) {
-        return partyService.getPartyDetails(partyId);
+    public Map<String, Object> getPartyDetails(
+            @PathVariable String partyId,
+            @RequestParam (required = false) String search
+    ) {
+        return partyService.getPartyDetails(partyId, search);
     }
 }
 

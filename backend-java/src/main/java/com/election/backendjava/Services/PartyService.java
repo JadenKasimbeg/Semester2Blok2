@@ -27,7 +27,6 @@ public class PartyService {
         List<Map<String, Object>> results = new ArrayList<>();
         Election election = transformer.retrieve();
 
-        // ✅ Access the real partyMap where votes are actually stored
         Map<String, Affiliation> partyMap = transformer.getPartyMap(); // Create getter if needed
 
         for (Map.Entry<String, Affiliation> entry : partyMap.entrySet()) {
@@ -46,7 +45,7 @@ public class PartyService {
                 .collect(Collectors.toList());
     }
 
-    public Map<String, Object> getPartyDetails(String partyId) {
+    public Map<String, Object> getPartyDetails(String partyId, String search) {
         Map<String, Affiliation> partyMap = transformer.getPartyMap();
         Election election = transformer.retrieve();
 
@@ -59,15 +58,35 @@ public class PartyService {
         result.put("partyName", party.getRegisteredName());
         result.put("totalVotes", party.getVotesPerLevel().getOrDefault("national", 0));
 
-        List<Map<String, Object>> candidates = party.getCandidates().stream().map(candidate -> {
-            Map<String, Object> candidateMap = new HashMap<>();
-            candidateMap.put("name", candidate.getFirstName() + " " + candidate.getLastName());
-            candidateMap.put("votes", candidate.getVotes());
-            return candidateMap;
-        }).collect(Collectors.toList());
+        // New map to store unique candidate names and sum their votes
+        Map<String, Integer> groupedCandidates = new HashMap<>();
+
+        for (var candidate : party.getCandidates()) {
+            String fullName = (candidate.getFirstName() + " " + candidate.getLastName()).trim();
+
+            // Filter on search
+            if (search != null && !search.isEmpty() &&
+                    !fullName.toLowerCase().contains(search.toLowerCase())) {
+                continue;
+            }
+
+            // Sum votes for candidates with the same name
+            groupedCandidates.put(fullName,
+                    groupedCandidates.getOrDefault(fullName, 0) + candidate.getVotes());
+        }
+
+        // Convert to a list of candidate maps
+        List<Map<String, Object>> candidates = groupedCandidates.entrySet().stream()
+                .map(entry -> {
+                    Map<String, Object> candidateMap = new HashMap<>();
+                    candidateMap.put("name", entry.getKey());
+                    candidateMap.put("votes", entry.getValue());
+                    return candidateMap;
+                })
+                .sorted((a, b) -> ((Integer)b.get("votes")).compareTo((Integer)a.get("votes")))
+                .collect(Collectors.toList());
 
         result.put("candidates", candidates);
-
         return result;
     }
 
