@@ -11,21 +11,14 @@ import java.util.Map;
 public class PartyController {
 
     private final PartyService nationalService;
-    private final PartyService partyService;
 
-    public PartyController(PartyService nationalService, PartyService partyService) {
+    public PartyController(PartyService nationalService) {
         this.nationalService = nationalService;
-        this.partyService = partyService;
     }
 
     @GetMapping("/parties")
     public List<Map<String, Object>> getParties(@RequestParam(defaultValue = "national") String level) {
         return nationalService.getPartiesWithVotes(level);
-    }
-
-    @GetMapping("/parties/{partyId}")
-    public Map<String, Object> getPartyDetails(@PathVariable String partyId) {
-        return partyService.getPartyDetails(partyId);
     }
 }
 

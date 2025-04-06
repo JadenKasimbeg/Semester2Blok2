@@ -1,18 +1,13 @@
 <template>
-  <div class="party-list-wrapper">
-    <ul class="party-list">
+  <div>
+    <h1>Partijen & Stemmen ({{ level }})</h1>
+    <ul>
       <li v-for="party in parties" :key="party.partyName">
-        <router-link
-            :to="`/parties/${party.id}`"
-            class="party-item-link"
-        >
-          {{ party.partyName }} — {{ party.votes.toLocaleString() }} stemmen
-        </router-link>
+        {{ party.partyName }} — {{ party.votes.toLocaleString() }} stemmen
       </li>
     </ul>
   </div>
 </template>
-
 
 <script>
 import { getParties } from '@/services/electionService';

@@ -1,50 +1,34 @@
 package com.election.backendjava.Models;
 
+import java.util.Map;
 
 public class Candidate {
-    private String id;
-    private String firstName;
-    private String lastName;
-    private String partyId;
-    private int votes;
+    private final String id;
+    private final String name;
+    private final Map<String, Integer> votesPerLevel;
 
-    public Candidate(String id, String firstName, String lastName, String partyId) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.partyId = partyId;
-        this.votes = 0;
+
+    public void addVotes(String level, int votes) {
+        // Add the votes to the specific level
+        votesPerLevel.put(level, votesPerLevel.getOrDefault(level, 0) + votes);
     }
 
-    // Getters
+    public Candidate(String id, String name, Map<String, Integer> votesPerLevel) {
+        this.id = id;
+        this.name = name;
+        this.votesPerLevel = votesPerLevel;
+    }
+
+
     public String getId() {
         return id;
     }
 
-    public String getFirstName() {
-        return firstName;
+    public String getName() {
+        return name;
     }
 
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getPartyId() {
-        return partyId;
-    }
-
-    public int getVotes() {
-        return votes;
-    }
-
-    // Setters
-    public void setVotes(int votes) {
-        this.votes = votes;
-    }
-
-    // Convenience method
-    public String getFullName() {
-        return firstName + " " + lastName.charAt(0) + ".";
+    public Map<String, Integer> getVotesPerLevel() {
+        return votesPerLevel;
     }
 }
-
