@@ -3,6 +3,7 @@
     <h1>Partij: {{ partyName.toUpperCase() }}</h1>
     <h2>Kandidaten</h2>
     <ul class="candidate-list">
+      <candidate-search-bar/>
       <li v-for="candidate in candidates" :key="candidate.name" class="candidate-card">
         {{ candidate.name }} — {{ candidate.votes.toLocaleString() }} stemmen
       </li>
@@ -14,6 +15,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
+import CandidateSearchBar from "@/components/CandidateSearchBar.vue";
 
 const route = useRoute();
 const partyId = route.params.id;
