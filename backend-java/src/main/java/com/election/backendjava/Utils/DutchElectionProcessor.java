@@ -147,13 +147,11 @@ public class DutchElectionProcessor<E> {
             XMLParser parser = new XMLParser(new FileInputStream(votesPerReportingStationFile.toString()));
             processElection(electionData, parser);
             processVotes(electionData, parser);
-            processVotesMunicipal(electionData, parser);
         }
 
         return transformer.retrieve();
     }
 
-    // ELECTION INDETIFIER: TK2023, ELECTIONNAME: TWEEDEKAMERSTAT...,
     private void processElection(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(ELECTION_IDENTIFIER)) {
             String expectedElectionId = electionData.get(ELECTION_IDENTIFIER);
@@ -189,7 +187,6 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-    //ZOEK WELKE JAAR VERKIEZING
     private void processContest(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(CONTEST)) {
             int id = 0;
@@ -222,7 +219,6 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-    // KIJK WELKE PARTIJ EN ID
     private void processAffiliation(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(AFFILIATION)) {
             int id = 0;
@@ -251,8 +247,6 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-
-    //KIJK WELKE PARTIJ LID MET NAMEN EN ID
     private void processCandidate(Map<String, String> affiliationData, XMLParser parser) throws XMLStreamException {
         int id = 0;
         String initials = null;
@@ -305,7 +299,6 @@ public class DutchElectionProcessor<E> {
         transformer.registerCandidate(candidateData);
     }
 
-    //KIJK WELKE VERKIEZING EN BIJ DIE VERKIEZING HOEVEEL VOTES PER STEM BUREAU
     private void processVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(CONTEST)) {
 
@@ -326,68 +319,6 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-    //TODO alle tags toevoegen wat nodig is om data gemeentelijk niveau te wijzen en het linken met de transformer
-    private void processVotesMunicipal(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
-        Map<String, String> municipalityData = new HashMap<>(electionData);
-
-        // Find Municipality level votes (contest represents municipality)
-        if (parser.findBeginTag("Contest")) {
-            String municipalityId = parser.getAttributeValue(null, ID);
-            String municipalityName = null;
-
-            // Look for contestName instead of MunicipalityName
-            if (parser.findBeginTag("ContestName")) {
-                municipalityName = parser.getElementText();
-                parser.findAndAcceptEndTag("ContestName");
-            }
-
-            municipalityData.put("MunicipalityIdentifier", municipalityId);
-            municipalityData.put("MunicipalityName", municipalityName);
-
-            // Process each political party's votes
-            while (parser.findBeginTag(SELECTION)) {
-                int affiliationId = 0;
-                int candidateId = 0;
-                int votes = 0;
-
-                switch (parser.getLocalName()) {
-                    case AFFILIATION_IDENTIFIER:
-                        affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
-                        parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
-                        break;
-                    case CANDIDATE:
-                        if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                            candidateId = parser.getIntegerAttributeValue(null, ID, 0);
-                            parser.findAndAcceptEndTag(CANDIDATE_IDENTIFIER);
-                        }
-                        parser.findAndAcceptEndTag(CANDIDATE);
-                        break;
-                    case VALID_VOTES:
-                        votes = Integer.parseInt(parser.getElementText());
-                        parser.findAndAcceptEndTag(VALID_VOTES);
-                        break;
-                    default:
-                        LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
-                }
-
-                // Store vote data for the municipality
-                municipalityData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
-                municipalityData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
-                municipalityData.put(VALID_VOTES, String.valueOf(votes));
-
-                // Register vote data in the Transformer for municipality votes
-                transformer.registerVotesMunicipal(municipalityData);
-
-                parser.findAndAcceptEndTag(SELECTION);
-            }
-
-            parser.findAndAcceptEndTag("Contest");
-        }
-    }
-
-
-
-    //KIJK WELKE STEMBUREAU NAAM EN POSTCODE
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
             String reportingUnitId = null;
@@ -409,7 +340,6 @@ public class DutchElectionProcessor<E> {
                 }
             }
 
-            // ZET VOTES VAN PARTIJ BIJ STEMBUREAU MET DE PARTIJ LEDEN
             Map<String, String> reportingUnitData = new HashMap<>(contestData);
             reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
             reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
