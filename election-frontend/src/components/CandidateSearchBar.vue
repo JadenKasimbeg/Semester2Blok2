@@ -1,13 +1,27 @@
+<template>
+  <input
+      type="text"
+      v-model="searchQuery"
+      @input="$emit('update:search', searchQuery)"
+      placeholder="Zoek op kandidaat..."
+      class="search-input"
+  />
+</template>
+
 <script setup>
+import { ref } from 'vue';
+
+const searchQuery = ref('');
 
 </script>
 
-<template>
-  <div>
-    <input class="candidate-search-bar" placeholder="Search for candidate">
-  </div>
-</template>
-
 <style scoped>
-
+.search-input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  border: 2px solid #27374D;
+  border-radius: 5px;
+}
 </style>
