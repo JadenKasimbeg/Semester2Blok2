@@ -34,8 +34,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerContest(Map<String, String> contestData) {
-        String contestId = contestData.get("CONTEST_IDENTIFIER");
-        String name = contestData.get("CONTEST_NAME");
+        String contestId = contestData.get("ContestIdentifier");
+        String name = contestData.get("ContestName");
 
         // Only add contest if not already present
         contestMap.putIfAbsent(contestId, new Contest(contestId, name));
@@ -48,7 +48,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     public void registerAffiliation(Map<String, String> affiliationData) {
         String partyId = affiliationData.get("AffiliationIdentifier");
         String registeredName = affiliationData.get("RegisteredName");
-        String contestId = affiliationData.get("CONTEST_IDENTIFIER");
+        String contestId = affiliationData.get("ContestIdentifier");
 
         // Only add party if not already present
         partyMap.putIfAbsent(partyId, new Affiliation(partyId, registeredName));
@@ -95,7 +95,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             return;
         }
 
-        String contestId = votesData.get("CONTEST_IDENTIFIER");
+        String contestId = votesData.get("ContestIdentifier");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
         String votesStr = votesData.get("ValidVotes");
@@ -128,7 +128,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
 
     public void registerMunicipality(Map<String, String> contestData) {
-        String contestId = contestData.get("CONTEST_IDENTIFIER");
+        String contestId = contestData.get("ContestIdentifier");
         String partyId = contestData.get("AffiliationIdentifier");
         String contestName = contestData.get("ContestName");
 
