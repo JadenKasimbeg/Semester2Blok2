@@ -3,7 +3,9 @@
     <aside class="sidebar">
       <ul>
         <li>Provincie</li>
-        <li>Kieskring</li>
+        <li>
+          <router-link to="/constituency" style=" text-decoration: none; color: inherit;" > Kieskring </router-link>
+        </li>
         <li>Gemeente</li>
         <li>Woonplaats</li>
         <li>Stembureau</li>
