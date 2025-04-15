@@ -29,7 +29,8 @@ const routes = [
     {
         path: '/constituency/:contestName/:affiliationId/:registeredName',
         name: 'ConstituencyPartyDetail',
-        component: ConstituencyPartyDetailPage
+        component: ConstituencyPartyDetailPage,
+        props: true // Zorg ervoor dat de route parameters beschikbaar zijn als props
     }
 ];
 
