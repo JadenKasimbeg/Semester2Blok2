@@ -16,7 +16,6 @@ public class ContestController {
 
     @GetMapping("/parties")
     public List<Map<String, Object>> getMunicipalParties(@RequestParam(defaultValue = "municipal") String level) {
-        // Calling the getMunicipalParties method from the service
         return municipalityService.getMunicipalitiesWithVotes(level);
     }
 }
