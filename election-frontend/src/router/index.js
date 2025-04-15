@@ -3,6 +3,7 @@ import HomePage from '@/pages/HomePage.vue';
 import PartyPage from '@/pages/PartyPage.vue';
 import PartyDetailPage from "@/pages/PartyDetailPage.vue";
 import ConstituencyPage from "@/pages/ConstituencyPage.vue";
+import ConstituencyPartyDetailPage from "@/components/ConstituencyPartyDetailPage.vue";
 
 const routes = [
     {
@@ -24,6 +25,11 @@ const routes = [
         path: '/constituency',
         name: 'constituency',
         component: ConstituencyPage
+    },
+    {
+        path: '/constituency/:contestName/:affiliationId/:registeredName',
+        name: 'ConstituencyPartyDetail',
+        component: ConstituencyPartyDetailPage
     }
 ];
 
