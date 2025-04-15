@@ -97,6 +97,9 @@ public class DutchElectionProcessor<E> {
     public static final String SELECTION = "Selection";
     public static final String REPORTING_UNIT_VOTES = "ReportingUnitVotes";
     public static final String VALID_VOTES = "ValidVotes";
+    public static final String TOTAL_VOTES = "TotalVotes";
+    public static final String VALID_PARTY_VOTES = "ValidPartyVotes";
+    public static final String VALID_CANDIDATE_VOTES = "ValidCandidateVotes";
     public static final String ZIPCODE = "ZipCode"; // For convenience, is used as a key in the data-maps.
 
     // Used internally
@@ -140,6 +143,13 @@ public class DutchElectionProcessor<E> {
             XMLParser parser = new XMLParser(new FileInputStream(electionFile.toString()));
             processElection(electionData, parser);
             processContest(electionData, parser);
+        }
+
+        for (Path votesPerConstituencyFile : PathUtils.findFilesToScan(folderName, "Telling_%s_kieskring".formatted(electionId))) {
+            LOG.fine("Found: %s".formatted(votesPerConstituencyFile));
+            XMLParser parser = new XMLParser(new FileInputStream(votesPerConstituencyFile.toString()));
+            processElection(electionData, parser);
+            processConstituencyVotes(electionData, parser);
         }
 
         for (Path votesPerReportingStationFile : PathUtils.findFilesToScan(folderName, "Telling_%s_gemeente".formatted(electionId))) {
@@ -318,6 +328,93 @@ public class DutchElectionProcessor<E> {
             parser.findAndAcceptEndTag(CONTEST);
         }
     }
+
+    private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        Map<String, String> constituencyVotesData = new HashMap<>(electionData);
+
+        if (parser.findBeginTag(CONTEST)) {
+            int contestId = 0;
+            String contestName = null;
+
+
+            if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
+                contestId = parser.getIntegerAttributeValue(null, ID, 0);
+
+                if (parser.findBeginTag(CONTEST_NAME)) {
+                    contestName = parser.getElementText().trim();
+                    parser.findAndAcceptEndTag(CONTEST_NAME);
+                }
+                parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
+            }
+
+            if (parser.findBeginTag(TOTAL_VOTES)) {
+
+                while (parser.findBeginTag(SELECTION)) {
+                    parser.next();
+                    int affiliationId = 0;
+                    int candidateId = 0;
+                    String registeredName = null;
+                    int partyVotes = 0;
+                    int candidateVotes = 0;
+
+                    switch (parser.getLocalName()) {
+                        case AFFILIATION_IDENTIFIER:
+                            affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
+
+                            if (parser.findBeginTag(REGISTERED_NAME)) {
+                                registeredName = parser.getElementText().trim();
+                                constituencyVotesData.put(REGISTERED_NAME, registeredName);
+                                parser.findAndAcceptEndTag(REGISTERED_NAME);
+                            }
+                            parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
+
+                            if (parser.findBeginTag(VALID_VOTES)) {
+                                partyVotes = Integer.parseInt(parser.getElementText().trim());
+                                parser.findAndAcceptEndTag(VALID_VOTES);
+                            }
+                            break;
+
+                        case CANDIDATE:
+                            if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
+                                candidateId = parser.getIntegerAttributeValue(null, ID, 0);
+                            }
+
+                            parser.findAndAcceptEndTag(CANDIDATE);
+
+                            if (parser.findBeginTag(VALID_VOTES)) {
+                                candidateVotes = Integer.parseInt(parser.getElementText().trim());
+                                parser.findAndAcceptEndTag(VALID_VOTES);
+                            }
+                            break;
+                        default:
+                            LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
+                    }
+
+
+                    if (affiliationId > 0 || candidateId >= 0 || candidateVotes >= 0) {
+
+                        constituencyVotesData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
+                        constituencyVotesData.put(CONTEST_NAME, contestName);
+                        constituencyVotesData.put(AFFILIATION_IDENTIFIER, String.valueOf(affiliationId));
+                        constituencyVotesData.put(VALID_PARTY_VOTES, String.valueOf(partyVotes));
+                        constituencyVotesData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
+                        constituencyVotesData.put(VALID_CANDIDATE_VOTES, String.valueOf(candidateVotes));
+
+                        transformer.registerConstituencyVotes(constituencyVotesData);
+                    }
+
+                }
+                parser.findAndAcceptEndTag(SELECTION);
+            }
+            parser.findAndAcceptEndTag(TOTAL_VOTES);
+        }
+        // **Skip reportingunit als die voorkomt**
+        while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
+            parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
+        }
+        parser.findAndAcceptEndTag(CONTEST);
+    }
+
 
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
