@@ -1,6 +1,8 @@
 package com.election.backendjava.Services;
 
 import com.election.backendjava.Models.Contest;
+import com.election.backendjava.Models.Affiliation;
+import com.election.backendjava.Models.Candidate;
 import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.stereotype.Service;
 
@@ -18,20 +20,29 @@ public class ContestService {
     public List<Map<String, Object>> getMunicipalitiesWithVotes(String level) {
         List<Map<String, Object>> results = new ArrayList<>();
         Map<String, Contest> contestMap = transformer.getContestMap();
+        Map<String, Affiliation> partyMap = transformer.getPartyMap();
 
         if (contestMap == null || contestMap.isEmpty()) {
-            return Collections.emptyList(); // Return an empty list if no data
+            return Collections.emptyList(); // Return an empty list if no contest data is available
         }
 
         for (Contest contest : contestMap.values()) {
             Map<String, Object> data = new HashMap<>();
 
-            // Add default values to avoid nulls and empty fields
-            data.put("contestId", Optional.ofNullable(contest.getContestId()).orElse("Unknown Contest"));
+            String partyId = contest.getPartyId();
             data.put("contestName", Optional.ofNullable(contest.getName()).orElse("Unknown Contest"));
-            data.put("partyName", Optional.ofNullable(contest.getPartyName()).orElse("Unknown Party"));
-            data.put("votes", Optional.of(contest.getVotesForLevel(level)).orElse(0));
-            data.put("candidateId", Optional.ofNullable(contest.getCandidateId()).orElse("Unknown Candidate"));
+
+            Affiliation affiliation = partyMap.get(partyId);
+
+            if (affiliation != null) {
+                data.put("partyName", affiliation.getRegisteredName());
+
+                int votes = affiliation.getVotesPerLevel().getOrDefault(level, 0);
+                data.put("votes", votes);
+            } else {
+                data.put("partyName", "Unknown Party");
+                data.put("votes", 0);
+            }
 
             results.add(data);
         }
@@ -40,5 +51,4 @@ public class ContestService {
                 .sorted((a, b) -> Integer.compare((int) b.get("votes"), (int) a.get("votes")))
                 .collect(Collectors.toList());
     }
-
 }
