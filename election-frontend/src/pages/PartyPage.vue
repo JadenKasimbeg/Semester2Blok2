@@ -1,15 +1,6 @@
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <h2>Filter</h2>
-      <ul>
-        <li>Provincie</li>
-        <li>Kieskring</li>
-        <li>Gemeente</li>
-        <li>Woonplaats</li>
-        <li>Stembureau</li>
-      </ul>
-    </aside>
+    <Sidebar/>
 
     <main class="main-content">
       <h1>Partijen</h1>
@@ -20,4 +11,5 @@
 
 <script setup>
 import PartyList from "@/components/PartyList.vue";
+import Sidebar from "@/components/Sidebar.vue";
 </script>

@@ -1,14 +1,6 @@
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li>Provincie</li>
-        <li>Kieskring</li>
-        <li>Gemeente</li>
-        <li>Woonplaats</li>
-        <li>Stembureau</li>
-      </ul>
-    </aside>
+    <Sidebar></Sidebar>
 
     <main class="main-content">
       <CandidateList />
@@ -19,6 +11,7 @@
 <script setup>
 import CandidateList from '@/components/CandidateList.vue';
 import { useRoute } from 'vue-router';
+import Sidebar from "@/components/Sidebar.vue";
 
 const route = useRoute();
 const partyName = route.params.name || "Naam onbekend";
