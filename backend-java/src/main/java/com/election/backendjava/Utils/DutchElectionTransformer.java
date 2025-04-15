@@ -83,7 +83,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     }
 
-
     @Override
     public void registerVotes(Map<String, String> votesData) {
         String electionDate = votesData.get("ElectionDate");
@@ -122,7 +121,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-
     public void registerMunicipality(Map<String, String> contestData) {
         String contestId = contestData.get("ContestIdentifier");
         String partyId = contestData.get("AffiliationIdentifier");
@@ -146,15 +144,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
             // Add the contest to the contestMap (avoiding duplicates)
             contestMap.putIfAbsent(contestId, contest);
 
-
-
-
-            // Log the successful registration
-        } else {
-            // Log a warning if either party or contest is not found
+        }
+        else {
         }
     }
-
 
     public void registerMunicipalityVotes(Map<String, String> electionData) {
         String electionDate = electionData.get("ElectionDate");
@@ -176,23 +169,25 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
                 if (contest != null && party != null) {
                     Candidate candidate = candidateMap.get(candidateId);
+                    party.addVotes("municipal", votes);
                     if (candidate != null) {
                         party.addVotesForCandidate(candidateId, votes);
                         contest.addVotesForCandidateInAffiliation(partyId, candidateId, votes);
-                    } else {
-                        System.out.printf("Candidate with ID %s not found. Still adding party votes.%n", candidateId);
-                        // Still register votes to the party level
-                        party.addVotes("municipal", votes);
                     }
 
-                    // Add the affiliation to the contest if not already present
+                    else {
+                        System.out.printf("Candidate with ID %s not found. Still adding party votes.%n", candidateId);
+                    }
+
                     if (!contest.getAffiliations().contains(party)) {
                         contest.addAffiliation(party);
                     }
 
                     System.out.printf("Registered vote: Contest=%s, Party=%s (%s), Candidate=%s, Votes=%d%n",
                             contest.getName(), party.getRegisteredName(), partyId, candidateId, votes);
-                } else {
+                }
+
+                else {
                     System.out.printf("Contest or Party not found for contestId=%s or partyId=%s%n", contestId, partyId);
                 }
             } else {
@@ -203,7 +198,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             System.out.printf("Invalid vote count: '%s' for contestId=%s and partyId=%s%n", votesStr, contestId, partyId);
         }
     }
-
 
     @Override
     public Election retrieve() {
