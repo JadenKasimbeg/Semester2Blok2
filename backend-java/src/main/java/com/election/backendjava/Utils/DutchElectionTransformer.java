@@ -208,4 +208,13 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
         return allConstituencies;
     }
+
+    public Map<String, Candidate> getCandidatesMap(){
+        Map<String, Candidate> candidatesMap = new HashMap<>();
+        for (Affiliation party : partyMap.values()) {
+            for ( Candidate candidate : party.getCandidates()) {
+                candidatesMap.put(candidate.getId(), candidate);
+            }
+        } return candidatesMap;
+    }
 }
