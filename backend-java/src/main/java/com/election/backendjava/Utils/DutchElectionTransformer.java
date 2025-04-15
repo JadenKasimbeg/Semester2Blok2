@@ -182,7 +182,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     } else {
                         System.out.printf("Candidate with ID %s not found. Still adding party votes.%n", candidateId);
                         // Still register votes to the party level
-                        party.addVotes("municipality", votes);
+                        party.addVotes("municipal", votes);
                     }
 
                     // Add the affiliation to the contest if not already present
