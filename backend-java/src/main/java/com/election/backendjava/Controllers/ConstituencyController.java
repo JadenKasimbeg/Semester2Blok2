@@ -27,4 +27,9 @@ public class ConstituencyController {
         return constituencyService.getConstituencyVotes();
     }
 
+    @GetMapping("/candidates")
+    public List<Map<String, Object>> getVotesWithNames() {
+        return constituencyService.getConstituencyVotesForCandidates();
+    }
+
 }
