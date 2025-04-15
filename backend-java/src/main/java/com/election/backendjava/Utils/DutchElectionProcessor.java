@@ -110,6 +110,7 @@ public class DutchElectionProcessor<E> {
     /**
      * Creates a new instance that will use the provided transformer for transforming the data into the
      * application specific models.
+     *
      * @param transformer the {@link Transformer} that will take care of transforming the data into the application
      *                    specific models.
      */
@@ -124,12 +125,13 @@ public class DutchElectionProcessor<E> {
      * <pre>
      * NOTE: It assumes that there are <b>NO</b> whitespace characters between the tags other than within text values!
      * </pre>
+     *
      * @param electionId the identifier for the of the files that should be processed, for example <i>TK2023</i>.
      * @param folderName The name of the folder that contains the files containing the election data.
      * @return returns the result as defined by the {@link Transformer#retrieve()} method.
-     * @throws IOException in case something goes wrong while reading the file.
+     * @throws IOException        in case something goes wrong while reading the file.
      * @throws XMLStreamException when a file has not the expected format. One example is a file that has been formatted
-     * for better readability.
+     *                            for better readability.
      */
     public E processResults(String electionId, String folderName) throws IOException, XMLStreamException {
         LOG.info("Loading election data from %s".formatted(folderName));
@@ -348,6 +350,7 @@ public class DutchElectionProcessor<E> {
             }
 
             if (parser.findBeginTag(TOTAL_VOTES)) {
+                int currentAffiliationIdentifier = 0;
 
                 while (parser.findBeginTag(SELECTION)) {
                     parser.next();
@@ -360,6 +363,7 @@ public class DutchElectionProcessor<E> {
                     switch (parser.getLocalName()) {
                         case AFFILIATION_IDENTIFIER:
                             affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
+                            currentAffiliationIdentifier = affiliationId;
 
                             if (parser.findBeginTag(REGISTERED_NAME)) {
                                 registeredName = parser.getElementText().trim();
@@ -375,6 +379,7 @@ public class DutchElectionProcessor<E> {
                             break;
 
                         case CANDIDATE:
+                            affiliationId = currentAffiliationIdentifier;
                             if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
                                 candidateId = parser.getIntegerAttributeValue(null, ID, 0);
                             }
@@ -385,7 +390,9 @@ public class DutchElectionProcessor<E> {
                                 candidateVotes = Integer.parseInt(parser.getElementText().trim());
                                 parser.findAndAcceptEndTag(VALID_VOTES);
                             }
+
                             break;
+
                         default:
                             LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
                     }
