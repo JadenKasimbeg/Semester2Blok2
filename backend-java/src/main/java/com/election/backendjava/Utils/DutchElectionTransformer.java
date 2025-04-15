@@ -23,6 +23,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, Affiliation> partyMap = new HashMap<>();
     private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
 
+
     @Override
     public void registerElection(Map<String, String> electionData) {
 //        election.data = electionData;
@@ -106,7 +107,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 }
             }
 
-        } catch (NumberFormatException e) {}
+        } catch (NumberFormatException e) {
+            System.err.printf("Error parsing votes: Invalid number format for votes (%s). Party ID: %s, Candidate ID: %s%n", votesStr, partyId, candidateId);
+
+        }
     }
 
     /**
@@ -129,7 +133,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String electionDate = constituencyVoteData.get("ElectionDate");
         int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
 
-        if( candidateIdentifier == 0 ) {
+        if (candidateIdentifier == 0) {
             // Maak een Constituency object aan
             Constituency constituency = new Constituency(
                     electionCategory,
@@ -156,28 +160,35 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     );
         }
 
-        if ( candidateIdentifier > 0  && validCandidateVotes > 0 ){
-            Constituency candidateVote = new Constituency(
-                    electionCategory,
-                    registeredName,
-                    contestName,
-                    0,
-                    electionName,
-                    electionIdentifier,
-                    0,
-                    contestIdentifier,
-                    validCandidateVotes,
-                    electionDate,
-                    candidateIdentifier
-            );
-            constituenciesMap
+        if (candidateIdentifier > 0 && validCandidateVotes > 0) {
+
+            boolean candidateExists = constituenciesMap
                     .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
-                    .add(candidateVote);
-        }
+                    .stream()
+                    .anyMatch(c -> c.getCandidateIdentifier() == candidateIdentifier);
+
+            if (!candidateExists) {
+                Constituency candidateVote = new Constituency(
+                        electionCategory,
+                        registeredName,
+                        contestName,
+                        0,
+                        electionName,
+                        electionIdentifier,
+                        affiliationIdentifier,
+                        contestIdentifier,
+                        validCandidateVotes,
+                        electionDate,
+                        candidateIdentifier
+                );
+                constituenciesMap
+                        .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
+                        .add(candidateVote);
+            }
 
 //        System.out.printf("Found consistency vote information: %s\n", constituencyVoteData);
+        }
     }
-
 
 
 
