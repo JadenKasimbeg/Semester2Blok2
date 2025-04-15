@@ -1,59 +1,60 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import {ref, computed, onMounted} from 'vue';
+import {useRoute} from 'vue-router';
 import axios from 'axios';
 
 // Haal route parameters op
 const route = useRoute();
-const { contestName, affiliationId } = route.params;
-
-const constituencies = ref([]);
+const candidates = ref([]);
+// const { contestName, affiliationId } = route.params;
+// const constituencies = ref([]);
 
 // Fetch data van backend
 const fetchData = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency');
-    constituencies.value = response.data;
+    const response = await axios.get('http://localhost:8080/constituency/candidates');
+    candidates.value = response.data;
   } catch (error) {
     console.error("Failed to fetch data", error);
   }
 };
 
+console.log("Route params:", route.params);
+
+
 onMounted(fetchData);
 
 // Vind de partij zelf op basis van contest en affiliation ID
 const party = computed(() =>
-    constituencies.value.find(c =>
-        c.contestName === contestName &&
-        c.affiliationIdentifier == affiliationId &&
-        c.candidateIdentifier === 0
+    candidates.value.find(c =>
+        c.ContestName === route.params.contestName &&
+        c.registeredName === route.params.registeredName &&
+        c.CandidateIdentifier === 0
     )
 );
 
 // Vind alle kandidaten van deze partij binnen de contest
-const candidates = computed(() =>
-    constituencies.value.filter(c =>
-        c.contestName === contestName &&
-        c.affiliationIdentifier == affiliationId &&
-        c.candidateIdentifier > 0
+const filteredCandidates = computed(() =>
+    candidates.value.filter(c =>
+        c.ContestName === route.params.contestName &&
+        c.registeredName === route.params.registeredName &&
+        c.CandidateIdentifier > 0
     )
 );
 </script>
 
 <template>
-  <div class="party-detail-page">
-    <h1>Kandidaten van {{ party?.registeredName }} in {{ contestName }}</h1>
+  <div class="container">
+    <h2 v-if="party">{{ party.registeredName }} - Kandidaten</h2>
+    <h2 v-else>Partijgegevens worden geladen...</h2>
 
-    <ul v-if="candidates.length > 0">
-      <li v-for="c in candidates" :key="c.candidateIdentifier">
-        <strong>Kandidaat ID:</strong> {{ c.candidateIdentifier }} –
-        <strong>Stemmen:</strong> {{ c.validCandidateVotes }}
-      </li>
-    </ul>
+    <div v-for="candidate in filteredCandidates" :key="candidate.CandidateIdentifier" class="candidate-box">
+      <h3>{{ candidate.firstName }} {{ candidate.lastName }}</h3>
+      <p>Votes: {{ candidate.validCandidateVotes }}</p>
+    </div>
+    <p v-if="filteredCandidates.length === 0">Geen kandidaten gevonden.</p>
 
-    <p v-else>Geen kandidaten gevonden.</p>
-
-    <router-link to="/constituency">← Terug naar kieskringen</router-link>
+  <router-link to="/constituency">← Terug naar kieskringen</router-link>
   </div>
 </template>
 
@@ -71,5 +72,12 @@ ul {
 li {
   padding: 6px 0;
   border-bottom: 1px solid #eee;
+}
+
+.candidate-box {
+  margin-top: 10px;
+  padding: 5px;
+  border-top: 1px solid #ddd;
+  color: black;
 }
 </style>
