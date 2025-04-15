@@ -69,16 +69,19 @@ const getCandidates = (party) => {
       <div v-if="selectedContest">
         <h2>Stemmen in {{ selectedContest }} </h2>
         <div v-for="party in parties" :key="party.affiliationIdentifier" class="party-box">
-          <h3> {{ party.registeredName }} </h3>
-          <p>Votes: {{ party.validPartyVotes }} </p>
-          <!--        <div class="candidate-box">-->
-          <!--          <h4>Candidates</h4>-->
-          <!--          <ul>-->
-          <!--            <li v-for="candidate in getCandidates(party)" :key="candidate.candidateIdentifier">-->
-          <!--              Candidate ID: {{ candidate.candidateIdentifier }} - Votes: {{ candidate.validCandidateVotes }}-->
-          <!--            </li>-->
-          <!--          </ul>-->
-          <!--        </div>-->
+          <router-link
+              :to="{
+    name: 'ConstituencyPartyDetail',
+    params: {
+      contestName: selectedContest,
+      affiliationId: party.affiliationIdentifier,
+      registeredName: party.registeredName
+    }
+  }" style="text-decoration: none; color: inherit;"
+          >
+            <h3> {{ party.registeredName }} </h3>
+            <p>Votes: {{ party.validPartyVotes }} </p>
+          </router-link>
         </div>
       </div>
     </div>
