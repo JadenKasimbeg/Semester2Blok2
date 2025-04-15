@@ -1,5 +1,7 @@
 package com.election.backendjava.Utils;
 
+import com.election.backendjava.Models.Candidate;
+
 import javax.xml.stream.XMLStreamException;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -147,7 +149,6 @@ public class DutchElectionProcessor<E> {
             XMLParser parser = new XMLParser(new FileInputStream(votesPerReportingStationFile.toString()));
             processElection(electionData, parser);
             processVotes(electionData, parser);
-            processMunicipalityVotes(electionData, parser); // This call registers votes for municipalities
         }
 
         return transformer.retrieve();  // Retrieve the processed election data
@@ -345,6 +346,7 @@ public class DutchElectionProcessor<E> {
             reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
             reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
             reportingUnitData.put(ZIPCODE, zipCode);
+            transformer.registerMunicipality(reportingUnitData);
 
             int affiliationId = 0;
             while (parser.getLocalName().equals(SELECTION)) {
@@ -364,7 +366,6 @@ public class DutchElectionProcessor<E> {
                         if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
                             candidateId = parser.getIntegerAttributeValue(null, ID, 0);
                         }
-
                         parser.findAndAcceptEndTag(CANDIDATE);
                         if (parser.findBeginTag(VALID_VOTES)) {
                             int voteCount = Integer.parseInt(parser.getElementText());
@@ -374,6 +375,8 @@ public class DutchElectionProcessor<E> {
                             reportingUnitData.put(VALID_VOTES, String.valueOf(voteCount));
 
                             transformer.registerVotes(reportingUnitData);
+                            transformer.registerMunicipalityVotes(reportingUnitData);
+
                         } else {
                             LOG.warning("Missing %s tag, unable to register votes for candidate %d of affiliation %d within reporting unit %s.".formatted(VALID_VOTES, candidateId, affiliationId, reportingUnitName));
                         }
@@ -389,100 +392,84 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-    private void processMunicipalityVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
-        if (parser.findBeginTag(CONTEST)) {
 
-            int contestId = 0;
-            if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
-                contestId = parser.getIntegerAttributeValue(null, ID, 0);
-                parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
-            }
 
-            Map<String, String> contestData = new HashMap<>(electionData);
-            contestData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-
-            while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
-                processMunicipalityReportingUnit(contestData, parser);
-            }
-
-            parser.findAndAcceptEndTag(CONTEST);
-        }
-    }
-
-    private void processMunicipalityReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
-        if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
-            String reportingUnitId = null;
-            String reportingUnitName = null;
-            String zipCode = NO_ZIPCODE;
-
-            if (parser.findBeginTag(REPORTING_UNIT_IDENTIFIER)) {
-                reportingUnitId = parser.getAttributeValue(null, ID);
-                reportingUnitName = parser.getElementText();
-                parser.findAndAcceptEndTag(REPORTING_UNIT_IDENTIFIER);
-
-                // Optional: Extract the zip code if present
-                int postCodeIndex = reportingUnitName.indexOf("(postcode:");
-                if (postCodeIndex >= 0) {
-                    int postCodeEndIndex = reportingUnitName.indexOf(')', postCodeIndex);
-                    if (postCodeEndIndex > postCodeIndex) {
-                        zipCode = reportingUnitName.substring(postCodeIndex + 10, postCodeEndIndex).replace(" ", "").toUpperCase();
-                        reportingUnitName = reportingUnitName.substring(0, postCodeIndex).trim() + reportingUnitName.substring(postCodeEndIndex + 1).trim();
-                    }
-                }
-            }
-
-            // Register municipality data
-            Map<String, String> reportingUnitData = new HashMap<>(contestData);
-            reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
-            reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
-            reportingUnitData.put(ZIPCODE, zipCode);
-
-            transformer.registerMunicipality(reportingUnitData); // This registers the municipality in the transformer
-
-            while (parser.getLocalName().equals(SELECTION)) {
-                parser.next();
-                switch (parser.getLocalName()) {
-                    case AFFILIATION_IDENTIFIER:
-                        String partyId = parser.getAttributeValue(null, ID);
-                        String partyName = parser.getElementText();
-                        parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
-
-                        reportingUnitData.put(AFFILIATION_IDENTIFIER, partyId);
-                        reportingUnitData.put("partyName", partyName); // Store the party name
-
-                        // Register party votes
-                        if (parser.findBeginTag(VALID_VOTES)) {
-                            String validVotes = parser.getElementText();
-                            reportingUnitData.put(VALID_VOTES, validVotes);
-                            transformer.registerMunicipalityVotes(reportingUnitData); // This registers party votes in the municipality
-                            parser.findAndAcceptEndTag(VALID_VOTES);
-                        }
-                        break;
-
-                    case CANDIDATE:
-                        String candidateId = parser.getAttributeValue(null, ID);
-                        parser.findAndAcceptEndTag(CANDIDATE);
-
-                        if (parser.findBeginTag(VALID_VOTES)) {
-                            String validVotes = parser.getElementText();
-                            reportingUnitData.put(CANDIDATE_IDENTIFIER, candidateId);
-                            reportingUnitData.put(VALID_VOTES, validVotes);
-
-                            transformer.registerMunicipalityVotes(reportingUnitData); // Register candidate votes in the municipality
-                            parser.findAndAcceptEndTag(VALID_VOTES);
-                        }
-                        break;
-
-                    default:
-                        LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
-                }
-
-                parser.findAndAcceptEndTag(SELECTION);
-            }
-
-            parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
-        }
-    }
+//    private void processMunicipalityReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
+//        if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
+//            String reportingUnitId = null;
+//            String reportingUnitName = null;
+//            String zipCode = NO_ZIPCODE;
+//
+//            if (parser.findBeginTag(REPORTING_UNIT_IDENTIFIER)) {
+//                reportingUnitId = parser.getAttributeValue(null, ID);
+//                reportingUnitName = parser.getElementText();
+//                parser.findAndAcceptEndTag(REPORTING_UNIT_IDENTIFIER);
+//
+//                // Optional: Extract the zip code if present
+//                int postCodeIndex = reportingUnitName.indexOf("(postcode:");
+//                if (postCodeIndex >= 0) {
+//                    int postCodeEndIndex = reportingUnitName.indexOf(')', postCodeIndex);
+//                    if (postCodeEndIndex > postCodeIndex) {
+//                        zipCode = reportingUnitName.substring(postCodeIndex + 10, postCodeEndIndex).replace(" ", "").toUpperCase();
+//                        reportingUnitName = reportingUnitName.substring(0, postCodeIndex).trim() + reportingUnitName.substring(postCodeEndIndex + 1).trim();
+//                    }
+//                }
+//            }
+//
+//            // Register municipality data
+//            Map<String, String> reportingUnitData = new HashMap<>(contestData);
+//            reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
+//            reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
+//            reportingUnitData.put(ZIPCODE, zipCode);
+//
+//            transformer.registerMunicipality(reportingUnitData); // This registers the municipality in the transformer
+//
+//            while (parser.findBeginTag(SELECTION)) {
+//                System.out.println("👉 Inside selection loop!");
+//
+//                parser.next();
+//                switch (parser.getLocalName()) {
+//                    case AFFILIATION_IDENTIFIER:
+//                        String partyId = parser.getAttributeValue(null, ID);
+//                        String partyName = parser.getElementText();
+//                        parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
+//
+//                        reportingUnitData.put(AFFILIATION_IDENTIFIER, partyId);
+//                        reportingUnitData.put(REGISTERED_NAME, partyName); // Store the party name
+//
+//                        // Register party votes
+//                        if (parser.findBeginTag(VALID_VOTES)) {
+//                            String validVotes = parser.getElementText();
+//                            reportingUnitData.put(VALID_VOTES, validVotes);
+//                            transformer.registerMunicipalityVotes(reportingUnitData); // This registers party votes in the municipality
+//                            parser.findAndAcceptEndTag(VALID_VOTES);
+//                        }
+//                        break;
+//
+//                    case CANDIDATE:
+//                        String candidateId = parser.getAttributeValue(null, ID);
+//                        parser.findAndAcceptEndTag(CANDIDATE);
+//
+//                        if (parser.findBeginTag(VALID_VOTES)) {
+//                            String validVotes = parser.getElementText();
+//                            reportingUnitData.put(CANDIDATE_IDENTIFIER, candidateId);
+//                            reportingUnitData.put(VALID_VOTES, validVotes);
+//
+//                            transformer.registerMunicipalityVotes(reportingUnitData); // Register candidate votes in the municipality
+//                            parser.findAndAcceptEndTag(VALID_VOTES);
+//                        }
+//                        break;
+//
+//                    default:
+//                        LOG.warning("Unknown element [%s] found!".formatted(parser.getLocalName()));
+//                }
+//
+//                parser.findAndAcceptEndTag(SELECTION);
+//            }
+//
+//            parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
+//        }
+//    }
 
 
 
