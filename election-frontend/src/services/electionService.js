@@ -7,3 +7,9 @@ export const getParties = (level = 'national') => {
         params: { level }
     });
 };
+
+export const getPartiesMunicipal = (level = 'municipal') => {
+    return axios.get(`${BASE_URL}/municipal/parties` , {
+        params: { level }
+        });
+};
