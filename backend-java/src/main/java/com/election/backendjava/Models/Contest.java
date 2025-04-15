@@ -4,16 +4,22 @@ import java.util.*;
 
 public class Contest {
     private String contestId;
+    private String partyId;
     private String name;
     private List<Affiliation> affiliations = new ArrayList<>();
     private String partyName;
     private String candidateId;
     private Map<String, Integer> votesPerLevel;
 
-    public Contest(String contestId, String name) {
+    public Contest(String contestId, String name, String partyId) {
         this.contestId = contestId;
         this.name = name;
         this.votesPerLevel = new HashMap<>();
+        this.partyId = partyId;
+    }
+
+    public String getPartyId() {
+        return partyId;
     }
 
     public String getContestId() {
@@ -49,11 +55,17 @@ public class Contest {
     }
 
     // Add votes for a party
-    public void addVotesForParty(String partyId, int votes) {
+    public void addVotesForCandidateInAffiliation(String partyId, String candidateId, int votes) {
         for (Affiliation affiliation : affiliations) {
             if (affiliation.getId().equals(partyId)) {
-                affiliation.addVotesForCandidate(partyId, votes); // Update votes for the party
-                break;
+                // Iterate over the candidates in this affiliation
+                for (Candidate candidate : affiliation.getCandidates()) {
+                    if (candidate.getId().equals(candidateId)) {
+                        candidate.setVotes(candidate.getVotes() + votes);  // Add votes to the candidate
+                        break;
+                    }
+                }
+                break;  // Exit after finding the matching partyId
             }
         }
     }
@@ -61,6 +73,8 @@ public class Contest {
     public void addAffiliation(Affiliation affiliation) {
         affiliations.add(affiliation);
     }
+
+
 
     public List<Affiliation> getAffiliations() {
         return affiliations;
