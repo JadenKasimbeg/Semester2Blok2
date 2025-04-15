@@ -80,7 +80,7 @@ const getCandidates = (party) => {
   }" style="text-decoration: none; color: inherit;"
           >
             <h3> {{ party.registeredName }} </h3>
-            <p>Votes: {{ party.validPartyVotes }} </p>
+          <p>Votes: {{ party.validPartyVotes }} </p>
           </router-link>
         </div>
       </div>
