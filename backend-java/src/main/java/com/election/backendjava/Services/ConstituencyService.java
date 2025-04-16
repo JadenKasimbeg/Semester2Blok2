@@ -34,14 +34,14 @@ public class ConstituencyService {
                     data.put("validCandidateVotes", c.getValidCandidateVotes());
                     data.put("CandidateIdentifier", c.getCandidateIdentifier());
 
-            if (c.getCandidateIdentifier() > 0) {
-                Candidate candidate = candidateMap.get(String.valueOf(c.getCandidateIdentifier()));
+                String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateIdentifier();
+                Candidate candidate = candidateMap.get(uniqueCandidateKey);
                 if (candidate != null) {
                     data.put("firstName", candidate.getFirstName());
                     data.put("lastName", candidate.getLastName());
                     data.put("fullName", candidate.getFullName());
                 }
-            }
+
             result.add(data);
         }
         return result;

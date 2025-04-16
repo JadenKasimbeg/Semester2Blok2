@@ -1,6 +1,7 @@
 package com.election.backendjava.Utils;
 
 //import com.election.backendjava.Utils.Transformer;
+
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
@@ -114,9 +115,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     /**
-     *
      * @param constituencyVoteData a {@code Map} containing information about the election, contest, affiliation and the
-     *                            candidates/parties.
+     *                             candidates/parties.
      */
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
@@ -191,7 +191,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
 
-
     @Override
     public Election retrieve() {
         return election;
@@ -209,12 +208,14 @@ public class DutchElectionTransformer implements Transformer<Election> {
         return allConstituencies;
     }
 
-    public Map<String, Candidate> getCandidatesMap(){
+    public Map<String, Candidate> getCandidatesMap() {
         Map<String, Candidate> candidatesMap = new HashMap<>();
         for (Affiliation party : partyMap.values()) {
-            for ( Candidate candidate : party.getCandidates()) {
-                candidatesMap.put(candidate.getId(), candidate);
+            for (Candidate candidate : party.getCandidates()) {
+                String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
+                candidatesMap.put(uniqueCandidateKey, candidate);
             }
-        } return candidatesMap;
+        }
+        return candidatesMap;
     }
 }
