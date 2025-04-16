@@ -30,17 +30,20 @@ public class ConstituencyService {
         for (Constituency c : transformer.getConstituencyVotes()) {
             Map<String, Object> data = new HashMap<>();
             data.put("ContestName", c.getContestName());
-                    data.put("registeredName", c.getRegisteredName());
-                    data.put("validCandidateVotes", c.getValidCandidateVotes());
-                    data.put("CandidateIdentifier", c.getCandidateIdentifier());
+            data.put("registeredName", c.getRegisteredName());
+            data.put("validCandidateVotes", c.getValidCandidateVotes());
+            data.put("CandidateIdentifier", c.getCandidateIdentifier());
+            data.put("affiliationId", c.getAffiliationIdentifier());
 
-                String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateIdentifier();
-                Candidate candidate = candidateMap.get(uniqueCandidateKey);
-                if (candidate != null) {
-                    data.put("firstName", candidate.getFirstName());
-                    data.put("lastName", candidate.getLastName());
-                    data.put("fullName", candidate.getFullName());
-                }
+            String affiliationId = String.valueOf(c.getAffiliationIdentifier());
+            String candidateId = String.valueOf(c.getCandidateIdentifier());
+            String uniqueCandidateKey = affiliationId + "_" + candidateId;
+            Candidate candidate = candidateMap.get(uniqueCandidateKey);
+            if (candidate != null) {
+                data.put("firstName", candidate.getFirstName());
+                data.put("lastName", candidate.getLastName());
+                data.put("fullName", candidate.getFullName());
+            }
 
             result.add(data);
         }

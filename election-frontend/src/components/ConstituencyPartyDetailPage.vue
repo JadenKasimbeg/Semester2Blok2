@@ -4,7 +4,7 @@ import {useRoute} from 'vue-router';
 import axios from 'axios';
 
 // Haal route parameters op
-const route = useRoute();
+const props = defineProps(['contestName', 'affiliationId', 'registeredName']);
 const candidates = ref([]);
 // const { contestName, affiliationId } = route.params;
 // const constituencies = ref([]);
@@ -14,12 +14,14 @@ const fetchData = async () => {
   try {
     const response = await axios.get('http://localhost:8080/constituency/candidates');
     candidates.value = response.data;
+    console.log("candidates", response.data);
   } catch (error) {
     console.error("Failed to fetch data", error);
   }
 };
 
-console.log("Route params:", route.params);
+console.log("Route params:", props);
+
 
 
 onMounted(fetchData);
@@ -27,8 +29,9 @@ onMounted(fetchData);
 // Vind de partij zelf op basis van contest en affiliation ID
 const party = computed(() =>
     candidates.value.find(c =>
-        c.ContestName === route.params.contestName &&
-        c.registeredName === route.params.registeredName &&
+        c.ContestName === props.contestName &&
+        c.registeredName === props.registeredName &&
+        c.affiliationId === Number(props.affiliationId) &&
         c.CandidateIdentifier === 0
     )
 );
@@ -36,8 +39,9 @@ const party = computed(() =>
 // Vind alle kandidaten van deze partij binnen de contest
 const filteredCandidates = computed(() =>
     candidates.value.filter(c =>
-        c.ContestName === route.params.contestName &&
-        c.registeredName === route.params.registeredName &&
+        c.ContestName === props.contestName &&
+        c.registeredName === props.registeredName &&
+        c.affiliationId === Number(props.affiliationId) &&
         c.CandidateIdentifier > 0
     )
 );
