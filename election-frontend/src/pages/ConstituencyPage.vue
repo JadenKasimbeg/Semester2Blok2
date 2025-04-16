@@ -56,7 +56,7 @@ const getCandidates = (party) => {
       </ul>
     </aside>
 
-    <div>
+    <div class="main-content">
       <h1> Stemmen Per Kieskring </h1>
       <label for="contest"> Kies een Kieskring :</label>
       <select v-model="selectedContest">
@@ -68,50 +68,31 @@ const getCandidates = (party) => {
 
       <div v-if="selectedContest">
         <h2>Stemmen in {{ selectedContest }} </h2>
-        <div v-for="party in parties" :key="party.affiliationIdentifier" class="party-box">
-          <router-link
+        <div class="party-list-wrapper">
+          <ul class="party-list">
+            <li
+                v-for="party in parties"
+                :key="party.affiliationIdentifier"
+            >
+              <router-link
+                  class="party-item-link"
               :to="{
-    name: 'ConstituencyPartyDetail',
-    params: {
-      contestName: selectedContest,
-      affiliationId: party.affiliationIdentifier,
-      registeredName: party.registeredName
-    }
-  }" style="text-decoration: none; color: inherit;"
-          >
-            <h3> {{ party.registeredName }} </h3>
-          <p>Votes: {{ party.validPartyVotes }} </p>
-          </router-link>
+              name: 'ConstituencyPartyDetail',
+              params: {
+              contestName: selectedContest,
+              affiliationId: party.affiliationIdentifier,
+              registeredName: party.registeredName
+              }
+              }"
+              >
+              <h3>{{ party.registeredName }}</h3>
+              <p>Stemmen: {{ party.validPartyVotes }}</p>
+              </router-link>
+            </li>
+          </ul>
         </div>
       </div>
     </div>
   </div>
 
 </template>
-
-<style scoped>
-select {
-  margin: 10px;
-  padding: 5px;
-}
-
-.party-box {
-  border: 1px solid #ccc;
-  padding: 10px;
-  margin-top: 10px;
-  background-color: #f9f9f9;
-  color: black;
-}
-
-
-.candidate-box {
-  margin-top: 10px;
-  padding: 5px;
-  border-top: 1px solid #ddd;
-  color: black;
-}
-
-option:disabled {
-  color: pink;
-}
-</style>
