@@ -30,30 +30,11 @@ console.log("Route params:", props);
 
 onMounted(fetchData);
 
-// Vind de partij zelf op basis van contest en affiliation ID
-const party = computed(() =>
-    candidates.value.find(c =>
-        c.ContestName === props.contestName &&
-        c.registeredName === props.registeredName &&
-        c.affiliationId === Number(props.affiliationId) &&
-        c.CandidateIdentifier === 0
-    )
-);
-
-// Vind alle kandidaten van deze partij binnen de contest
-// const filteredCandidates = computed(() =>
-//     candidates.value.filter(c =>
-//         c.ContestName === props.contestName &&
-//         c.registeredName === props.registeredName &&
-//         c.affiliationId === Number(props.affiliationId) &&
-//         c.CandidateIdentifier > 0
-//     )
-// );
 </script>
 
 <template>
   <main class="main-content">
-    <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaten</h2>
+    <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaat stemmen in kieskring :  {{ props.contestName}}</h2>
     <h2 v-else>Partijgegevens worden geladen...</h2>
 
     <ul class="candidate-list">
@@ -68,6 +49,8 @@ const party = computed(() =>
 
     <p v-if="candidates.length === 0">Geen kandidaten gevonden.</p>
 
+    <div class="backBtn">
     <router-link to="/constituency">← Terug naar kieskringen</router-link>
+    </div>
   </main>
 </template>
