@@ -160,7 +160,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     );
         }
 
-        if (candidateIdentifier > 0 && validCandidateVotes > 0) {
+        if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
 
             boolean candidateExists = constituenciesMap
                     .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
