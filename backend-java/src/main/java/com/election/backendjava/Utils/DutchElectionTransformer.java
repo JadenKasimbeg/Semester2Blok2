@@ -6,9 +6,13 @@ import com.election.backendjava.Models.Candidate;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
@@ -21,6 +25,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Election election = new Election();
     private final Map<String, Contest> contestMap = new HashMap<>();
     private final Map<String, Affiliation> partyMap = new HashMap<>();
+    private final Set<String> residences = new HashSet<>();
+
+    @Autowired
+    private PostcodeToResidenceMapper postcodeMapper;
 
     @Override
     public void registerElection(Map<String, String> electionData) {
@@ -87,6 +95,19 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
+        String zipCode = votesData.get("ZipCode");
+
+        if (zipCode != null && zipCode.length() >= 4) {
+            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4); // Only digits
+            String residence = postcodeMapper.getResidence(zipPrefix);
+
+//            System.out.println("Trying " + zipCode + " → " + zipPrefix + " → " + postcodeMapper.getResidence(zipPrefix));
+
+
+            if (residence != null && !residence.isBlank()) {
+                residences.add(residence.trim());
+            }
+        }
 
         try {
             int votes = Integer.parseInt(votesStr);
@@ -106,6 +127,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             }
 
         } catch (NumberFormatException e) {}
+//        System.out.println("registerVotes called with zip: " + zipCode);
     }
 
 
@@ -118,5 +140,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     public Map<String, Affiliation> getPartyMap() {
         return this.partyMap;
+    }
+
+    public Set<String> getResidences() {
+        return this.residences;
     }
 }
