@@ -51,3 +51,5 @@ Thumbs.db
 
 # Data files
 **/DATASETS/
+
+/src/main/resources/DATASETS/georef-netherlands-postcode-pc4.csv
