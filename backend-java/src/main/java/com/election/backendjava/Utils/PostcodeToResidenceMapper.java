@@ -10,46 +10,50 @@ import java.util.Map;
 
 @Component
 public class PostcodeToResidenceMapper {
+
     private final Map<String, String> postcodeToCityMap = new HashMap<>();
 
     public PostcodeToResidenceMapper() {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                getClass().getClassLoader().getResourceAsStream("DATASETS/georef-netherlands-postcode-pc4.csv")))) {
+                getClass().getClassLoader().getResourceAsStream("DATASETS/woonplaatsen.csv")))) {
 
             if (reader == null) {
-                throw new IllegalStateException("❌ Could not load postcode CSV file");
+                throw new IllegalStateException("❌ Could not load woonplaatsen.csv");
             }
 
             System.out.println("✅ CSV file loaded!");
 
             String line;
             boolean header = true;
+
             while ((line = reader.readLine()) != null) {
                 if (header) {
                     header = false;
                     continue;
                 }
 
-                String[] parts = line.split(";");
-                if (parts.length >= 8) {
-                    String postcode = parts[2].trim(); // PC4
-                    String city = parts[7].trim();     // Gemeente name
+                String[] parts = line.split(",");
+                if (parts.length >= 3) {
+                    String rawPlaats = parts[0].trim();
+                    String cleanedPlaats = rawPlaats.replaceAll("[^a-zA-Z\\s\\-']", "").trim(); // Strip symbols
+                    String postcodeRange = parts[2].trim(); // Column 2: Postcode range (e.g., 1011–1096)
 
-                    if (!postcode.isEmpty() && postcode.length() >= 4 && !city.isEmpty()) {
-                        String prefix = postcode.substring(0, 4);
-                        postcodeToCityMap.put(prefix, city);
-
-
-
+                    if (!postcodeRange.isEmpty() && postcodeRange.contains("–")) {
+                        String startPostcode = postcodeRange.split("–")[0].trim();
+                        if (startPostcode.length() >= 4 && startPostcode.matches("\\d+")) {
+                            String prefix = startPostcode.substring(0, 4);
+                            postcodeToCityMap.put(prefix, cleanedPlaats);
+                        }
                     }
-//                    System.out.println("📦 Loaded keys: " + postcodeToCityMap.keySet());
                 }
             }
 
-            System.out.println("📌 Total postcodes loaded: " + postcodeToCityMap.size());
+            System.out.println("📌 Total postcode prefixes mapped: " + postcodeToCityMap.size());
+            postcodeToCityMap.entrySet().stream().limit(10).forEach(e ->
+                    System.out.println("🔑 " + e.getKey() + " -> " + e.getValue()));
 
         } catch (IOException e) {
-            System.err.println("Failed to read postcode CSV: " + e.getMessage());
+            System.err.println("❌ Failed to read woonplaatsen.csv: " + e.getMessage());
         }
     }
 

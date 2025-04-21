@@ -96,18 +96,16 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
         String zipCode = votesData.get("ZipCode");
-
         if (zipCode != null && zipCode.length() >= 4) {
-            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4); // Only digits
+            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4);
             String residence = postcodeMapper.getResidence(zipPrefix);
-
-//            System.out.println("Trying " + zipCode + " → " + zipPrefix + " → " + postcodeMapper.getResidence(zipPrefix));
-
 
             if (residence != null && !residence.isBlank()) {
                 residences.add(residence.trim());
             }
         }
+
+
 
         try {
             int votes = Integer.parseInt(votesStr);
