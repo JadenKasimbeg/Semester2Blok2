@@ -39,6 +39,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
         election.setName(electionData.get("ELECTION_NAME"));
         election.setCategory(electionData.get("ELECTION_CATEGORY"));
         election.setDate(electionData.get("ELECTION_DATE"));
+
+//        System.out.printf("Found election information: %s\n", electionData);
     }
 
     @Override
@@ -46,8 +48,11 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String contestId = contestData.get("CONTEST_IDENTIFIER");
         String name = contestData.get("CONTEST_NAME");
 
+        // Only add contest if not already present
         contestMap.putIfAbsent(contestId, new Contest(contestId, name));
         election.addContest(contestMap.get(contestId));
+
+//        System.out.printf("Found contest information: %s\n", contestData);
     }
 
     @Override
@@ -56,11 +61,15 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String registeredName = affiliationData.get("RegisteredName");
         String contestId = affiliationData.get("CONTEST_IDENTIFIER");
 
+        // Only add party if not already present
         partyMap.putIfAbsent(partyId, new Affiliation(partyId, registeredName));
 
+        // Attach party to contest
         if (contestMap.containsKey(contestId)) {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
+
+//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
@@ -76,6 +85,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             partyMap.get(affiliationId).addCandidate(candidate);
         }
     }
+
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
@@ -104,6 +114,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         try {
             int votes = Integer.parseInt(votesStr);
 
+            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
 
@@ -130,6 +141,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             System.err.println("❌ Could not parse votes: " + votesStr);
         }
     }
+
 
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
@@ -174,16 +186,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         return allConstituencies;
     }
 
-
-    @Override
-    public Election retrieve() {
-        return election;
-    }
-
-    public Map<String, Affiliation> getPartyMap() {
-        return this.partyMap;
-    }
-
     public Map<String, Candidate> getCandidatesMap() {
         Map<String, Candidate> candidatesMap = new HashMap<>();
         for (Affiliation party : partyMap.values()) {
@@ -194,6 +196,15 @@ public class DutchElectionTransformer implements Transformer<Election> {
             }
         }
         return candidatesMap;
+    }
+
+    @Override
+    public Election retrieve() {
+        return election;
+    }
+
+    public Map<String, Affiliation> getPartyMap() {
+        return this.partyMap;
     }
 
     public Set<String> getResidences() {
