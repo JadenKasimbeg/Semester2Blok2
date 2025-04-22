@@ -1,54 +1,31 @@
-<template>
-  <div class="woonplaats-select">
-    <label for="residence">Filter op woonplaats:</label>
-    <select id="residence" v-model="selected" @change="handleChange">
-      <option disabled value="">Selecteer een woonplaats</option>
-      <option
-          v-for="residence in residenceList"
-          :key="residence"
-          :value="residence"
-      >
-        {{ residence }}
-      </option>
-    </select>
-  </div>
-</template>
-
 <script setup>
-import { ref, onMounted } from 'vue'
-import { getAllResidences } from '@/services/electionService'
+import { ref, onMounted, watch } from 'vue'
+import axios from 'axios'
 
-const residenceList = ref([])
+const residences = ref([])
 const selected = ref('')
 
 const emit = defineEmits(['update'])
 
-const handleChange = () => {
-  emit('update', selected.value)
+const fetchResidences = async () => {
+  const response = await axios.get('http://localhost:8080/national/residences')
+  residences.value = Array.from(response.data).sort()
 }
 
-onMounted(async () => {
-  const response = await getAllResidences()
-  residenceList.value = response.sort((a, b) => a.localeCompare(b))
+onMounted(fetchResidences)
+
+watch(selected, (val) => {
+  if (val) emit('update', val)
 })
 </script>
 
-<style scoped>
-.woonplaats-select {
-  margin-bottom: 1rem;
-}
+<template>
+  <select v-model="selected" class="select-filter">
+    <option disabled value="">Woonplaats</option>
+    <option v-for="place in residences" :key="place" :value="place">
+      {{ place }}
+    </option>
+  </select>
+</template>
 
-label {
-  font-weight: bold;
-  display: block;
-  margin-bottom: 0.5rem;
-}
 
-select {
-  width: 100%;
-  padding: 0.5rem;
-  font-size: 1rem;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-}
-</style>
