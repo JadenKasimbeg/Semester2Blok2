@@ -96,12 +96,16 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
         String zipCode = votesData.get("ZipCode");
+
+        String residence = null;
         if (zipCode != null && zipCode.length() >= 4) {
             String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4);
-            String residence = postcodeMapper.getResidence(zipPrefix);
+            residence = postcodeMapper.getResidence(zipPrefix);
+
 
             if (residence != null && !residence.isBlank()) {
-                residences.add(residence.trim());
+                residence = residence.trim();
+                residences.add(residence); // add to known residence set
             }
         }
 
@@ -110,12 +114,18 @@ public class DutchElectionTransformer implements Transformer<Election> {
         try {
             int votes = Integer.parseInt(votesStr);
 
-            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
+
+                // National tally
                 party.addVotes("national", votes);
 
-                // Add to individual candidate
+                // Residence-specific tally
+                if (residence != null && !residence.isBlank()) {
+                    party.addVotes(residence, votes);
+                }
+
+                // Candidate votes
                 for (Candidate candidate : party.getCandidates()) {
                     if (candidate.getId().equals(candidateId)) {
                         candidate.setVotes(candidate.getVotes() + votes);
@@ -124,9 +134,11 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 }
             }
 
-        } catch (NumberFormatException e) {}
-//        System.out.println("registerVotes called with zip: " + zipCode);
+        } catch (NumberFormatException e) {
+            System.err.println("❌ Could not parse votes: " + votesStr);
+        }
     }
+
 
 
 

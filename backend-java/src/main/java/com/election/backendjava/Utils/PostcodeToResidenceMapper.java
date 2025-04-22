@@ -48,7 +48,7 @@ public class PostcodeToResidenceMapper {
                 }
             }
 
-            System.out.println("📌 Total postcode prefixes mapped: " + postcodeToCityMap.size());
+            System.out.println("🔍 Example lookup: 1111 = " + getResidence("1111")); // Diemen should return here
             postcodeToCityMap.entrySet().stream().limit(10).forEach(e ->
                     System.out.println("🔑 " + e.getKey() + " -> " + e.getValue()));
 

@@ -40,5 +40,11 @@ public class PartyController {
         return residenceService.getAllResidences();
     }
 
+    @GetMapping("/residences/{name}/votes")
+    public Map<String, Integer> getVotesForResidence(@PathVariable String name) {
+        return residenceService.getVotesPerPartyForResidence(name);
+    }
+
+
 }
 
