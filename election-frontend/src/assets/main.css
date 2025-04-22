@@ -182,22 +182,33 @@ a:visited {
   width: 300px;
 }
 
+/*Filter selects*/
+.select-filter {
+    width: 150px;
+    padding: 5px;
+    text-transform: uppercase;
+    text-decoration: underline;
+    background-color: #9DB2BF;
+    color: white;
+    border: #9DB2BF;
+    font-weight: bold;
+}
+
 .backBtn{
   margin-top: 20px;
 }
 
 .reset-button {
-  background-color: red;
-  border: none;
-  padding: 8px 16px;
-  margin-bottom: 16px;
-  cursor: pointer;
-  font-size: 14px;
-  border-radius: 6px;
-  transition: background-color 0.3s;
+    background-color: red;
+    border: none;
+    padding: 8px 16px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 6px;
+    transition: background-color 0.3s;
 }
 
 .reset-button:hover {
-  background-color: black;
+    background-color: black;
 }
-
