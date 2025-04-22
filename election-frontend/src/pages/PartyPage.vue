@@ -54,3 +54,7 @@ onMounted(fetchNationalParties)
     </main>
   </div>
 </template>
+
+<script setup>
+import PartyList from "@/components/PartyList.vue";
+</script>
