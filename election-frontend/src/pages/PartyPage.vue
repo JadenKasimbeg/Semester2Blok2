@@ -9,8 +9,7 @@ const selectedResidence = ref(null)
 
 const fetchNationalParties = async () => {
   const response = await getParties('national')
-  parties.value = response.data
-}
+  parties.value = response.data.sort((a, b) => b.votes - a.votes)}
 
 const handleResidenceUpdate = async (residenceName) => {
   selectedResidence.value = residenceName
@@ -22,6 +21,7 @@ const handleResidenceUpdate = async (residenceName) => {
     partyName: name,
     votes
   }))
+      .sort((a, b) => b.votes - a.votes)
 }
 
 onMounted(fetchNationalParties)
