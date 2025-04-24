@@ -7,7 +7,7 @@ public class Affiliation {
     private String registeredName;
     private Map<String, Integer> votesPerLevel = new HashMap<>();
     private List<Candidate> candidates = new ArrayList<>();
-    private Map<String, Map<String, Integer>> candidateVotesPerLevel = new HashMap<>();
+    private final Map<String, Map<String, Integer>> candidateVotesPerLevel = new HashMap<>();
     private Map<String, Integer> candidateVotes = new HashMap<>();
 
     public Affiliation(String partyId, String registeredName) {
