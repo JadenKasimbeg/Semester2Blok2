@@ -5,17 +5,81 @@ import java.util.*;
 public class Contest {
     private String contestId;
     private String partyId;
-    private String name;
-    private List<Affiliation> affiliations = new ArrayList<>();
+    private String contestName;
+    private final List<Affiliation> affiliations = new ArrayList<>();
     private String partyName;
     private String candidateId;
-    private Map<String, Integer> votesPerLevel;
+    private int validPartyVotes;
+    private int validCandidateVotes;
+    private int affiliationIdentifier;
 
-    public Contest(String contestId, String name, String partyId) {
+
+    public Contest(String contestId, String partyId, String contestName, String partyName, String candidateId, int validPartyVotes, int validCandidateVotes, int affiliationIdentifier) {
         this.contestId = contestId;
-        this.name = name;
-        this.votesPerLevel = new HashMap<>();
         this.partyId = partyId;
+        this.contestName = contestName;
+        this.partyName = partyName;
+        this.candidateId = candidateId;
+        this.validPartyVotes = validPartyVotes;
+        this.validCandidateVotes = validCandidateVotes;
+        this.affiliationIdentifier = affiliationIdentifier;
+    }
+
+    public Contest(String contestName, String contestId, String partyName) {
+        this.contestName = contestName;
+        this.contestId = contestId;
+        this.partyName = partyName;
+    }
+
+    public Contest(String registeredName, String contestName, int validPartyVotes, String electionName, String electionIdentifier, int affiliationIdentifier, int contestIdentifier, int validCandidateVotes, int candidateIdentifier) {
+        this.partyName = registeredName;
+        this.contestName = contestName;
+        this.validPartyVotes = validPartyVotes;
+        this.validCandidateVotes = validCandidateVotes;
+        this.affiliationIdentifier = affiliationIdentifier;
+        this.contestId = String.valueOf(contestIdentifier);
+        this.candidateId = String.valueOf(candidateIdentifier);
+    }
+
+    public Contest() {
+
+    }
+
+
+    public void setContestId(String contestId) {
+        this.contestId = contestId;
+    }
+
+    public void setPartyId(String partyId) {
+        this.partyId = partyId;
+    }
+
+    public void setContestName(String contestName) {
+        this.contestName = contestName;
+    }
+
+    public int getValidPartyVotes() {
+        return validPartyVotes;
+    }
+
+    public void setValidPartyVotes(int validPartyVotes) {
+        this.validPartyVotes = validPartyVotes;
+    }
+
+    public int getValidCandidateVotes() {
+        return validCandidateVotes;
+    }
+
+    public void setValidCandidateVotes(int validCandidateVotes) {
+        this.validCandidateVotes = validCandidateVotes;
+    }
+
+    public int getAffiliationIdentifier() {
+        return affiliationIdentifier;
+    }
+
+    public void setAffiliationIdentifier(int affiliationIdentifier) {
+        this.affiliationIdentifier = affiliationIdentifier;
     }
 
     public String getPartyId() {
@@ -26,8 +90,8 @@ public class Contest {
         return contestId;
     }
 
-    public String getName() {
-        return name;
+    public String getContestName() {
+        return contestName;
     }
 
     public String getPartyName() {
@@ -44,14 +108,6 @@ public class Contest {
 
     public void setCandidateId(String candidateId) {
         this.candidateId = candidateId;
-    }
-
-    public void addVotesForLevel(String level, int votes) {
-        votesPerLevel.put(level, votesPerLevel.getOrDefault(level, 0) + votes);
-    }
-
-    public int getVotesForLevel(String level) {
-        return votesPerLevel.getOrDefault(level, 0);
     }
 
     // Add votes for a party
@@ -73,9 +129,6 @@ public class Contest {
     public void addAffiliation(Affiliation affiliation) {
         affiliations.add(affiliation);
     }
-
-
-
     public List<Affiliation> getAffiliations() {
         return affiliations;
     }
