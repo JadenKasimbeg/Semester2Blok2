@@ -29,7 +29,7 @@ public class ContestService {
             for (Affiliation affiliation : contest.getAffiliations()) {
                 Map<String, Object> data = new HashMap<>();
 
-                data.put("contestName", Optional.ofNullable(contest.getName()).orElse("Unknown Contest"));
+                data.put("contestName", Optional.ofNullable(contest.getContestId()).orElse("Unknown Contest"));
                 data.put("partyName", Optional.ofNullable(affiliation.getRegisteredName()).orElse("Unknown Party"));
 
                 int votes = affiliation.getVotesPerLevel().getOrDefault(level, 0);
