@@ -149,15 +149,16 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     candidateIdentifier
             );
 
-            constituenciesMap
+            boolean affiliationExists = constituenciesMap
                     .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
                     .stream()
-                    .filter(c -> c.getAffiliationIdentifier() == affiliationIdentifier)
-                    .findFirst()
-                    .ifPresentOrElse(
-                            existing -> existing.setValidPartyVotes(existing.getValidPartyVotes()),
-                            () -> constituenciesMap.get(String.valueOf(contestIdentifier)).add(constituency)
-                    );
+                    .anyMatch(c -> c.getAffiliationIdentifier() == affiliationIdentifier && c.getContestName().equals(contestName));
+
+            if (!affiliationExists) {
+                constituenciesMap
+                        .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
+                        .add(constituency);
+            }
         }
 
         if (candidateIdentifier > 0 && validCandidateVotes >= 0) {

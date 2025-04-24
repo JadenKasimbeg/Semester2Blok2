@@ -17,28 +17,11 @@ const fetchConstituency = async () => {
 };
 onMounted(fetchConstituency);
 
-const parties = computed(() => {
-  const filteredParties = constituencies.value
-      .filter(c => c.contestName === selectedContest.value && c.candidateIdentifier === 0);
-
-
-  const uniqueParties = new Map();
-  filteredParties.forEach((party) => {
-    uniqueParties.set(party.affiliationIdentifier, party)
-  });
-
-  return Array.from(uniqueParties.values());
-
-});
-
-// Filter kandidaten per partij
-const getCandidates = (party) => {
-  return constituencies.value.filter(c =>
-      c.contestName === selectedContest.value &&
-      c.affiliationIdentifier === party.affiliationIdentifier &&
-      c.candidateIdentifier > 0);
-};
-
+const parties = computed(() =>
+    constituencies.value.filter(
+        c => c.contestName === selectedContest.value && c.candidateIdentifier === 0
+    )
+);
 </script>
 
 <template>
