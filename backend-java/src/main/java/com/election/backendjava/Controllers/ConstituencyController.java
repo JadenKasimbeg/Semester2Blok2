@@ -31,5 +31,4 @@ public class ConstituencyController {
     ) {
         return constituencyService.getConstituencyVotesForCandidates(contestName, affiliationId);
     }
-
 }

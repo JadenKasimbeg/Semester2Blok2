@@ -22,6 +22,7 @@ const parties = computed(() =>
         c => c.contestName === selectedContest.value && c.candidateIdentifier === 0
     )
 );
+
 </script>
 
 <template>
