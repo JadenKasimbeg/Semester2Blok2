@@ -30,7 +30,9 @@ const parties = computed(() =>
   <div class="page-container">
     <aside class="sidebar">
       <ul>
-        <li>Provincie</li>
+        <li>
+          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
+        </li>
         <li>
           <router-link to="/constituency" style=" text-decoration: none; color: inherit;"> Kieskring</router-link>
         </li>
