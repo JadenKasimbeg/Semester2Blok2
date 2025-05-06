@@ -4,6 +4,7 @@ import PartyPage from '@/pages/PartyPage.vue';
 import PartyDetailPage from "@/pages/PartyDetailPage.vue";
 import ConstituencyPage from "@/pages/ConstituencyPage.vue";
 import ConstituencyPartyDetailPage from "@/components/ConstituencyPartyDetailPage.vue";
+import ProvinceVotes from "@/pages/ProvinceVotes.vue";
 
 const routes = [
     {
@@ -30,7 +31,13 @@ const routes = [
         path: '/constituency/:contestName/:affiliationId/:registeredName',
         name: 'ConstituencyPartyDetail',
         component: ConstituencyPartyDetailPage,
-        props: true // Zorg ervoor dat de route parameters beschikbaar zijn als props
+        props: true
+    },
+    {
+        path: '/province/votes',
+        name: 'ProvinceVotes',
+        component: ProvinceVotes,
+        props: true
     }
 ];
 
