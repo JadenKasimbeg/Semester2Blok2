@@ -5,6 +5,7 @@ import PartyDetailPage from "@/pages/PartyDetailPage.vue";
 import ConstituencyPage from "@/pages/ConstituencyPage.vue";
 import ConstituencyPartyDetailPage from "@/components/ConstituencyPartyDetailPage.vue";
 import ProvinceVotes from "@/pages/ProvinceVotes.vue";
+import ProvinceCandidateVotes from "@/components/ProvinceCandidateVotes.vue";
 
 const routes = [
     {
@@ -37,6 +38,12 @@ const routes = [
         path: '/province/votes',
         name: 'ProvinceVotes',
         component: ProvinceVotes,
+        props: true
+    },
+    {
+        path: '/province/:provinceName/:affiliationId/:registeredName',
+        name: 'ProvinceCandidateVotes',
+        component: ProvinceCandidateVotes,
         props: true
     }
 ];
