@@ -2,6 +2,8 @@ package com.election.backendjava.Utils;
 
 //import com.election.backendjava.Utils.Transformer;
 
+import com.election.backendjava.DTO.CheckPartyDTO;
+import com.election.backendjava.DTO.CheckCandidateDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
@@ -114,13 +116,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-    /**
-     * @param constituencyVoteData a {@code Map} containing information about the election, contest, affiliation and the
-     *                             candidates/parties.
-     */
+
+
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
-
         String electionCategory = constituencyVoteData.get("ElectionCategory");
         String registeredName = constituencyVoteData.get("RegisteredName");
         String contestName = constituencyVoteData.get("ContestName");
@@ -133,63 +132,34 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String electionDate = constituencyVoteData.get("ElectionDate");
         int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
 
+
+        CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap);
+
         if (candidateIdentifier == 0) {
-            // Maak een Constituency object aan
+            // Maak een Constituency object voor de partij
             Constituency constituency = new Constituency(
-                    electionCategory,
-                    registeredName,
-                    contestName,
-                    validPartyVotes,
-                    electionName,
-                    electionIdentifier,
-                    affiliationIdentifier,
-                    contestIdentifier,
-                    validCandidateVotes,
-                    electionDate,
-                    candidateIdentifier
-            );
+                    electionCategory, registeredName, contestName, validPartyVotes,
+                    electionName, electionIdentifier, affiliationIdentifier,
+                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
 
-            boolean affiliationExists = constituenciesMap
-                    .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
-                    .stream()
-                    .anyMatch(c -> c.getAffiliationIdentifier() == affiliationIdentifier && c.getContestName().equals(contestName));
-
-            if (!affiliationExists) {
-                constituenciesMap
-                        .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
-                        .add(constituency);
-            }
+            // Voeg de partij toe aan de constituencies map
+            checkParty.addPartyConstituencyIfNotExists(contestIdentifier, constituency);
         }
+
+        CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap);
 
         if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
+            // Maak een Constituency object voor de kandidaat
+            Constituency candidateVote = new Constituency(
+                    electionCategory, registeredName, contestName, 0,
+                    electionName, electionIdentifier, affiliationIdentifier,
+                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
 
-            boolean candidateExists = constituenciesMap
-                    .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
-                    .stream()
-                    .anyMatch(c -> c.getCandidateIdentifier() == candidateIdentifier && c.getAffiliationIdentifier() == affiliationIdentifier);
-
-            if (!candidateExists) {
-                Constituency candidateVote = new Constituency(
-                        electionCategory,
-                        registeredName,
-                        contestName,
-                        0,
-                        electionName,
-                        electionIdentifier,
-                        affiliationIdentifier,
-                        contestIdentifier,
-                        validCandidateVotes,
-                        electionDate,
-                        candidateIdentifier
-                );
-                constituenciesMap
-                        .computeIfAbsent(String.valueOf(contestIdentifier), k -> new ArrayList<>())
-                        .add(candidateVote);
-            }
-
-//        System.out.printf("Found consistency vote information: %s\n", constituencyVoteData);
+            // Voeg de kandidaat toe aan de constituencies map
+            checkCandidateDTO.addCandidateConstituencyIfNotExists(contestIdentifier, candidateVote);
         }
     }
+
 
 
     @Override

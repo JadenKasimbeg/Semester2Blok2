@@ -40,7 +40,6 @@ public class ConstituencyService {
             data.put("CandidateIdentifier", c.getCandidateIdentifier());
             data.put("affiliationId", c.getAffiliationIdentifier());
 
-
             String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateIdentifier();
             Candidate candidate = candidateMap.get(uniqueCandidateKey);
             if (candidate != null) {
