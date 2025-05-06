@@ -1,5 +1,6 @@
 package com.election.backendjava.Services;
 
+import com.election.backendjava.Models.Candidate;
 import com.election.backendjava.Models.Constituency;
 import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.stereotype.Service;
@@ -81,5 +82,47 @@ public class ProvinceService {
             }
         }
         return provinceMap;
+    }
+
+    public List<Map<String, Object>> getCandidatesByProvinceAndParty(String provinceName, Integer affiliationId) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, Candidate> candidateMap = transformer.getCandidatesMap();
+
+        for (Constituency c : transformer.getConstituencyVotes()) {
+
+            if (c.getCandidateIdentifier() == 0) continue;
+            if (affiliationId != null && affiliationId != c.getAffiliationIdentifier()) continue;
+            String constituency = c.getContestName();
+            if (!provinceName.equals(provinces.get(constituency))) continue;
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("provinceName", provinceName);
+            data.put("registeredName", c.getRegisteredName());
+            data.put("candidateIdentifier", c.getCandidateIdentifier());
+            data.put("validCandidateVotes", c.getValidCandidateVotes());
+            data.put("affiliationId", c.getAffiliationIdentifier());
+
+            String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateIdentifier();
+            Candidate candidate = candidateMap.get(uniqueCandidateKey);
+            if (candidate != null) {
+                data.put("firstName", candidate.getFirstName());
+                data.put("lastName", candidate.getLastName());
+                data.put("fullName", candidate.getFullName());
+            }
+
+            boolean candidateExists = false;
+            for (Map<String, Object> existingCandidate : result) {
+                if (existingCandidate.get("candidateIdentifier").equals(c.getCandidateIdentifier())) {
+                    int currentVotes = (int) existingCandidate.get("validCandidateVotes");
+                    existingCandidate.put("validCandidateVotes", currentVotes + c.getValidCandidateVotes());
+                    candidateExists = true;
+                    break;
+                }
+            }
+            if (!candidateExists) {
+                result.add(data);
+            }
+        }
+        return result;
     }
 }
