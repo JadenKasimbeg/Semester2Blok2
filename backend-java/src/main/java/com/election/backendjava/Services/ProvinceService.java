@@ -47,10 +47,10 @@ public class ProvinceService {
             if (c.getCandidateIdentifier() != 0) continue;  // Kandidaten stemmen negeren, alleen partij stemmen
 
             String constituency = c.getContestName();
-            String province = provinces.getOrDefault(constituency, "onbekend");
+            if (!provinces.containsKey(constituency)) continue;  // Skip als provincie niet bekend is
 
-            // Map voor het groeperen van partijstemmen per provincie
-            String uniqueKey = province + "_" + c.getAffiliationIdentifier(); // Unieke key voor provincie en partij
+            // checks to which province the constituency belongs
+            String province = provinces.get(constituency);
 
             Map<String, Object> data = new HashMap<>();
             data.put("registeredName", c.getRegisteredName());
