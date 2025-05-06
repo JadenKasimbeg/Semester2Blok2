@@ -55,8 +55,20 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
                 v-for="party in parties"
                 :key="party.affiliationIdentifier"
             >
+              <router-link
+                class="party-item-link1"
+                :to="{
+                name: `ProvinceCandidateVotes`,
+                params: {
+                  provinceName: selectedProvince,
+                  affiliationId: party.affiliationIdentifier,
+                  registeredName: party.registeredName
+                }
+                }"
+                >
               <h3>{{ party.registeredName }}</h3>
               <p>Stemmen: {{ party.validPartyVotes }}</p>
+              </router-link>
             </li>
           </ul>
         </div>
