@@ -37,5 +37,4 @@ public class Affiliation {
     public String getId() {
         return this.partyId;
     }
-
 }

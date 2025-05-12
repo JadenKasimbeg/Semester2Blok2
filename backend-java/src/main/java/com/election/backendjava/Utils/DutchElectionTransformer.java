@@ -3,7 +3,9 @@ package com.election.backendjava.Utils;
 //import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.DTO.CheckCandidateDTO;
-import com.election.backendjava.Models.*;
+import com.election.backendjava.Models.Affiliation;
+import com.election.backendjava.Models.Candidate;
+import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,16 +103,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String candidateId = votesData.get("CandidateIdentifier");
         String zipCode = votesData.get("ZipCode");
 
-
         String residence = null;
         if (zipCode != null && zipCode.length() >= 4) {
-            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4); // Only digits
-            String residence = postcodeMapper.getResidence(zipPrefix);
             String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4);
             residence = postcodeMapper.getResidence(zipPrefix);
-
-
-//            System.out.println("Trying " + zipCode + " → " + zipPrefix + " → " + postcodeMapper.getResidence(zipPrefix));
 
 
             if (residence != null && !residence.isBlank()) {
@@ -118,6 +114,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 residences.add(residence); // add to known residence set
             }
         }
+
+
 
         try {
             int votes = Integer.parseInt(votesStr);
@@ -136,8 +134,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 }
             }
 
-        } catch (NumberFormatException e) {}
-//        System.out.println("registerVotes called with zip: " + zipCode);
+        } catch (NumberFormatException e) {
+            System.err.println("❌ Could not parse votes: " + votesStr);
+        }
     }
 
 
