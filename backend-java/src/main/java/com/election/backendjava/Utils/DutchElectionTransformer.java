@@ -3,20 +3,18 @@ package com.election.backendjava.Utils;
 //import com.election.backendjava.Utils.Transformer;
 import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.DTO.CheckCandidateDTO;
-import com.election.backendjava.Models.Affiliation;
-import com.election.backendjava.Models.Candidate;
-import com.election.backendjava.Models.Contest;
+import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
-
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
+
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
@@ -120,12 +118,18 @@ public class DutchElectionTransformer implements Transformer<Election> {
         try {
             int votes = Integer.parseInt(votesStr);
 
-            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
+
+                // National tally
                 party.addVotes("national", votes);
 
-                // Add to individual candidate
+                // Residence-specific tally
+                if (residence != null && !residence.isBlank()) {
+                    party.addVotes(residence, votes);
+                }
+
+                // Candidate votes
                 for (Candidate candidate : party.getCandidates()) {
                     if (candidate.getId().equals(candidateId)) {
                         candidate.setVotes(candidate.getVotes() + votes);
@@ -138,8 +142,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             System.err.println("❌ Could not parse votes: " + votesStr);
         }
     }
-
-
 
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
@@ -215,8 +217,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         return candidatesMap;
     }
 }
-    
-    public Set<String> getResidences() {
-        return this.residences;
-    }
+public Set<String> getResidences() {
+    return this.residences;
+}
 }
