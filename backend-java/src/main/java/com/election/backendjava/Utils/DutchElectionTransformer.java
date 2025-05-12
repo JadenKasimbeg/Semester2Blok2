@@ -1,8 +1,8 @@
 package com.election.backendjava.Utils;
 
 //import com.election.backendjava.Utils.Transformer;
-import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.DTO.CheckCandidateDTO;
+import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
@@ -32,7 +32,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Autowired
     private PostcodeToResidenceMapper postcodeMapper;
-
 
     @Override
     public void registerElection(Map<String, String> electionData) {
