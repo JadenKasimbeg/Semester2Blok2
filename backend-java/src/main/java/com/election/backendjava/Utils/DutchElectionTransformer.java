@@ -115,6 +115,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 Affiliation party = partyMap.get(partyId);
                 party.addVotes("national", votes);
 
+                // Add to individual candidate
                 // ✅ Track per residence if available
                 if (residence != null && !residence.isBlank()) {
                     party.addVotes(residence, votes);
