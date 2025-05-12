@@ -87,7 +87,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
-        System.out.println(" hier oook nonnie");
         String electionDate = votesData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -124,25 +123,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-    public void registerMunicipality(Map<String, String> contestData) {
-        String contestId = contestData.get("ContestIdentifier");
-        String partyId = contestData.get("AffiliationIdentifier");
-        String contestName = contestData.get("ContestName");
-//        System.out.print("okeeeeeeeeeeeeee");
-
-        if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
-            Map<String, Integer> votesPerLevel = new HashMap<>();
-
-            Contest contest = new Contest(contestId, contestName, partyId);
-
-            contest.setPartyName(partyId);
-            contest.setCandidateId("");
-            contestMap.putIfAbsent(contestId, contest);
-        }
-    }
-
     public void registerMunicipalityVotes(Map<String, String> contestVoteData) {
-        System.out.println("regista votes");
 
         String electionDate = contestVoteData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
@@ -177,19 +158,19 @@ public class DutchElectionTransformer implements Transformer<Election> {
                         contest.addAffiliation(party);
                     }
 
-                    System.out.printf("Registered vote: Contest=%s, Party=%s (%s), Candidate=%s, Votes=%d%n",
-                            contest.getContestName(), party.getRegisteredName(), partyId, candidateId, votes);
+//                    System.out.printf("Registered vote: Contest=%s, Party=%s (%s), Candidate=%s, Votes=%d%n",
+//                            contest.getContestName(), party.getRegisteredName(), partyId, candidateId, votes);
                 }
 
                 else {
-                    System.out.printf("Contest or Party not found for contestId=%s or partyId=%s%n", contestId, partyId);
+//                    System.out.printf("Contest or Party not found for contestId=%s or partyId=%s%n", contestId, partyId);
                 }
             } else {
-                System.out.printf("Invalid contest or party ID: contestId=%s, partyId=%s%n", contestId, partyId);
+//                System.out.printf("Invalid contest or party ID: contestId=%s, partyId=%s%n", contestId, partyId);
             }
 
         } catch (NumberFormatException e) {
-            System.out.printf("Invalid vote count: '%s' for contestId=%s and partyId=%s%n", votesStr, contestId, partyId);
+//            System.out.printf("Invalid vote count: '%s' for contestId=%s and partyId=%s%n", votesStr, contestId, partyId);
         }
     }
 
