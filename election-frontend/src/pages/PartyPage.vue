@@ -32,15 +32,15 @@ onMounted(fetchNationalParties)
     <aside class="sidebar">
       <h2>Filter</h2>
       <ul>
-        <li>Provincie</li>
+        <li>PROVINCIE</li>
         <li>
           <router-link to="/constituency" style=" text-decoration: none; color: inherit;" > Kieskring </router-link>
         </li>
-        <li>Gemeente</li>
+        <li>GEMEENTE</li>
         <li>
           <ResidenceSelect @update="handleResidenceUpdate" />
         </li>
-        <li>Stembureau</li>
+        <li>STEMBUREAU</li>
       </ul>
     </aside>
 
