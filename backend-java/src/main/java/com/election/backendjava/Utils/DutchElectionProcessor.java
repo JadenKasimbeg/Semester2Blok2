@@ -405,11 +405,7 @@ public class DutchElectionProcessor<E> {
                     }
 
                     // Register the contest in the transformer (if not already)
-                    Map<String, String> contestMetaData = new HashMap<>();
-                    contestMetaData.put("ContestIdentifier", String.valueOf(contestId));
-                    contestMetaData.put("ContestName", contestName);
-                    contestMetaData.put("RegisteredName", registeredName != null ? registeredName : "");
-                    transformer.registerContest(contestMetaData);
+                    contestVotesData.put("RegisteredName", registeredName != null ? registeredName : "");
 
                     // Add data for this specific contest, party, and candidate
                     contestVotesData.put("ContestIdentifier", String.valueOf(contestId));
@@ -435,12 +431,6 @@ public class DutchElectionProcessor<E> {
         // Accept the end tag for Contest (completion of this contest)
         parser.findAndAcceptEndTag(CONTEST);
     }
-
-
-
-
-
-
 
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
