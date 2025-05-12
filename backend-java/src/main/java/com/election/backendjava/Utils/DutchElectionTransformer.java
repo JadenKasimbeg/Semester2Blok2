@@ -8,19 +8,14 @@ import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.ArrayList;
-import java.util.List;
+
 import java.util.*;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.HashSet;
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
  * information is available within each method.
  * <br>
- * <b>Please do NOT include this code in you project!</b>
+ * <b>Please do NOT include this code in your project!</b>
  */
 @Component
 public class DutchElectionTransformer implements Transformer<Election> {
@@ -35,6 +30,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerElection(Map<String, String> electionData) {
+//        election.data = electionData;
         election.setElectionId(electionData.get("ELECTION_IDENTIFIER"));
         election.setName(electionData.get("ELECTION_NAME"));
         election.setCategory(electionData.get("ELECTION_CATEGORY"));
@@ -117,11 +113,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
-
-                // ✅ Track votes per year
-                party.addVotesForYear(Integer.parseInt(year), votes);
-
-                // ✅ Still count as national
                 party.addVotes("national", votes);
 
                 // ✅ Track per residence if available

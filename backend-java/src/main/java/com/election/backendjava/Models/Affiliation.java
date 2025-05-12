@@ -54,5 +54,4 @@ public class Affiliation {
     public Map<Integer, Integer> getVotesPerYear() {
         return votesPerYear;
     }
-
 }
