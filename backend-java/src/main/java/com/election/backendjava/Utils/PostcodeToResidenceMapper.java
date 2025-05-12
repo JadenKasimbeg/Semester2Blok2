@@ -21,7 +21,6 @@ public class PostcodeToResidenceMapper {
                 throw new IllegalStateException("❌ Could not load woonplaatsen.csv");
             }
 
-            System.out.println("✅ CSV file loaded!");
 
             String line;
             boolean header = true;
@@ -47,10 +46,6 @@ public class PostcodeToResidenceMapper {
                     }
                 }
             }
-
-            System.out.println("🔍 Example lookup: 1111 = " + getResidence("1111")); // Diemen should return here
-            postcodeToCityMap.entrySet().stream().limit(10).forEach(e ->
-                    System.out.println("🔑 " + e.getKey() + " -> " + e.getValue()));
 
         } catch (IOException e) {
             System.err.println("❌ Failed to read woonplaatsen.csv: " + e.getMessage());
