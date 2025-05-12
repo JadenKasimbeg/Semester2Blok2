@@ -155,3 +155,15 @@ a:visited {
   border: 2px solid #27374D;
   width: 300px;
 }
+
+/*Filter selects*/
+.select-filter {
+  width: 150px;
+  padding: 5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  background-color: #9DB2BF;
+  color: white;
+  border: #9DB2BF;
+  font-weight: bold;
+}
