@@ -27,5 +27,3 @@ watch(selected, (val) => {
     </option>
   </select>
 </template>
-
-
