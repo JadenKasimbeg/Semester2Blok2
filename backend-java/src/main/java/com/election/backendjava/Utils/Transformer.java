@@ -80,6 +80,6 @@ public interface Transformer<E> {
 
     void registerMunicipalityVotes(Map<String, String> municipalityVoteData);
 
-    void registerMunicipality(Map<String, String> contestVoteData);
+//    void registerMunicipality(Map<String, String> contestVoteData);
     E retrieve();
 }

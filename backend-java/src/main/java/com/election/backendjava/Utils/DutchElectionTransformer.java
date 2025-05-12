@@ -50,7 +50,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerAffiliation(Map<String, String> affiliationData) {
-        System.out.println("hij gaat hier langs");
         String partyId = affiliationData.get("AffiliationIdentifier");
         String registeredName = affiliationData.get("RegisteredName");
         String contestId = affiliationData.get("ContestIdentifier");
@@ -69,7 +68,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
-        System.out.println("hij gaat hier niet");
         String candidateId = candidateData.get("CandidateIdentifier");
         String firstName = candidateData.get("FirstName");
         String lastName = candidateData.get("LastName");
@@ -134,6 +132,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String partyId = contestVoteData.get("AffiliationIdentifier");
         String candidateId = contestVoteData.get("CandidateIdentifier");
         String votesStr = contestVoteData.get("ValidVotes");
+
+//        System.out.printf("contest vote data %s %n",contestVoteData);
 
         try {
             int votes = Integer.parseInt(votesStr);
