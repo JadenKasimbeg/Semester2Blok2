@@ -6,7 +6,8 @@ import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Election;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
@@ -49,6 +50,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerAffiliation(Map<String, String> affiliationData) {
+        System.out.println("hij gaat hier langs");
         String partyId = affiliationData.get("AffiliationIdentifier");
         String registeredName = affiliationData.get("RegisteredName");
         String contestId = affiliationData.get("ContestIdentifier");
@@ -67,6 +69,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
+        System.out.println("hij gaat hier niet");
         String candidateId = candidateData.get("CandidateIdentifier");
         String firstName = candidateData.get("FirstName");
         String lastName = candidateData.get("LastName");
@@ -84,6 +87,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
+        System.out.println(" hier oook nonnie");
         String electionDate = votesData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -124,38 +128,31 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String contestId = contestData.get("ContestIdentifier");
         String partyId = contestData.get("AffiliationIdentifier");
         String contestName = contestData.get("ContestName");
+//        System.out.print("okeeeeeeeeeeeeee");
 
-        // Check if contest and party exist
-        if (contestMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
-            // If no vote data exists, initialize an empty map
+        if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
+            Map<String, Integer> votesPerLevel = new HashMap<>();
 
-            // Create a new Contest object with the given data
             Contest contest = new Contest(contestId, contestName, partyId);
 
-            // Set the partyName for the contest
             contest.setPartyName(partyId);
-
-            // Optionally set the candidateId if needed. For now, we'll pass an empty string.
-            contest.setCandidateId(""); // You can replace this with the actual candidateId if required
-
-            // Add the contest to the contestMap (avoiding duplicates)
+            contest.setCandidateId("");
             contestMap.putIfAbsent(contestId, contest);
-
-        }
-        else {
         }
     }
 
-    public void registerContestVotes(Map<String, String> municipalityData) {
-        String electionDate = municipalityData.get("ElectionDate");
+    public void registerMunicipalityVotes(Map<String, String> contestVoteData) {
+        System.out.println("regista votes");
+
+        String electionDate = contestVoteData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
         }
 
-        String contestId = municipalityData.get("ContestIdentifier");
-        String partyId = municipalityData.get("AffiliationIdentifier");
-        String candidateId = municipalityData.get("CandidateIdentifier");
-        String votesStr = municipalityData.get("ValidVotes");
+        String contestId = contestVoteData.get("ContestIdentifier");
+        String partyId = contestVoteData.get("AffiliationIdentifier");
+        String candidateId = contestVoteData.get("CandidateIdentifier");
+        String votesStr = contestVoteData.get("ValidVotes");
 
         try {
             int votes = Integer.parseInt(votesStr);
@@ -163,8 +160,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
                 Contest contest = contestMap.get(contestId);
                 Affiliation party = partyMap.get(partyId);
-
-
 
                 if (contest != null && party != null) {
                     Candidate candidate = candidateMap.get(candidateId);
@@ -182,8 +177,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
                         contest.addAffiliation(party);
                     }
 
-//                    System.out.printf("Registered vote: Contest=%s, Party=%s (%s), Candidate=%s, Votes=%d%n",
-//                            contest.getContestId(), party.getRegisteredName(), partyId, candidateId, votes);
+                    System.out.printf("Registered vote: Contest=%s, Party=%s (%s), Candidate=%s, Votes=%d%n",
+                            contest.getContestName(), party.getRegisteredName(), partyId, candidateId, votes);
                 }
 
                 else {
