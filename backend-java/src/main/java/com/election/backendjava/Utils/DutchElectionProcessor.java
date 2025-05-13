@@ -428,10 +428,21 @@ public class DutchElectionProcessor<E> {
             String reportingUnitId = null;
             String reportingUnitName = null;
             String zipCode = NO_ZIPCODE;
+            String residence = null;
 
             if (parser.findBeginTag(REPORTING_UNIT_IDENTIFIER)) {
                 reportingUnitId = parser.getAttributeValue(null, ID);
                 reportingUnitName = parser.getElementText();
+
+                residence = null;
+
+                // Try to extract the residence (after the comma in the name)
+                if (reportingUnitName.contains(",")) {
+                    String[] parts = reportingUnitName.split(",");
+                    if (parts.length > 1) {
+                        residence = parts[1].trim();
+                    }
+                }
 
                 parser.findAndAcceptEndTag(REPORTING_UNIT_IDENTIFIER);
                 int postCodeIndex = reportingUnitName.indexOf("(postcode:");
@@ -448,6 +459,9 @@ public class DutchElectionProcessor<E> {
             reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
             reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
             reportingUnitData.put(ZIPCODE, zipCode);
+
+            reportingUnitData.put("ZipCode", zipCode); // Save residence in the data map
+
 
             int affiliationId = 0;
             while (parser.getLocalName().equals(SELECTION)) {

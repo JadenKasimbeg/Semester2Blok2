@@ -99,16 +99,30 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
+        String zipCode = votesData.get("ZipCode");
+
+        String residence = null;
+        if (zipCode != null && zipCode.length() >= 4) {
+            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4);
+            residence = postcodeMapper.getResidence(zipPrefix);
+
+            if (residence != null && !residence.isBlank()) {
+                residence = residence.trim();
+                residences.add(residence);
+            }
+        }
 
         try {
             int votes = Integer.parseInt(votesStr);
 
-            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
                 party.addVotes("national", votes);
 
-                // Add to individual candidate
+                if (residence != null && !residence.isBlank()) {
+                    party.addVotes(residence, votes);
+                }
+
                 for (Candidate candidate : party.getCandidates()) {
                     if (candidate.getId().equals(candidateId)) {
                         candidate.setVotes(candidate.getVotes() + votes);
@@ -117,7 +131,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 }
             }
 
-        } catch (NumberFormatException e) {}
+        } catch (NumberFormatException e) {
+            System.err.println("❌ Could not parse votes: " + votesStr);
+        }
     }
 
 
@@ -187,14 +203,13 @@ public class DutchElectionTransformer implements Transformer<Election> {
         for (Affiliation party : partyMap.values()) {
             for (Candidate candidate : party.getCandidates()) {
                 String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
-//                System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
+                System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
 
                 candidatesMap.put(uniqueCandidateKey, candidate);
             }
         }
         return candidatesMap;
     }
-}
 
     public Set<String> getResidences() {
         return this.residences;
