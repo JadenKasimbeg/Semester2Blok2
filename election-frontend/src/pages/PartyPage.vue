@@ -9,23 +9,25 @@ const selectedResidence = ref(null)
 
 const fetchNationalParties = async () => {
   const response = await getParties('national')
-  parties.value = response.data.sort((a, b) => b.votes - a.votes)}
+  parties.value = response.data.sort((a, b) => b.votes - a.votes)
+}
 
 const handleResidenceUpdate = async (residenceName) => {
   selectedResidence.value = residenceName
-  const response = await getVotesPerResidence(residenceName)
 
-  // ✅ Corrected: response.data instead of response
-  parties.value = Object.entries(response.data).map(([name, votes]) => ({
-    id: name, // fallback id if you don't have one
-    partyName: name,
-    votes
-  }))
+  const response = await getVotesPerResidence(residenceName)
+  parties.value = Object.entries(response.data)
+      .map(([name, votes]) => ({
+        id: name,
+        partyName: name,
+        votes
+      }))
       .sort((a, b) => b.votes - a.votes)
 }
 
 onMounted(fetchNationalParties)
 </script>
+
 
 <template>
   <div class="page-container">
@@ -34,7 +36,9 @@ onMounted(fetchNationalParties)
       <ul>
         <li>PROVINCIE</li>
         <li>
-          <router-link to="/constituency" style=" text-decoration: none; color: inherit;" > Kieskring </router-link>
+          <router-link to="/constituency" style="text-decoration: none; color: inherit;">
+            Kieskring
+          </router-link>
         </li>
         <li>GEMEENTE</li>
         <li>
