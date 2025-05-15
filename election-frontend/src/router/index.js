@@ -45,7 +45,14 @@ const routes = [
         name: 'ProvinceCandidateVotes',
         component: ProvinceCandidateVotes,
         props: true
+    },
+
+    {
+        path: '/compare',
+        name: 'ComparePage',
+        component: () => import('@/pages/ComparePage.vue')
     }
+
 ];
 
 const router = createRouter({
