@@ -62,7 +62,9 @@ public class PartyService {
         Map<String, Integer> groupedCandidates = new HashMap<>();
 
         for (var candidate : party.getCandidates()) {
-            String fullName = (candidate.getFirstName() + " " + candidate.getLastName()).trim();
+            String first = candidate.getFirstName() != null ? candidate.getFirstName() : "";
+            String last = candidate.getLastName() != null ? candidate.getLastName() : "";
+            String fullName = (first + " " + last).trim();
 
             // Filter on search
             if (search != null && !search.isEmpty() &&
