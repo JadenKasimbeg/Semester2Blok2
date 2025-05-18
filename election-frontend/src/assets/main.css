@@ -224,3 +224,21 @@ a:visited {
   border: #9DB2BF;
   font-weight: bold;
 }
+
+ .compare-page {
+   padding: 2rem;
+ }
+.selectors {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.party-cards {
+  display: flex;
+  gap: 2rem;
+  justify-content: space-around;
+}
+.title {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}

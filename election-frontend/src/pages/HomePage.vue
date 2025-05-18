@@ -8,6 +8,10 @@
     <router-link to="/parties">
       <button>Bekijk partijen</button>
     </router-link>
+
+    <router-link to="/compare">
+      <button>Compare</button>
+    </router-link>
   </div>
 </template>
 

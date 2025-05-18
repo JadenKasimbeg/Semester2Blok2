@@ -6,6 +6,7 @@ import ConstituencyPage from "@/pages/ConstituencyPage.vue";
 import ConstituencyPartyDetailPage from "@/components/ConstituencyPartyDetailPage.vue";
 import ProvinceVotes from "@/pages/ProvinceVotes.vue";
 import ProvinceCandidateVotes from "@/components/ProvinceCandidateVotes.vue";
+import ComparePage from "@/pages/ComparePage.vue";
 
 const routes = [
     {
@@ -50,7 +51,8 @@ const routes = [
     {
         path: '/compare',
         name: 'ComparePage',
-        component: () => import('@/pages/ComparePage.vue')
+        component: ComparePage,
+        props: true
     }
 
 ];
