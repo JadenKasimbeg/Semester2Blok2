@@ -1,21 +1,24 @@
 <template>
   <div class="card" v-if="data">
     <h2>{{ title }}: {{ data.partyName }}</h2>
-    <p>{{ data.candidates?.length ?? 0 }}</p>
-    <p><strong>Totaal stemmen:</strong> {{ data.votes.toLocaleString() }}</p>
+    <p>Aantal PartijLeden: {{ data.candidates?.length ?? 0 }}</p>
+    <p><strong>Totaal stemmen:</strong> {{ data.totalVotes?.toLocaleString?.() ?? 0 }}</p>
 
     <!-- Graph placeholder -->
-    <div class="graph">[Grafiek komt hier]</div>
+    <div v-if="data.candidates?.length">
+      <PieChartCompare :candidates="data.candidates" />
+    </div>
 
     <table>
       <thead>
       <tr><th>Naam</th><th>Stemmen</th></tr>
       </thead>
       <tbody>
-      <tr v-for="(candidate, index) in data.candidates" :key="index">
+      <tr v-for="candidate in data.candidates" :key="candidate.name">
         <td>{{ candidate.name }}</td>
         <td>{{ candidate.votes.toLocaleString() }}</td>
       </tr>
+
       </tbody>
     </table>
 
@@ -23,10 +26,25 @@
 </template>
 
 <script setup>
+import PieChartCompare from "@/components/PieChartCompare.vue";
+
 defineProps({
   data: Object,
   title: String
 })
+
+function formatName(fullName) {
+  const parts = fullName.split(' ');
+  if (parts.length === 1) return fullName;
+
+  const lastName = parts[parts.length - 1];
+  const initials = parts
+      .slice(0, -1)
+      .map(n => n[0].toUpperCase() + '.')
+      .join(' ');
+  return `${initials} ${lastName}`;
+}
+
 </script>
 
 <style scoped>
