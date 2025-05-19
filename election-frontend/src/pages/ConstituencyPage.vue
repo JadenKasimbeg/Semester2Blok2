@@ -1,10 +1,12 @@
 <script setup>
 import {ref, onMounted, computed, watch} from 'vue';
 import axios from "axios";
+import PartyPieChart from '@/piechart/PieChart.vue';
+
 
 const constituencies = ref([]);
 const selectedContest = ref('');
-// const sortVotes = ref("desc");
+const totalPartyVotes = ref([]);
 
 const fetchConstituency = async () => {
   try {
@@ -15,7 +17,26 @@ const fetchConstituency = async () => {
     console.log("Error getting constituencies data:", error);
   }
 };
-onMounted(fetchConstituency);
+
+// ✅ Fetch totaal stemmen per partij (piechart)
+const fetchTotalPartyVotes = async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    console.log('PartyTotals:', response.data); // Debugging
+    // response.data is object { partijNaam: stemmen }
+    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
+      registeredName: name,
+      validPartyVotes: votes
+    }));
+  } catch (error) {
+    console.log("Error getting total party votes:", error);
+  }
+};
+
+onMounted(() => {
+  fetchConstituency();
+  fetchTotalPartyVotes();
+});
 
 const parties = computed(() =>
     constituencies.value.filter(
@@ -51,6 +72,9 @@ const parties = computed(() =>
           {{ contest }}
         </option>
       </select>
+
+      <PartyPieChart :parties="totalPartyVotes" />
+
 
       <div v-if="selectedContest">
         <h2>Stemmen in {{ selectedContest }} </h2>
