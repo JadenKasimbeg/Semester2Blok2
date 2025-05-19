@@ -1,7 +1,8 @@
 <script setup>
 import {ref, onMounted, computed, watch} from 'vue';
 import axios from "axios";
-import PartyPieChart from '@/piechart/PieChart.vue';
+import PieChart from '@/piechart/PieChart.vue';
+import BarChart from "@/barcharts/BarChart.vue";
 
 
 const constituencies = ref([]);
@@ -73,7 +74,12 @@ const parties = computed(() =>
         </option>
       </select>
 
-      <PartyPieChart :parties="totalPartyVotes" />
+      <button v-if= "selectedContest"  @click="selectedContest = ''" class="reset-button">
+        ← Terug naar totaaloverzicht
+      </button>
+
+<!--      <PieChart :parties="totalPartyVotes" />-->
+      <BarChart v-if="!selectedContest" :parties="totalPartyVotes" />
 
 
       <div v-if="selectedContest">
