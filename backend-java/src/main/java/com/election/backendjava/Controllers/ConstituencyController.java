@@ -31,4 +31,11 @@ public class ConstituencyController {
     ) {
         return constituencyService.getConstituencyVotesForCandidates(contestName, affiliationId);
     }
+
+    // for pie chart
+    @GetMapping("/party-totals")
+    public Map<String, Integer> getTotalVotesPerParty() {
+        return constituencyService.getTotalVotesPerParty();
+    }
+
 }
