@@ -37,10 +37,13 @@ const fetchParties = async (municipality) => {
 // Filter municipalities for autocomplete suggestions
 const filteredMunicipalities = computed(() => {
   if (!municipalityInput.value) return [];
-  return municipalities.value.filter(muni =>
-      muni.toLowerCase().includes(municipalityInput.value.toLowerCase())
-  );
+  return municipalities.value
+      .filter(muni =>
+          muni.toLowerCase().includes(municipalityInput.value.toLowerCase())
+      )
+      .sort((a, b) => a.localeCompare(b));
 });
+
 
 // When a municipality is selected from suggestions
 const selectMunicipality = (muni) => {
@@ -86,7 +89,7 @@ const parties = computed(() => partiesData.value);
           type="text"
           v-model="municipalityInput"
           autocomplete="off"
-          placeholder="Typ om te zoeken..."
+          placeholder="Zoek een gemeente"
       />
 
       <label for="sortOrder">Sorteren op:</label>
