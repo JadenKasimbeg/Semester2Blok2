@@ -242,3 +242,54 @@ a:visited {
   font-size: 2rem;
   margin-bottom: 1rem;
 }
+
+.homepage {
+  font-family: sans-serif;
+  color: white;
+  min-height: 100vh;
+  background-color: #000;
+}
+
+.homepage-navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background-color: #1e2a3a;
+}
+
+.homepage-nav-links a,
+.homepage-login {
+  margin-left: 1rem;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.homepage-hero {
+  position: relative;
+  /*background-image: url('@/assets/sunrise.jpg'); !* Replace with correct path *!*/
+  background-size: cover;
+  background-position: center;
+  height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.homepage-overlay-text {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 2rem;
+  text-align: center;
+  border-radius: 8px;
+  max-width: 80%;
+}
+
+.homepage-cta-button {
+  display: inline-block;
+  margin-top: 1rem;
+  background-color: #007BFF;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  text-decoration: none;
+  color: white;
+}

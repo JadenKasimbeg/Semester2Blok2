@@ -1,20 +1,24 @@
 <script setup>
-
+// No script needed for now
 </script>
 
 <template>
-  <div>
-    <h1>Hier is de homepage</h1>
-    <router-link to="/parties">
-      <button>Bekijk partijen</button>
-    </router-link>
+  <div class="homepage">
+    <nav class="homepage-navbar">
+      <div class="homepage-nav-links">
+        <router-link to="/parties">Stemmen</router-link>
+        <router-link to="/compare">Vergelijk</router-link>
+        <router-link to="/forum">Forum</router-link>
+      </div>
+      <router-link to="/login" class="homepage-login">Log in</router-link>
+    </nav>
 
-    <router-link to="/compare">
-      <button>Compare</button>
-    </router-link>
+    <div class="homepage-hero">
+      <div class="homepage-overlay-text">
+        <h1>Weet jij wel genoeg over de verkiezingen?</h1>
+        <router-link to="/parties" class="homepage-cta-button">Leer meer ></router-link>
+      </div>
+    </div>
   </div>
 </template>
 
-<style scoped>
-
-</style>
