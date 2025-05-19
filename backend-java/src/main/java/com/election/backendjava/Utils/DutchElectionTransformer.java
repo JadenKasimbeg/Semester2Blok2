@@ -1,13 +1,13 @@
 package com.election.backendjava.Utils;
 
-import com.election.backendjava.Models.Affiliation;
-import com.election.backendjava.Models.Candidate;
-import com.election.backendjava.Models.Contest;
+import com.election.backendjava.DTO.CheckCandidateDTO;
+import com.election.backendjava.DTO.CheckPartyDTO;
+import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
@@ -22,6 +22,11 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, Contest> contestMap = new HashMap<>();
     private final Map<String, Affiliation> partyMap = new HashMap<>();
     private final Map<String, Candidate> candidateMap = new HashMap<>();
+    private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
+    private final Set<String> residences = new HashSet<>();
+
+    @Autowired
+    private PostcodeToResidenceMapper postcodeMapper;
 
 
     @Override
@@ -86,8 +91,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerVotes(Map<String, String> votesData) {
-
-
         String electionDate = votesData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -96,21 +99,30 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
-        String level = votesData.get("Level");  // Get the level (municipality, national, etc.)
+        String zipCode = votesData.get("ZipCode");
 
-        if (level == null || level.isEmpty()) {
-            level = "national";  // Default to "national" if no level is specified
+        String residence = null;
+        if (zipCode != null && zipCode.length() >= 4) {
+            String zipPrefix = zipCode.replaceAll("[^\\d]", "").substring(0, 4);
+            residence = postcodeMapper.getResidence(zipPrefix);
+
+            if (residence != null && !residence.isBlank()) {
+                residence = residence.trim();
+                residences.add(residence);
+            }
         }
 
         try {
             int votes = Integer.parseInt(votesStr);
 
-            // Add to party total for the appropriate level
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
-                party.addVotes(level, votes);  // Use dynamic level here
+                party.addVotes("national", votes);
 
-                // Add votes to the individual candidate
+                if (residence != null && !residence.isBlank()) {
+                    party.addVotes(residence, votes);
+                }
+
                 for (Candidate candidate : party.getCandidates()) {
                     if (candidate.getId().equals(candidateId)) {
                         candidate.setVotes(candidate.getVotes() + votes);
@@ -120,7 +132,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             }
 
         } catch (NumberFormatException e) {
-            // Handle number format exception
+            System.err.println("❌ Could not parse votes: " + votesStr);
         }
     }
 
@@ -171,6 +183,61 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     @Override
+    public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
+        String electionCategory = constituencyVoteData.get("ElectionCategory");
+        String registeredName = constituencyVoteData.get("RegisteredName");
+        String contestName = constituencyVoteData.get("ContestName");
+        int validPartyVotes = Integer.parseInt(constituencyVoteData.get("ValidPartyVotes"));
+        String electionName = constituencyVoteData.get("ElectionName");
+        String electionIdentifier = constituencyVoteData.get("ElectionIdentifier");
+        int affiliationIdentifier = Integer.parseInt(constituencyVoteData.get("AffiliationIdentifier"));
+        int contestIdentifier = Integer.parseInt(constituencyVoteData.get("ContestIdentifier"));
+        int validCandidateVotes = Integer.parseInt(constituencyVoteData.get("ValidCandidateVotes"));
+        String electionDate = constituencyVoteData.get("ElectionDate");
+        int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
+
+        CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap);
+
+        if (candidateIdentifier == 0) {
+            Constituency constituency = new Constituency(
+                    electionCategory, registeredName, contestName, validPartyVotes,
+                    electionName, electionIdentifier, affiliationIdentifier,
+                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
+            checkParty.addPartyConstituencyIfNotExists(contestIdentifier, constituency);
+        }
+
+        CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap);
+
+        if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
+            Constituency candidateVote = new Constituency(
+                    electionCategory, registeredName, contestName, 0,
+                    electionName, electionIdentifier, affiliationIdentifier,
+                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
+            checkCandidateDTO.addCandidateConstituencyIfNotExists(contestIdentifier, candidateVote);
+        }
+    }
+
+    public List<Constituency> getConstituencyVotes() {
+        List<Constituency> allConstituencies = new ArrayList<>();
+        for (List<Constituency> constituencyList : constituenciesMap.values()) {
+            allConstituencies.addAll(constituencyList);
+        }
+        return allConstituencies;
+    }
+
+    public Map<String, Candidate> getCandidatesMap() {
+        Map<String, Candidate> candidatesMap = new HashMap<>();
+        for (Affiliation party : partyMap.values()) {
+            for (Candidate candidate : party.getCandidates()) {
+                String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
+                System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
+                candidatesMap.put(uniqueCandidateKey, candidate);
+            }
+        }
+        return candidatesMap;
+    }
+
+    @Override
     public Election retrieve() {
         return election;
     }
@@ -181,6 +248,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     public Map<String, Contest> getContestMap() {
         return this.contestMap;
+    }
+
+    public Set<String> getResidences() {
+        return this.residences;
     }
 
 }
