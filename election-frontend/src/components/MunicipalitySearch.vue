@@ -2,13 +2,13 @@
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 
-// Reactive refs
 const municipalityInput = ref('');
 const municipalities = ref([]);
 const selectedMunicipality = ref('');
 const partiesData = ref([]);
+const sortOrder = ref('highlow');  // default sorting: votes high to low
 
-// Fetch all municipalities for autocomplete suggestions
+// Fetch all municipalities for autocomplete
 const fetchMunicipalities = async () => {
   try {
     const res = await axios.get('http://localhost:8080/municipal/all');
@@ -18,11 +18,15 @@ const fetchMunicipalities = async () => {
   }
 };
 
-// Fetch parties and votes when a municipality is selected
+// Fetch parties and votes for selected municipality with sorting
 const fetchParties = async (municipality) => {
+  if (!municipality) return;
   try {
     const res = await axios.get('http://localhost:8080/municipal/search', {
-      params: { municipality }
+      params: {
+        municipality,
+        sort: sortOrder.value,  // send current sort order to backend
+      }
     });
     partiesData.value = res.data;
   } catch (error) {
@@ -30,7 +34,7 @@ const fetchParties = async (municipality) => {
   }
 };
 
-// Filter municipalities based on input for autocomplete
+// Filter municipalities for autocomplete suggestions
 const filteredMunicipalities = computed(() => {
   if (!municipalityInput.value) return [];
   return municipalities.value.filter(muni =>
@@ -38,7 +42,7 @@ const filteredMunicipalities = computed(() => {
   );
 });
 
-// When user selects a municipality from suggestions
+// When a municipality is selected from suggestions
 const selectMunicipality = (muni) => {
   selectedMunicipality.value = muni;
   municipalityInput.value = muni;
@@ -49,7 +53,7 @@ onMounted(() => {
   fetchMunicipalities();
 });
 
-// Computed property to expose parties to template
+// Computed parties list for template binding
 const parties = computed(() => partiesData.value);
 </script>
 
@@ -84,6 +88,15 @@ const parties = computed(() => partiesData.value);
           autocomplete="off"
           placeholder="Typ om te zoeken..."
       />
+
+      <label for="sortOrder">Sorteren op:</label>
+      <select v-model="sortOrder" @change="fetchParties(selectedMunicipality)">
+        <option value="highlow">Stemmen hoog naar laag</option>
+        <option value="lowhigh">Stemmen laag naar hoog</option>
+        <option value="az">Alfabetisch A-Z</option>
+        <option value="za">Alfabetisch Z-A</option>
+      </select>
+
 
       <!-- Autocomplete suggestions -->
       <ul v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"

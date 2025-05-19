@@ -3,6 +3,7 @@ package com.election.backendjava.Controllers;
 import com.election.backendjava.Services.ContestService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +30,30 @@ public class ContestController {
 
     // New endpoint to get votes for a selected municipality
     @GetMapping("/search")
-    public List<Map<String, Object>> getVotesByMunicipality(@RequestParam String municipality) {
-        return contestService.getVotesByMunicipality(municipality);
+    public List<Map<String, Object>> getVotesByMunicipality(
+            @RequestParam String municipality,
+            @RequestParam(required = false, defaultValue = "highlow") String sort) {
+
+        List<Map<String, Object>> votes = contestService.getVotesByMunicipality(municipality);
+
+        // Then do sorting based on 'sort' param
+        switch (sort.toLowerCase()) {
+            case "lowhigh":
+                votes.sort(Comparator.comparing(v -> (Integer) v.get("votes")));
+                break;
+            case "az":
+                votes.sort(Comparator.comparing(v -> (String) v.get("partyName")));
+                break;
+            case "za":
+                votes.sort(Comparator.comparing((Map<String, Object> v) -> (String) v.get("partyName")).reversed());
+                break;
+            case "highlow":
+            default:
+                votes.sort(Comparator.comparing((Map<String, Object> v) -> (Integer) v.get("votes")).reversed());
+                break;
+        }
+
+        return votes;
     }
+
 }
