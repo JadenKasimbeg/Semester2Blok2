@@ -209,3 +209,45 @@ a:visited {
   border: #9DB2BF;
   font-weight: bold;
 }
+
+/* Search input */
+#municipality-search {
+  width: 100%;
+  max-width: 400px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  box-sizing: border-box;
+}
+
+/* Autocomplete suggestion list */
+.autocomplete-list {
+  border: 1px solid #ccc;
+  border-top: none;
+  max-height: 180px;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 400px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 0 0 4px 4px;
+  margin-top: -0.4rem;
+  padding-left: 0;
+  list-style: none;
+  position: absolute;
+  z-index: 10;
+}
+
+/* Suggestion item */
+.autocomplete-list li {
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.autocomplete-list li:hover {
+  background-color: #f0f4ff;
+}
+
