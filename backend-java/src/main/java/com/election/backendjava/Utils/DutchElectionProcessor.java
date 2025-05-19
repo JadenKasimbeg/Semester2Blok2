@@ -65,7 +65,7 @@ public class DutchElectionProcessor<E> {
      The tag names on the contest level within the XML files which are also used as keys in the maps when calling
      the methods of the transformer.
      */
-    public static final String MANAGING_AUTHORITY = "ManagerAuthority";
+    public static final String MANAGING_AUTHORITY = "ManagingAuthority";
     public static final String AUTHORITY_IDENTIFIER = "AuthorityIdentifier";
     public static final String CONTEST = "Contest";
     public static final String CONTEST_IDENTIFIER = "ContestIdentifier";
@@ -155,13 +155,105 @@ public class DutchElectionProcessor<E> {
         for (Path votesPerReportingStationFile : PathUtils.findFilesToScan(folderName, "Telling_%s_gemeente".formatted(electionId))) {
             LOG.fine("Found: %s".formatted(votesPerReportingStationFile));
             XMLParser parser = new XMLParser(new FileInputStream(votesPerReportingStationFile.toString()));
+            processMunicipalityAndVotes(electionData, parser);
             processElection(electionData, parser);
             processVotes(electionData, parser);
             processContest(electionData, parser);
-            processContestVotes(electionData, parser);
+
         }
 
         return transformer.retrieve();  // Retrieve the processed election data
+    }
+
+    private void processMunicipalityAndVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+
+        if (parser.findBeginTag(MANAGING_AUTHORITY)) {
+
+            // Parse municipality info
+            if (parser.findBeginTag(AUTHORITY_IDENTIFIER)) {
+                String municipalityId = parser.getAttributeValue(null, "Id");
+                String municipalityName = parser.getElementText().trim();
+
+                electionData.put("MunicipalityId", municipalityId);
+                electionData.put("MunicipalityName", municipalityName);
+
+
+                parser.findAndAcceptEndTag(AUTHORITY_IDENTIFIER);
+            } else {
+                LOG.warning("Missing <AuthorityIdentifier> inside <ManagingAuthority>");
+            }
+
+            parser.findAndAcceptEndTag(MANAGING_AUTHORITY);
+        } else {
+            LOG.warning("Missing <ManagingAuthority> tag.");
+            return; // If no municipality data, we skip vote parsing
+        }
+
+        // Now handle votes (similar to previous processMunicipalityVotes)
+        if (parser.findBeginTag(CONTEST)) {
+
+
+            int contestId = 0;
+            String contestName = null;
+
+            if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
+                contestId = parser.getIntegerAttributeValue(null, "Id", 0);
+                if (parser.findBeginTag(CONTEST_NAME)) {
+                    contestName = parser.getElementText().trim();
+                    parser.findAndAcceptEndTag(CONTEST_NAME);
+                }
+                parser.findAndAcceptEndTag(CONTEST_IDENTIFIER);
+            }
+
+            if (parser.findBeginTag(TOTAL_VOTES)) {
+                while (parser.findBeginTag(SELECTION)) {
+                    Map<String, String> municiData = new HashMap<>(electionData);
+
+                    municiData.put("ContestIdentifier", String.valueOf(contestId));
+                    municiData.put("ContestName", contestName);
+
+                    if (parser.findBeginTag(AFFILIATION_IDENTIFIER)) {
+                        String partyId = parser.getAttributeValue(null, "Id");
+                        municiData.put("AffiliationIdentifier", partyId);
+
+                        if (parser.findBeginTag(REGISTERED_NAME)) {
+                            municiData.put(REGISTERED_NAME, parser.getElementText().trim());
+                            parser.findAndAcceptEndTag(REGISTERED_NAME);
+                        }
+
+                        if (parser.findBeginTag(VALID_VOTES)) {
+                            municiData.put("ValidVotes", parser.getElementText().trim());
+                            parser.findAndAcceptEndTag(VALID_VOTES);
+                        }
+
+                        parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
+                    }
+
+                    if (parser.findBeginTag(CANDIDATE)) {
+                        if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
+                            municiData.put("CandidateIdentifier", parser.getAttributeValue(null, "Id"));
+                            parser.findAndAcceptEndTag(CANDIDATE_IDENTIFIER);
+                        }
+
+                        if (parser.findBeginTag(VALID_VOTES)) {
+                            municiData.put("ValidVotes", parser.getElementText().trim());
+                            parser.findAndAcceptEndTag(VALID_VOTES);
+                        }
+
+                        parser.findAndAcceptEndTag(CANDIDATE);
+                    }
+
+                    transformer.registerMunicipalityVotes(municiData);
+                    parser.findAndAcceptEndTag(SELECTION);
+                }
+
+                parser.findAndAcceptEndTag(TOTAL_VOTES);
+            }
+
+            parser.findAndAcceptEndTag(CONTEST);
+        } else {
+            LOG.warning("Missing <Contest> inside municipality vote section.");
+        }
     }
 
     private void processElection(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
@@ -198,32 +290,6 @@ public class DutchElectionProcessor<E> {
             }
         }
     }
-
-    private void processMunicipality(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
-        if (parser.findBeginTag(MANAGING_AUTHORITY)) {
-            // Extract Municipality ID and Name from AuthorityIdentifier
-            if (parser.findBeginTag(AUTHORITY_IDENTIFIER)) {
-                String municipalityId = parser.getAttributeValue(null, "Id");
-                String municipalityName = parser.getElementText().trim();
-
-                // Add municipality data to electionData
-                electionData.put("MunicipalityId", municipalityId);
-                electionData.put("MunicipalityName", municipalityName);
-
-                // Log municipality info (optional)
-                System.out.printf("Parsed municipality: %s (ID: %s)%n", municipalityName, municipalityId);
-
-                parser.findAndAcceptEndTag(AUTHORITY_IDENTIFIER);
-            } else {
-                LOG.warning("Missing <AuthorityIdentifier> tag inside <ManagingAuthority>");
-            }
-
-            parser.findAndAcceptEndTag(MANAGING_AUTHORITY);
-        } else {
-            LOG.warning("Missing <ManagingAuthority> tag in the XML.");
-        }
-    }
-
 
     private void processContest(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(CONTEST)) {
