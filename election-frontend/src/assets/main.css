@@ -101,6 +101,32 @@ button:hover {
   list-style: none;
 }
 
+.party-list1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.party-list1 li {
+  display: block;
+  width: 500px;
+  max-width: 600px;
+  margin-bottom: 10px;
+  border: 2px solid #27374D;
+  border-radius: 5px;
+  padding: 20px;
+  text-align: center;
+  background-color: white;
+  cursor: pointer;
+  text-decoration: none;
+  color: black;
+  transition: background-color 0.2s ease;
+}
+
 /* Each party link as a card */
 .party-item-link {
   display: block;
@@ -154,4 +180,32 @@ a:visited {
   font-weight: 500;
   border: 2px solid #27374D;
   width: 300px;
+}
+
+/*Filter selects*/
+.select-filter {
+  width: 150px;
+  padding: 5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  background-color: #9DB2BF;
+  color: white;
+  border: #9DB2BF;
+  font-weight: bold;
+}
+
+.backBtn{
+  margin-top: 20px;
+}
+
+/*Filter selects*/
+.select-filter {
+  width: 150px;
+  padding: 5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  background-color: #9DB2BF;
+  color: white;
+  border: #9DB2BF;
+  font-weight: bold;
 }

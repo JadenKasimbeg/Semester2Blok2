@@ -1,6 +1,16 @@
 <template>
   <div class="page-container">
-    <Sidebar></Sidebar>
+    <aside class="sidebar">
+      <ul>
+        <li>Provincie</li>
+        <li>
+          <router-link to="/constituency" style=" text-decoration: none; color: inherit;" > Kieskring </router-link>
+        </li>
+        <li>Gemeente</li>
+        <li>Woonplaats</li>
+        <li>Stembureau</li>
+      </ul>
+    </aside>
 
     <main class="main-content">
       <CandidateList />
@@ -11,7 +21,6 @@
 <script setup>
 import CandidateList from '@/components/CandidateList.vue';
 import { useRoute } from 'vue-router';
-import Sidebar from "@/components/Sidebar.vue";
 
 const route = useRoute();
 const partyName = route.params.name || "Naam onbekend";
