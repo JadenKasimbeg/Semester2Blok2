@@ -67,12 +67,12 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
         </option>
       </select>
 
-      <button v-if= "selectedContest"  @click="selectedContest = ''" class="reset-button">
+      <button v-if= "selectedProvince"  @click="selectedProvince = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
 
       <!--      <PieChart :parties="totalPartyVotes" />-->
-      <BarChart v-if="!selectedContest" :parties="totalPartyVotes" />
+      <BarChart v-if="!selectedProvince" :parties="totalPartyVotes" />
 
 
       <div v-if="selectedProvince">
