@@ -190,12 +190,11 @@ public class DutchElectionProcessor<E> {
             parser.findAndAcceptEndTag(MANAGING_AUTHORITY);
         } else {
             LOG.warning("Missing <ManagingAuthority> tag.");
-            return; // If no municipality data, we skip vote parsing
+            return;
         }
 
-        // Now handle votes (similar to previous processMunicipalityVotes)
+        // Handle votes
         if (parser.findBeginTag(CONTEST)) {
-
 
             int contestId = 0;
             String contestName = null;
@@ -210,13 +209,21 @@ public class DutchElectionProcessor<E> {
             }
 
             if (parser.findBeginTag(TOTAL_VOTES)) {
+                int currentAffiliationIdentifier = 0;
+
                 while (parser.findBeginTag(SELECTION)) {
+                    int affiliationId = 0;
+                    int candidateVotes = 0;
+
                     Map<String, String> municiData = new HashMap<>(electionData);
 
                     municiData.put("ContestIdentifier", String.valueOf(contestId));
                     municiData.put("ContestName", contestName);
 
                     if (parser.findBeginTag(AFFILIATION_IDENTIFIER)) {
+                        affiliationId = parser.getIntegerAttributeValue(null, ID, 0);
+                        currentAffiliationIdentifier = affiliationId;
+
                         String partyId = parser.getAttributeValue(null, "Id");
                         municiData.put("AffiliationIdentifier", partyId);
 
@@ -234,13 +241,16 @@ public class DutchElectionProcessor<E> {
                     }
 
                     if (parser.findBeginTag(CANDIDATE)) {
+                        affiliationId = currentAffiliationIdentifier;
+
                         if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                            municiData.put("CandidateIdentifier", parser.getAttributeValue(null, "Id"));
+                            municiData.put("CandidateIdentifier", parser.getAttributeValue(null, ID));
                             parser.findAndAcceptEndTag(CANDIDATE_IDENTIFIER);
                         }
 
                         if (parser.findBeginTag(VALID_VOTES)) {
-                            municiData.put("ValidVotes", parser.getElementText().trim());
+                            String votesText = parser.getElementText().trim();
+                            municiData.put("ValidCandidateVotes", votesText);
                             parser.findAndAcceptEndTag(VALID_VOTES);
                         }
 
