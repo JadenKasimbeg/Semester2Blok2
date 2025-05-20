@@ -125,4 +125,18 @@ public class ProvinceService {
         }
         return result;
     }
+
+    public Map<String, Integer> getTotalVotesPerParty() {
+        List<Constituency> allVotes = transformer.getConstituencyVotes();
+        Map<String, Integer> resultMap = new HashMap<>();
+
+        for (Constituency c : allVotes) {
+            if(c.getCandidateIdentifier() == 0) {
+                String registeredName = c.getRegisteredName();
+                int validPartyVotes = c.getValidPartyVotes();
+
+                resultMap.put(registeredName, resultMap.getOrDefault(registeredName, 0) + validPartyVotes);
+            }
+        } return resultMap;
+    }
 }
