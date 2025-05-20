@@ -1,5 +1,6 @@
 package com.election.backendjava.Services;
 
+import com.election.backendjava.Models.Constituency;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Candidate;
@@ -16,41 +17,6 @@ public class ContestService {
     public ContestService(DutchElectionTransformer transformer) {
         this.transformer = transformer;
     }
-
-    public List<Map<String, Object>> getMunicipalitiesWithVotes(String municipality) {
-        List<Map<String, Object>> results = new ArrayList<>();
-        Map<String, Contest> contestMap = transformer.getContestMap();
-
-        if (contestMap == null || contestMap.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        // Iterate all contests and their affiliations
-        for (Contest contest : contestMap.values()) {
-            for (Affiliation affiliation : contest.getAffiliations()) {
-                Map<String, Integer> votesPerLevel = affiliation.getVotesPerLevel();
-
-                // Only proceed if this affiliation has votes for the requested municipality
-                if (votesPerLevel.containsKey(municipality)) {
-                    Map<String, Object> data = new HashMap<>();
-
-                    data.put("contestName", Optional.ofNullable(contest.getContestId()).orElse("Unknown Contest"));
-                    data.put("partyName", Optional.ofNullable(affiliation.getRegisteredName()).orElse("Unknown Party"));
-                    data.put("votes", votesPerLevel.get(municipality));
-
-                    // Add municipalityName key to use for aggregation
-                    data.put("municipalityName", municipality);
-
-                    results.add(data);
-                }
-            }
-        }
-
-        return results.stream()
-                .sorted((a, b) -> Integer.compare((int) b.get("votes"), (int) a.get("votes")))
-                .collect(Collectors.toList());
-    }
-
 
     public List<String> getAllMunicipalities() {
         Map<String, Contest> contestMap = transformer.getContestMap();
@@ -104,8 +70,8 @@ public class ContestService {
 
 
     public List<Map<String, Object>> getAggregatedMunicipalVotes(String level) {
-        // This method gets raw data from your existing method (for example)
-        List<Map<String, Object>> rawVotes = getMunicipalitiesWithVotes(level); // your existing method
+        // This method gets raw data from your existing method
+        List<Map<String, Object>> rawVotes = getVotesByMunicipality(level);
 
         Map<String, Integer> votesSum = new HashMap<>();
         Map<String, String> partyNames = new HashMap<>();
@@ -114,10 +80,10 @@ public class ContestService {
         for (Map<String, Object> vote : rawVotes) {
 
             String party = (String) vote.get("partyName");
-            Integer votes = (Integer) vote.get("votes");  // or cast accordingly
+            Integer votes = (Integer) vote.get("votes");
 
             if (party == null || votes == null) {
-                continue; // skip invalid entries
+                continue;
             }
 
             String key = "::" + party;
@@ -138,7 +104,34 @@ public class ContestService {
         return aggregatedResults;
     }
 
+    public List<Map<String, Object>> getMunicipalityVotesForCandidates(String contestName, Integer affiliationId) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        Map<String, Candidate> candidateMap = transformer.getCandidatesMap();
 
+        for (Contest c : transformer.getMunicipalityVotes()) {
 
+            if (c.getCandidateId() == 0) continue;
+            if (contestName != null && !contestName.equals(c.getContestName())) continue;
+            if (affiliationId != null && affiliationId != c.getAffiliationIdentifier()) continue;
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("ContestName", c.getContestName());
+            data.put("registeredName", c.getPartyName());
+            data.put("validCandidateVotes", c.getValidCandidateVotes());
+            data.put("CandidateIdentifier", c.getCandidateId());
+            data.put("affiliationId", c.getAffiliationIdentifier());
+
+            String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateId();
+            Candidate candidate = candidateMap.get(uniqueCandidateKey);
+            if (candidate != null) {
+                data.put("firstName", candidate.getFirstName());
+                data.put("lastName", candidate.getLastName());
+                data.put("fullName", candidate.getFullName());
+            }
+
+            result.add(data);
+        }
+        return result;
+    }
 
 }
