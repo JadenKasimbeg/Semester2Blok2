@@ -23,6 +23,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, Affiliation> partyMap = new HashMap<>();
     private final Map<String, Candidate> candidateMap = new HashMap<>();
     private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
+    private final Map<String, List<Contest>> municipalitymap = new HashMap<>();
     private final Set<String> residences = new HashSet<>();
 
     @Autowired
@@ -137,7 +138,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     public void registerMunicipalityVotes(Map<String, String> contestVoteData) {
-
         String electionDate = contestVoteData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -147,10 +147,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String partyId = contestVoteData.get("AffiliationIdentifier");
         String candidateId = contestVoteData.get("CandidateIdentifier");
         String votesStr = contestVoteData.get("ValidVotes");
-
         String municipalityName = contestVoteData.get("MunicipalityName");
         if (municipalityName == null || municipalityName.isEmpty()) {
-            municipalityName = "Unknown";  // fallback or consider skipping
+            municipalityName = "Unknown";
         }
 
         try {
@@ -161,18 +160,22 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 Affiliation party = partyMap.get(partyId);
 
                 if (contest != null && party != null) {
-                    Candidate candidate = candidateMap.get(candidateId);
+                    // Add votes per municipality (for party)
                     party.addVotes(municipalityName, votes);
 
-
                     if (candidateId == null || candidateId.isEmpty()) {
+                        // No candidate ID, add votes to party only (municipal total)
                         party.addVotes("municipal", votes);
                     } else {
+                        // Candidate votes within party
                         party.addVotes("municipal", votes);
                         party.addVotesForCandidate(candidateId, votes);
+
+                        // Also update contest-level candidate votes within this affiliation
                         contest.addVotesForCandidateInAffiliation(partyId, candidateId, votes);
                     }
 
+                    // Ensure this party is registered in the contest's affiliations
                     if (!contest.getAffiliations().contains(party)) {
                         contest.addAffiliation(party);
                     }
@@ -181,6 +184,15 @@ public class DutchElectionTransformer implements Transformer<Election> {
         } catch (NumberFormatException e) {
         }
     }
+
+    public List<Contest> getMunicipalityVotes() {
+        List<Contest> allMunicipalities = new ArrayList<>();
+        for (List<Contest> contestList : municipalitymap.values()) {
+            allMunicipalities.addAll(contestList);
+        }
+        return allMunicipalities;
+    }
+
 
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
