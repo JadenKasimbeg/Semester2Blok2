@@ -8,13 +8,13 @@ public class Contest {
     private String contestName;
     private final List<Affiliation> affiliations = new ArrayList<>();
     private String partyName;
-    private String candidateId;
+    private int candidateId;
     private int validPartyVotes;
     private int validCandidateVotes;
     private int affiliationIdentifier;
 
 
-    public Contest(String contestId, String partyId, String contestName, String partyName, String candidateId, int validPartyVotes, int validCandidateVotes, int affiliationIdentifier) {
+    public Contest(String contestId, String partyId, String contestName, String partyName, int candidateId, int validPartyVotes, int validCandidateVotes, int affiliationIdentifier) {
         this.contestId = contestId;
         this.partyId = partyId;
         this.contestName = contestName;
@@ -38,7 +38,7 @@ public class Contest {
         this.validCandidateVotes = validCandidateVotes;
         this.affiliationIdentifier = affiliationIdentifier;
         this.contestId = String.valueOf(contestIdentifier);
-        this.candidateId = String.valueOf(candidateIdentifier);
+        this.candidateId = candidateIdentifier;
     }
 
     public Contest() {
@@ -78,10 +78,6 @@ public class Contest {
         return affiliationIdentifier;
     }
 
-    public void setAffiliationIdentifier(int affiliationIdentifier) {
-        this.affiliationIdentifier = affiliationIdentifier;
-    }
-
     public String getPartyId() {
         return partyId;
     }
@@ -102,13 +98,10 @@ public class Contest {
         this.partyName = partyName;
     }
 
-    public String getCandidateId() {
+    public int getCandidateId() {
         return candidateId;
     }
 
-    public void setCandidateId(String candidateId) {
-        this.candidateId = candidateId;
-    }
 
     // Add votes for a party
     public void addVotesForCandidateInAffiliation(String partyId, String candidateId, int votes) {
