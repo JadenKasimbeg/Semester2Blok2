@@ -1,7 +1,3 @@
-<script setup>
-// No script needed for now
-</script>
-
 <template>
   <div class="homepage">
     <nav class="homepage-navbar">
@@ -13,12 +9,48 @@
       <router-link to="/login" class="homepage-login">Log in</router-link>
     </nav>
 
-    <div class="homepage-hero">
-      <div class="homepage-overlay-text">
-        <h1>Weet jij wel genoeg over de verkiezingen?</h1>
-        <router-link to="/parties" class="homepage-cta-button">Leer meer ></router-link>
+    <div class="chart-hero-section">
+      <div class="chart-container">
+        <VoteBarChartYear />
+      </div>
+
+      <div class="floating-overlay" :class="{ 'in-view': isInView }">
+        <div ref="triggerRef" class="homepage-overlay-text">
+          <h1>WEET JIJ WEL GENOEG OVER DE VERKIEZINGEN?</h1>
+          <router-link to="/parties" class="homepage-cta-button">Leer meer ></router-link>
+        </div>
       </div>
     </div>
+
   </div>
 </template>
 
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import VoteBarChartYear from "@/components/VoteBarChartYear.vue";
+
+const isInView = ref(false)
+const triggerRef = ref(null)
+let observer
+
+onMounted(() => {
+  observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView.value = entry.isIntersecting
+      },
+      {
+        threshold: 0.3,
+      }
+  )
+
+  if (triggerRef.value) {
+    observer.observe(triggerRef.value)
+  }
+})
+
+onUnmounted(() => {
+  if (triggerRef.value && observer) {
+    observer.unobserve(triggerRef.value)
+  }
+})
+</script>
