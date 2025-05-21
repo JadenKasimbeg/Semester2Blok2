@@ -35,13 +35,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerElection(Map<String, String> electionData) {
-//        election.data = electionData;
         election.setElectionId(electionData.get("ELECTION_IDENTIFIER"));
         election.setName(electionData.get("ELECTION_NAME"));
         election.setCategory(electionData.get("ELECTION_CATEGORY"));
         election.setDate(electionData.get("ELECTION_DATE"));
-
-//        System.out.printf("Found election information: %s\n", electionData);
     }
 
     @Override
@@ -49,11 +46,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String contestId = contestData.get("CONTEST_IDENTIFIER");
         String name = contestData.get("CONTEST_NAME");
 
-        // Only add contest if not already present
         contestMap.putIfAbsent(contestId, new Contest(contestId, name));
         election.addContest(contestMap.get(contestId));
-
-//        System.out.printf("Found contest information: %s\n", contestData);
     }
 
     @Override
@@ -62,15 +56,11 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String registeredName = affiliationData.get("RegisteredName");
         String contestId = affiliationData.get("CONTEST_IDENTIFIER");
 
-        // Only add party if not already present
         partyMap.putIfAbsent(partyId, new Affiliation(partyId, registeredName));
 
-        // Attach party to contest
         if (contestMap.containsKey(contestId)) {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
-
-//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
@@ -87,15 +77,14 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-
-
     @Override
     public void registerVotes(Map<String, String> votesData) {
         String electionDate = votesData.get("ElectionDate");
-        if (electionDate == null || !electionDate.startsWith("2023")) {
+        if (electionDate == null || !electionDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return;
         }
 
+        String year = electionDate.substring(0, 4); // "2021", "2023"
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
@@ -117,8 +106,14 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
+
+                // ✅ Track votes per year
+                party.addVotesForYear(Integer.parseInt(year), votes);
+
+                // ✅ Still count as national
                 party.addVotes("national", votes);
 
+                // ✅ Track per residence if available
                 if (residence != null && !residence.isBlank()) {
                     party.addVotes(residence, votes);
                 }
@@ -136,8 +131,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-
-
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
         String electionCategory = constituencyVoteData.get("ElectionCategory");
@@ -152,30 +145,23 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String electionDate = constituencyVoteData.get("ElectionDate");
         int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
 
-
         CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap);
 
         if (candidateIdentifier == 0) {
-            // Maak een Constituency object voor de partij
             Constituency constituency = new Constituency(
                     electionCategory, registeredName, contestName, validPartyVotes,
                     electionName, electionIdentifier, affiliationIdentifier,
                     contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
-
-            // Voeg de partij toe aan de constituencies map
             checkParty.addPartyConstituencyIfNotExists(contestIdentifier, constituency);
         }
 
         CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap);
 
         if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
-            // Maak een Constituency object voor de kandidaat
             Constituency candidateVote = new Constituency(
                     electionCategory, registeredName, contestName, 0,
                     electionName, electionIdentifier, affiliationIdentifier,
                     contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
-
-            // Voeg de kandidaat toe aan de constituencies map
             checkCandidateDTO.addCandidateConstituencyIfNotExists(contestIdentifier, candidateVote);
         }
     }
@@ -204,7 +190,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
             for (Candidate candidate : party.getCandidates()) {
                 String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
                 System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
-
                 candidatesMap.put(uniqueCandidateKey, candidate);
             }
         }
