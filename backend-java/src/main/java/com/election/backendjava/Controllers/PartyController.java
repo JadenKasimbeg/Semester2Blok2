@@ -45,10 +45,10 @@ public class PartyController {
         return residenceService.getVotesPerPartyForResidence(name);
     }
 
-}
-
     @GetMapping("/parties/votes-per-year")
     public List<Map<String, Object>> getVotesGroupedByYear() {
         return partyService.getPartyVotesByYear();
     }
+}
+
 
