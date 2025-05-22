@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import BarChart from "@/barcharts/BarChart.vue";
+import BarChartMuni from "@/barcharts/barChartMuni.vue";
 
 const municipalityInput = ref('');
 const municipalities = ref([]);
@@ -21,24 +22,28 @@ const fetchMunicipalities = async () => {
   }
 };
 
-// Fetch parties and votes for selected municipality with sorting
 const fetchParties = async (municipality) => {
   if (!municipality) return;
   try {
     const res = await axios.get('http://localhost:8080/municipal/search', {
       params: {
         municipality,
-        sort: sortOrder.value,  // send current sort order to backend
+        sort: sortOrder.value,
       }
     });
-    partiesData.value = res.data;
+    // Transform API data into the shape your chart expects
+    partiesData.value = res.data.map(party => ({
+      registeredName: party.partyName,
+      validPartyVotes: Number(party.votes) || 0
+    }));
 
-    console.log("Party data:", res.data);
+    console.log("Transformed party data:", partiesData.value);
 
   } catch (error) {
     console.error('Error fetching parties:', error);
   }
 };
+
 
 // Filter municipalities for autocomplete suggestions
 const filteredMunicipalities = computed(() => {
@@ -127,10 +132,13 @@ const parties = computed(() => partiesData.value);
         </li>
       </ul>
 
-      <BarChart v-if="!selectedMunicipality" :parties="totalPartyVotes" />
+      <BarChartMuni v-if="!selectedMunicipality" :parties="totalPartyVotes" />
 
       <div v-if="selectedMunicipality">
         <h2>Stemmen in {{ selectedMunicipality }}</h2>
+
+        <BarChartMuni v-if="selectedMunicipality" :parties="partiesData" />
+
 
         <ul class="party-list">
           <li v-for="party in parties" :key="party.affiliationIdentifier">
