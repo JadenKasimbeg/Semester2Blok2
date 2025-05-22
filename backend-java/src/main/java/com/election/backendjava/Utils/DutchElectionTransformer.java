@@ -7,7 +7,6 @@ import com.election.backendjava.Models.Election;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.sql.SQLOutput;
 import java.util.*;
 
 /**
@@ -135,7 +134,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     public void registerMunicipalityVotes(Map<String, String> contestVoteData) {
-
         String electionDate = contestVoteData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -152,7 +150,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
 
         try {
-
             int votes = Integer.parseInt(canidateVotes);
 
             if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
@@ -160,13 +157,12 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 Affiliation party = partyMap.get(partyId);
 
                 if (contest != null && party != null) {
-
+                    contest.setPartyName(party.getRegisteredName());
                     contest.setMunicipalityName(municipalityName);
 
                     municipalityMap
                             .computeIfAbsent(municipalityName, k -> new ArrayList<>())
                             .add(contest);
-
 
                     // Add votes per municipality (for party)
                     party.addVotes(municipalityName, votes);
@@ -182,12 +178,15 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     if (!contest.getAffiliations().contains(party)) {
                         contest.addAffiliation(party);
                     }
+
                 }
+
             }
         } catch (NumberFormatException e) {
             // Optionally log or handle the error
         }
     }
+
 
     public List<Contest> getMunicipalityVotes() {
         List<Contest> allMunicipalities = new ArrayList<>();
@@ -196,6 +195,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
         return allMunicipalities;
     }
+
 
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
@@ -236,6 +236,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         List<Constituency> allConstituencies = new ArrayList<>();
         for (List<Constituency> constituencyList : constituenciesMap.values()) {
             allConstituencies.addAll(constituencyList);
+            System.out.println(constituencyList);
         }
         return allConstituencies;
     }
