@@ -1,4 +1,4 @@
-v<template>
+<template>
   <div class="sidebar">
     <aside class="sidebar">
       <ul>
