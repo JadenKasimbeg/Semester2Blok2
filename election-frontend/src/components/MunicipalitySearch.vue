@@ -32,6 +32,9 @@ const fetchParties = async (municipality) => {
       }
     });
     partiesData.value = res.data;
+
+    console.log("Party data:", res.data);
+
   } catch (error) {
     console.error('Error fetching parties:', error);
   }
@@ -129,16 +132,24 @@ const parties = computed(() => partiesData.value);
       <div v-if="selectedMunicipality">
         <h2>Stemmen in {{ selectedMunicipality }}</h2>
 
-        <div class="party-list-wrapper">
-          <ul class="party-list">
-            <li v-for="party in parties" :key="party.partyName">
-              <div class="party-item-link">
-                <h3>{{ party.partyName }}</h3>
-                <p>Stemmen: {{ party.votes }}</p>
-              </div>
-            </li>
-          </ul>
-        </div>
+        <ul class="party-list">
+          <li v-for="party in parties" :key="party.affiliationIdentifier">
+            <router-link
+                class="party-item-link"
+                :to="{
+          name: 'MunicipalCandidates',
+          params: {
+            municipalName: selectedMunicipality,
+            affiliationId: party.affiliationIdentifier,
+            registeredName: party.partyName
+          }
+        }"
+            >
+              <h3>{{ party.partyName }}</h3>
+              <p>Stemmen: {{ party.votes }}</p>
+            </router-link>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
