@@ -1,15 +1,16 @@
 <template>
   <div class="chart-wrapper">
     <h3 class="chart-title">
-      Stemverdeling van {{ municipality ? `gemeente ${municipality}` : 'alle gemeentes' }}:
+      Stemverdeling van {{ municipality ? municipality : 'alle gemeentes' }}:
     </h3>
-    <canvas ref="canvasRef"></canvas>
+    <canvas ref="canvasRef" @click="handleClick"></canvas>
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import { Chart, registerables } from 'chart.js';
+import { useRouter } from 'vue-router';
 
 Chart.register(...registerables);
 
@@ -23,6 +24,8 @@ const props = defineProps({
     default: ''
   }
 });
+
+const router = useRouter();
 
 const canvasRef = ref(null);
 let chartInstance = null;
@@ -42,7 +45,9 @@ const renderChart = () => {
   }
 
   const labels = props.parties.map(p => p.registeredName);
+  // Bereken wortel van stemmen (minimaal 1)
   const transformedData = props.parties.map(p => Math.sqrt(p.validPartyVotes === 0 ? 1 : p.validPartyVotes));
+
   const backgroundColors = generateColors(labels.length);
 
   chartInstance = new Chart(canvasRef.value, {
@@ -61,7 +66,7 @@ const renderChart = () => {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { display: false },
+        legend: {display: false},
         tooltip: {
           callbacks: {
             label: function (context) {
@@ -101,6 +106,27 @@ const renderChart = () => {
   });
 };
 
+const handleClick = (event) => {
+  if (!chartInstance) return;
+
+  const points = chartInstance.getElementsAtEventForMode(event, 'nearest', {intersect: true}, true);
+
+  if (points.length) {
+    const firstPoint = points[0];
+    const party = props.parties[firstPoint.index];
+    if (party) {
+      router.push({
+        name: 'MunicipalCandidates',
+        params: {
+          municipalName: props.municipality || 'all',
+          affiliationId: party.affiliationIdentifier || party.registeredName,
+          registeredName: party.registeredName
+        }
+      });
+    }
+  }
+};
+
 onMounted(() => {
   if (props.parties.length > 0) renderChart();
 });
@@ -121,5 +147,6 @@ watch(() => props.parties, (newVal) => {
 .chart-title {
   text-align: center;
   margin-bottom: 20px;
+  user-select: none;
 }
 </style>

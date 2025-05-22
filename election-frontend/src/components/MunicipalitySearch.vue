@@ -6,8 +6,7 @@ import BarChartMuni from "@/barcharts/barChartMuni.vue";
 const municipalityInput = ref('');
 const municipalities = ref([]);
 const selectedMunicipality = ref('');
-const partiesData = ref([]);      // For chart: simplified data
-const partiesList = ref([]);      // For list: full original data
+const partiesData = ref([]);
 const sortOrder = ref('highlow');  // default sorting: votes high to low
 const totalPartyVotes = ref([]);
 
@@ -21,7 +20,6 @@ const fetchMunicipalities = async () => {
   }
 };
 
-// Fetch parties and votes for selected municipality with sorting
 const fetchParties = async (municipality) => {
   if (!municipality) return;
   try {
@@ -31,17 +29,11 @@ const fetchParties = async (municipality) => {
         sort: sortOrder.value,
       }
     });
-
-    partiesList.value = res.data; // keep original data for list
-
-    // Transform API data for chart consumption
     partiesData.value = res.data.map(party => ({
       registeredName: party.partyName,
-      validPartyVotes: Number(party.votes) || 0
+      validPartyVotes: Number(party.votes) || 0,
+      affiliationIdentifier: party.affiliationIdentifier // keep for routing
     }));
-
-    console.log("Original party data for list:", partiesList.value);
-    console.log("Transformed party data for chart:", partiesData.value);
 
   } catch (error) {
     console.error('Error fetching parties:', error);
@@ -68,14 +60,13 @@ const selectMunicipality = (muni) => {
 const fetchTotalPartyVotes = async () => {
   try {
     const response = await axios.get('http://localhost:8080/municipal/party-totals');
-    console.log('PartyTotals:', response.data); // Debugging
-    // response.data is object { partijNaam: stemmen }
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
-      validPartyVotes: votes
+      validPartyVotes: votes,
+      affiliationIdentifier: name // or some ID if available
     }));
   } catch (error) {
-    console.log("Error getting total party votes:", error);
+    console.error("Error getting total party votes:", error);
   }
 };
 
@@ -89,15 +80,9 @@ onMounted(() => {
   <div class="page-container">
     <aside class="sidebar">
       <ul>
-        <li>
-          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
-        </li>
-        <li>
-          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
-        </li>
-        <li>
-          <router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link>
-        </li>
+        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
+        <li><router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link></li>
+        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
         <li>Woonplaats</li>
         <li>Stembureau</li>
       </ul>
@@ -124,10 +109,8 @@ onMounted(() => {
       </select>
 
       <!-- Autocomplete suggestions -->
-      <ul
-          v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"
-          style="border: 1px solid #ccc; max-height: 150px; overflow-y: auto; padding-left: 0; list-style:none;"
-      >
+      <ul v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"
+          style="border: 1px solid #ccc; max-height: 150px; overflow-y: auto; padding-left: 0; list-style:none;">
         <li
             v-for="muni in filteredMunicipalities"
             :key="muni"
@@ -138,36 +121,10 @@ onMounted(() => {
         </li>
       </ul>
 
-      <!-- Show total party votes bar chart when no municipality selected -->
-      <BarChartMuni v-if="!selectedMunicipality" :parties="totalPartyVotes"/>
-
-      <div v-if="selectedMunicipality">
-        <h2>Stemmen in {{ selectedMunicipality }}</h2>
-
-        <!-- Show bar chart for selected municipality -->
-        <BarChartMuni :parties="partiesData" :municipality="selectedMunicipality" />
-
-
-        <!-- Party list with full data -->
-        <ul class="party-list">
-          <li v-for="party in partiesList" :key="party.affiliationIdentifier">
-            <router-link
-                class="party-item-link"
-                :to="{
-                name: 'MunicipalCandidates',
-                params: {
-                  municipalName: selectedMunicipality,
-                  affiliationId: party.affiliationIdentifier,
-                  registeredName: party.partyName
-                }
-              }"
-            >
-              <h3>{{ party.partyName }}</h3>
-              <p>Stemmen: {{ party.votes }}</p>
-            </router-link>
-          </li>
-        </ul>
-      </div>
+      <BarChartMuni
+          :parties="selectedMunicipality ? partiesData : totalPartyVotes"
+          :municipality="selectedMunicipality"
+      />
     </div>
   </div>
 </template>
