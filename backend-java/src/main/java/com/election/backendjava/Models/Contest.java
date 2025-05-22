@@ -3,6 +3,7 @@ package com.election.backendjava.Models;
 import java.util.*;
 
 public class Contest {
+    private String municipalityName;
     private String contestId;
     private String partyId;
     private String contestName;
@@ -100,6 +101,14 @@ public class Contest {
 
     public int getCandidateId() {
         return candidateId;
+    }
+
+    public String getMunicipalityName() {
+        return municipalityName;
+    }
+
+    public void setMunicipalityName(String municipalityName) {
+        this.municipalityName = municipalityName;
     }
 
 
