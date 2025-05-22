@@ -55,7 +55,7 @@ const routes = [
     },
     {
         path: '/municipality/:MunicipalName/:affiliationId/:registeredName',
-        name: 'MunicipalPartyDetail',
+        name: 'MunicipalCandidates',
         component: MunicipalCandidates,
         props: true
     }
