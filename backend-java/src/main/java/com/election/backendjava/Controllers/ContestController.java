@@ -64,9 +64,8 @@ public class ContestController {
     }
 
     @GetMapping("/party-totals")
-    public Map<String, Integer> getTotalVotesPerParty() {
+    public Map<String, Integer> getPartyTotals() {
         return contestService.getTotalVotesPerParty();
     }
-
 
 }
