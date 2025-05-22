@@ -54,7 +54,7 @@ const routes = [
         component: MunicipalitySearch
     },
     {
-        path: '/municipality/:MunicipalName/:affiliationId/:registeredName',
+        path: '/municipality/:municipalName/:affiliationId/:registeredName',
         name: 'MunicipalCandidates',
         component: MunicipalCandidates,
         props: true
