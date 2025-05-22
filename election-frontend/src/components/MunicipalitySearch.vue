@@ -145,7 +145,8 @@ onMounted(() => {
         <h2>Stemmen in {{ selectedMunicipality }}</h2>
 
         <!-- Show bar chart for selected municipality -->
-        <BarChartMuni :parties="partiesData"/>
+        <BarChartMuni :parties="partiesData" :municipality="selectedMunicipality" />
+
 
         <!-- Party list with full data -->
         <ul class="party-list">

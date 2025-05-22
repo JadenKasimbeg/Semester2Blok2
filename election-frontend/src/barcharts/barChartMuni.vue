@@ -1,6 +1,8 @@
 <template>
   <div class="chart-wrapper">
-    <h3 class="chart-title">Stemverdeling van alle gemeentes:</h3>
+    <h3 class="chart-title">
+      Stemverdeling van {{ municipality ? `gemeente ${municipality}` : 'alle gemeentes' }}:
+    </h3>
     <canvas ref="canvasRef"></canvas>
   </div>
 </template>
@@ -15,6 +17,10 @@ const props = defineProps({
   parties: {
     type: Array,
     required: true
+  },
+  municipality: {
+    type: String,
+    default: ''
   }
 });
 
@@ -36,9 +42,7 @@ const renderChart = () => {
   }
 
   const labels = props.parties.map(p => p.registeredName);
-  // Bereken wortel van stemmen (minimaal 1)
   const transformedData = props.parties.map(p => Math.sqrt(p.validPartyVotes === 0 ? 1 : p.validPartyVotes));
-
   const backgroundColors = generateColors(labels.length);
 
   chartInstance = new Chart(canvasRef.value, {
@@ -64,7 +68,6 @@ const renderChart = () => {
               const idx = context.dataIndex;
               const originalVotes = props.parties[idx].validPartyVotes;
               const transformedVotes = context.parsed.y;
-              // Toon: "Wortelwaarde / Origineel aantal stemmen"
               return `${context.label}: ${transformedVotes.toFixed(1)} (geschaald) / ${originalVotes.toLocaleString()} stemmen`;
             }
           }
@@ -85,7 +88,6 @@ const renderChart = () => {
           beginAtZero: true,
           title: {
             display: true,
-            // Duidelijke uitleg bij y-as label
             text: 'Lengte van balk = wortel van aantal stemmen (voor betere zichtbaarheid)'
           },
           ticks: {
