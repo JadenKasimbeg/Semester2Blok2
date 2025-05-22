@@ -171,6 +171,7 @@ public class DutchElectionProcessor<E> {
     }
 
     private void processMunicipalityAndVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        Map<String, Integer> totalVotesByParty = new HashMap<>();
 
         if (parser.findBeginTag(MANAGING_AUTHORITY)) {
 
@@ -212,6 +213,7 @@ public class DutchElectionProcessor<E> {
                 int currentAffiliationIdentifier = 0;
 
                 while (parser.findBeginTag(SELECTION)) {
+
                     int candidateId = 0;
 
                     Map<String, String> municiData = new HashMap<>(electionData);
@@ -226,6 +228,8 @@ public class DutchElectionProcessor<E> {
                             case AFFILIATION_IDENTIFIER:
                                 currentAffiliationIdentifier = parser.getIntegerAttributeValue(null, ID, 0);
 
+
+
                                 String partyId = parser.getAttributeValue(null, "Id");
                                 municiData.put(AFFILIATION_IDENTIFIER, partyId);
 
@@ -235,12 +239,26 @@ public class DutchElectionProcessor<E> {
                                 }
 
                                 if (parser.findBeginTag(VALID_VOTES)) {
-                                    municiData.put(VALID_PARTY_VOTES, parser.getElementText().trim());
+                                    String votesText = parser.getElementText().trim();
+                                    municiData.put(VALID_PARTY_VOTES, votesText);
                                     parser.findAndAcceptEndTag(VALID_VOTES);
+
+                                    // Update total votes per party
+                                    int votes = 0;
+                                    try {
+                                        votes = Integer.parseInt(votesText);
+                                    } catch (NumberFormatException e) {
+                                        LOG.warning("Invalid number format for votes: " + votesText);
+                                    }
+                                    String partyName = municiData.get(REGISTERED_NAME);
+                                    if (partyName != null) {
+                                        totalVotesByParty.put(partyName, totalVotesByParty.getOrDefault(partyName, 0) + votes);
+                                    }
                                 }
 
                                 parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
                                 break;
+
 
                             case CANDIDATE:
 
@@ -263,6 +281,7 @@ public class DutchElectionProcessor<E> {
                                 parser.findAndAcceptEndTag(CANDIDATE);
                                 break;
 
+
                             default:
                                 LOG.warning("Unexpected tag inside <Selection>: " + childTag);
                                 break;
@@ -270,7 +289,6 @@ public class DutchElectionProcessor<E> {
                     } else {
                         LOG.warning("Expected start tag inside <Selection>, found something else.");
                     }
-
                     transformer.registerMunicipalityVotes(municiData);
                     parser.findAndAcceptEndTag(SELECTION);
                 }

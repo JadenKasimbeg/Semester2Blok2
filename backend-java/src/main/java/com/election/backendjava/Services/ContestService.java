@@ -151,17 +151,18 @@ public class ContestService {
     }
 
     public Map<String, Integer> getTotalVotesPerParty() {
-        System.out.println("in tis");
-        List<Contest> allVotes = transformer.getMunicipalityVotes();
         Map<String, Integer> resultMap = new HashMap<>();
 
-        for (Contest c : allVotes) {
-            if(c.getCandidateIdentifier() == 0) {
-                String registeredName = c.getPartyName();
-                int validPartyVotes = c.getValidPartyVotes();
+        for (Contest contest : transformer.getContestMap().values()) {
+            for (Affiliation affiliation : contest.getAffiliations()) {
+                int totalVotes = affiliation.getVotesPerLevel().values().stream()
+                        .mapToInt(Integer::intValue).sum();
 
-                resultMap.put(registeredName, resultMap.getOrDefault(registeredName, 0) + validPartyVotes);
+                String partyName = affiliation.getRegisteredName();
+                resultMap.put(partyName, resultMap.getOrDefault(partyName, 0) + totalVotes);
             }
-        } return resultMap;
+        }
+        return resultMap;
     }
+
 }

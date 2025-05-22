@@ -22,6 +22,10 @@ public class Affiliation {
     public void addVotesForCandidate(String candidateId, int votes) {
         candidateVotes.put(candidateId, candidateVotes.getOrDefault(candidateId, 0) + votes);
     }
+    public int getMunicipalVotes() {
+        return votesPerLevel.getOrDefault("municipal", 0);
+    }
+
 
     public String getId() {
         return this.partyId;
