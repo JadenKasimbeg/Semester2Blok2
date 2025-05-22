@@ -56,12 +56,12 @@ public class ContestController {
     }
 
     @GetMapping("/candidates")
-    public List<Map<String, Object>> getVotesWithNames(
+    public List<Map<String, Object>> getCandidates(
             @RequestParam String municipalName,
-            @RequestParam int affiliationId
-    ) {
+            @RequestParam Integer affiliationId) {
         return contestService.getMunicipalityVotesForCandidates(municipalName, affiliationId);
     }
+
 
     @GetMapping("/party-totals")
     public Map<String, Integer> getPartyTotals() {
