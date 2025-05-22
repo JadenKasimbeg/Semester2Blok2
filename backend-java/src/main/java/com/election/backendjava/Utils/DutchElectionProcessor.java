@@ -212,10 +212,11 @@ public class DutchElectionProcessor<E> {
                 int currentAffiliationIdentifier = 0;
 
                 while (parser.findBeginTag(SELECTION)) {
+                    int candidateId = 0;
 
                     Map<String, String> municiData = new HashMap<>(electionData);
-                    municiData.put("ContestIdentifier", String.valueOf(contestId));
-                    municiData.put("ContestName", contestName);
+                    municiData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
+                        municiData.put(CONTEST_NAME, contestName);
 
                     // Move inside <Selection> to find child start tag
                     if (parser.nextTag() == XMLStreamConstants.START_ELEMENT) {
@@ -226,7 +227,7 @@ public class DutchElectionProcessor<E> {
                                 currentAffiliationIdentifier = parser.getIntegerAttributeValue(null, ID, 0);
 
                                 String partyId = parser.getAttributeValue(null, "Id");
-                                municiData.put("AffiliationIdentifier", partyId);
+                                municiData.put(AFFILIATION_IDENTIFIER, partyId);
 
                                 if (parser.findBeginTag(REGISTERED_NAME)) {
                                     municiData.put(REGISTERED_NAME, parser.getElementText().trim());
@@ -234,7 +235,7 @@ public class DutchElectionProcessor<E> {
                                 }
 
                                 if (parser.findBeginTag(VALID_VOTES)) {
-                                    municiData.put("ValidVotes", parser.getElementText().trim());
+                                    municiData.put(VALID_PARTY_VOTES, parser.getElementText().trim());
                                     parser.findAndAcceptEndTag(VALID_VOTES);
                                 }
 
@@ -242,17 +243,20 @@ public class DutchElectionProcessor<E> {
                                 break;
 
                             case CANDIDATE:
+
                                 // use last known affiliation ID
-                                municiData.put("AffiliationIdentifier", String.valueOf(currentAffiliationIdentifier));
+                                municiData.put(AFFILIATION_IDENTIFIER, String.valueOf(currentAffiliationIdentifier));
 
                                 if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
-                                    municiData.put("CandidateIdentifier", parser.getAttributeValue(null, ID));
+
+                                    municiData.put(CANDIDATE_IDENTIFIER, parser.getAttributeValue(null, ID));
+
                                     parser.findAndAcceptEndTag(CANDIDATE_IDENTIFIER);
                                 }
 
                                 if (parser.findBeginTag(VALID_VOTES)) {
                                     String votesText = parser.getElementText().trim();
-                                    municiData.put("ValidCandidateVotes", votesText);
+                                    municiData.put(VALID_CANDIDATE_VOTES, votesText);
                                     parser.findAndAcceptEndTag(VALID_VOTES);
                                 }
 

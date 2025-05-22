@@ -7,6 +7,7 @@ import com.election.backendjava.Models.Election;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.sql.SQLOutput;
 import java.util.*;
 
 /**
@@ -23,7 +24,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, Affiliation> partyMap = new HashMap<>();
     private final Map<String, Candidate> candidateMap = new HashMap<>();
     private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
-    private final Map<String, List<Contest>> municipalitymap = new HashMap<>();
+    private final Map<String, List<Contest>> municipalityMap = new HashMap<>();
     private final Set<String> residences = new HashSet<>();
 
     @Autowired
@@ -74,7 +75,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerCandidate(Map<String, String> candidateData) {
-
         String candidateId = candidateData.get("CandidateIdentifier");
         String firstName = candidateData.get("FirstName");
         String lastName = candidateData.get("LastName");
@@ -85,9 +85,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         if (partyMap.containsKey(affiliationId)) {
             partyMap.get(affiliationId).addCandidate(candidate);
         }
-
-        candidateMap.put(candidateId, candidate);
-
     }
 
     @Override
@@ -138,6 +135,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     }
 
     public void registerMunicipalityVotes(Map<String, String> contestVoteData) {
+
         String electionDate = contestVoteData.get("ElectionDate");
         if (electionDate == null || !electionDate.startsWith("2023")) {
             return;
@@ -146,32 +144,37 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String contestId = contestVoteData.get("ContestIdentifier");
         String partyId = contestVoteData.get("AffiliationIdentifier");
         String candidateId = contestVoteData.get("CandidateIdentifier");
-        String votesStr = contestVoteData.get("ValidVotes");
         String municipalityName = contestVoteData.get("MunicipalityName");
+        String canidateVotes = contestVoteData.get("ValidCandidateVotes");
+
         if (municipalityName == null || municipalityName.isEmpty()) {
             municipalityName = "Unknown";
         }
 
         try {
-            int votes = Integer.parseInt(votesStr);
+
+            int votes = Integer.parseInt(canidateVotes);
 
             if (partyMap.containsKey(partyId) && contestMap.containsKey(contestId)) {
                 Contest contest = contestMap.get(contestId);
                 Affiliation party = partyMap.get(partyId);
 
                 if (contest != null && party != null) {
+
+                    contest.setMunicipalityName(municipalityName);
+
+                    municipalityMap
+                            .computeIfAbsent(municipalityName, k -> new ArrayList<>())
+                            .add(contest);
+
+
                     // Add votes per municipality (for party)
                     party.addVotes(municipalityName, votes);
 
                     if (candidateId == null || candidateId.isEmpty()) {
-                        // No candidate ID, add votes to party only (municipal total)
                         party.addVotes("municipal", votes);
                     } else {
-                        // Candidate votes within party
                         party.addVotes("municipal", votes);
-                        party.addVotesForCandidate(candidateId, votes);
-
-                        // Also update contest-level candidate votes within this affiliation
                         contest.addVotesForCandidateInAffiliation(partyId, candidateId, votes);
                     }
 
@@ -182,17 +185,17 @@ public class DutchElectionTransformer implements Transformer<Election> {
                 }
             }
         } catch (NumberFormatException e) {
+            // Optionally log or handle the error
         }
     }
 
     public List<Contest> getMunicipalityVotes() {
         List<Contest> allMunicipalities = new ArrayList<>();
-        for (List<Contest> contestList : municipalitymap.values()) {
+        for (List<Contest> contestList : municipalityMap.values()) {
             allMunicipalities.addAll(contestList);
         }
         return allMunicipalities;
     }
-
 
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
@@ -265,5 +268,4 @@ public class DutchElectionTransformer implements Transformer<Election> {
     public Set<String> getResidences() {
         return this.residences;
     }
-
 }
