@@ -43,10 +43,10 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
     <aside class="sidebar">
       <ul>
         <li>
-          <router-link to="/province/votes">Provincie</router-link>
+          <router-link to="/province/votes" style="text-decoration: none; color: inherit;" >Provincie</router-link>
         </li>
         <li>
-          <router-link to="/constituency">Kieskring</router-link>
+          <router-link to="/constituency"  style="text-decoration: none; color: inherit;" >Kieskring</router-link>
         </li>
         <li>Gemeente</li>
         <li>Woonplaats</li>
