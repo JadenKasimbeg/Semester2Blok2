@@ -6,20 +6,22 @@ const props = defineProps([`municipalName`, `affiliationId` , `registeredName`])
 const candidates = ref([]);
 
 const fetchData = async () => {
-  try{
-    const response = await axios.get('http://localhost:8080/municipal/candidates', {
+  try {
+    const response = await axios.get('http://localhost:8080/constituency/candidates', {
       params: {
-        municipalName: props.municipalName,
-        affiliationId: props.affiliationId
+        contestName: props.contestName, // contestName uit de route parameters
+        affiliationId: props.affiliationId // affiliationId uit de route parameters
       }
     });
     candidates.value = response.data;
-
-  }catch(error){
+    console.log("candidates", response.data);
+  } catch (error) {
     console.error("Failed to fetch data", error);
   }
 };
+
 console.log("Route params:", props);
+
 
 onMounted(fetchData);
 </script>
