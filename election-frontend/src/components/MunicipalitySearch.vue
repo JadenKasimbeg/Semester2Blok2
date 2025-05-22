@@ -1,16 +1,15 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
-import BarChart from "@/barcharts/BarChart.vue";
 import BarChartMuni from "@/barcharts/barChartMuni.vue";
 
 const municipalityInput = ref('');
 const municipalities = ref([]);
 const selectedMunicipality = ref('');
-const partiesData = ref([]);
+const partiesData = ref([]);      // For chart: simplified data
+const partiesList = ref([]);      // For list: full original data
 const sortOrder = ref('highlow');  // default sorting: votes high to low
 const totalPartyVotes = ref([]);
-
 
 // Fetch all municipalities for autocomplete
 const fetchMunicipalities = async () => {
@@ -22,6 +21,7 @@ const fetchMunicipalities = async () => {
   }
 };
 
+// Fetch parties and votes for selected municipality with sorting
 const fetchParties = async (municipality) => {
   if (!municipality) return;
   try {
@@ -31,19 +31,22 @@ const fetchParties = async (municipality) => {
         sort: sortOrder.value,
       }
     });
-    // Transform API data into the shape your chart expects
+
+    partiesList.value = res.data; // keep original data for list
+
+    // Transform API data for chart consumption
     partiesData.value = res.data.map(party => ({
       registeredName: party.partyName,
       validPartyVotes: Number(party.votes) || 0
     }));
 
-    console.log("Transformed party data:", partiesData.value);
+    console.log("Original party data for list:", partiesList.value);
+    console.log("Transformed party data for chart:", partiesData.value);
 
   } catch (error) {
     console.error('Error fetching parties:', error);
   }
 };
-
 
 // Filter municipalities for autocomplete suggestions
 const filteredMunicipalities = computed(() => {
@@ -54,7 +57,6 @@ const filteredMunicipalities = computed(() => {
       )
       .sort((a, b) => a.localeCompare(b));
 });
-
 
 // When a municipality is selected from suggestions
 const selectMunicipality = (muni) => {
@@ -79,20 +81,23 @@ const fetchTotalPartyVotes = async () => {
 
 onMounted(() => {
   fetchMunicipalities();
-  fetchTotalPartyVotes()
+  fetchTotalPartyVotes();
 });
-
-// Computed parties list for template binding
-const parties = computed(() => partiesData.value);
 </script>
 
 <template>
   <div class="page-container">
     <aside class="sidebar">
       <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
+        <li>
+          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
+        </li>
+        <li>
+          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
+        </li>
+        <li>
+          <router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link>
+        </li>
         <li>Woonplaats</li>
         <li>Stembureau</li>
       </ul>
@@ -118,10 +123,11 @@ const parties = computed(() => partiesData.value);
         <option value="za">Alfabetisch Z-A</option>
       </select>
 
-
       <!-- Autocomplete suggestions -->
-      <ul v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"
-          style="border: 1px solid #ccc; max-height: 150px; overflow-y: auto; padding-left: 0; list-style:none;">
+      <ul
+          v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"
+          style="border: 1px solid #ccc; max-height: 150px; overflow-y: auto; padding-left: 0; list-style:none;"
+      >
         <li
             v-for="muni in filteredMunicipalities"
             :key="muni"
@@ -132,26 +138,28 @@ const parties = computed(() => partiesData.value);
         </li>
       </ul>
 
-      <BarChartMuni v-if="!selectedMunicipality" :parties="totalPartyVotes" />
+      <!-- Show total party votes bar chart when no municipality selected -->
+      <BarChartMuni v-if="!selectedMunicipality" :parties="totalPartyVotes"/>
 
       <div v-if="selectedMunicipality">
         <h2>Stemmen in {{ selectedMunicipality }}</h2>
 
-        <BarChartMuni v-if="selectedMunicipality" :parties="partiesData" />
+        <!-- Show bar chart for selected municipality -->
+        <BarChartMuni :parties="partiesData"/>
 
-
+        <!-- Party list with full data -->
         <ul class="party-list">
-          <li v-for="party in parties" :key="party.affiliationIdentifier">
+          <li v-for="party in partiesList" :key="party.affiliationIdentifier">
             <router-link
                 class="party-item-link"
                 :to="{
-          name: 'MunicipalCandidates',
-          params: {
-            municipalName: selectedMunicipality,
-            affiliationId: party.affiliationIdentifier,
-            registeredName: party.partyName
-          }
-        }"
+                name: 'MunicipalCandidates',
+                params: {
+                  municipalName: selectedMunicipality,
+                  affiliationId: party.affiliationIdentifier,
+                  registeredName: party.partyName
+                }
+              }"
             >
               <h3>{{ party.partyName }}</h3>
               <p>Stemmen: {{ party.votes }}</p>
