@@ -1,6 +1,5 @@
 package com.election.backendjava.Services;
 
-import com.election.backendjava.Models.Constituency;
 import com.election.backendjava.Models.Contest;
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Candidate;
