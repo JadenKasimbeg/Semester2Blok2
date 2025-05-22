@@ -87,6 +87,4 @@ public interface Transformer<E> {
      */
 
     E retrieve();
-
-
 }
