@@ -36,7 +36,6 @@ public class ContestController {
 
         List<Map<String, Object>> votes = contestService.getVotesByMunicipality(municipality);
 
-        // Then do sorting based on 'sort' param
         switch (sort.toLowerCase()) {
             case "lowhigh":
                 votes.sort(Comparator.comparing(v -> (Integer) v.get("votes")));
@@ -58,10 +57,15 @@ public class ContestController {
 
     @GetMapping("/candidates")
     public List<Map<String, Object>> getVotesWithNames(
-            @RequestParam(required = false) String contestName,
-            @RequestParam(required = false) int affiliationId
+            @RequestParam String municipality,
+            @RequestParam int affiliationId
     ) {
-        return contestService.getMunicipalityVotesForCandidates(contestName, affiliationId);
+        return contestService.getMunicipalityVotesForCandidates(municipality, affiliationId);
+    }
+
+    @GetMapping("/party-totals")
+    public Map<String, Integer> getTotalVotesPerParty() {
+        return contestService.getTotalVotesPerParty();
     }
 
 
