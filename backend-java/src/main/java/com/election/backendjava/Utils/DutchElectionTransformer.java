@@ -5,6 +5,7 @@ import com.election.backendjava.DTO.CheckCandidateDTO;
 import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
+import com.election.backendjava.Models.*;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
