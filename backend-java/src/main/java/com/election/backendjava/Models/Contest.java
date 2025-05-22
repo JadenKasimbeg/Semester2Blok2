@@ -9,18 +9,18 @@ public class Contest {
     private String contestName;
     private final List<Affiliation> affiliations = new ArrayList<>();
     private String partyName;
-    private int candidateId;
+    private int candidateIdentifier;
     private int validPartyVotes;
     private int validCandidateVotes;
     private int affiliationIdentifier;
 
 
-    public Contest(String contestId, String partyId, String contestName, String partyName, int candidateId, int validPartyVotes, int validCandidateVotes, int affiliationIdentifier) {
+    public Contest(String contestId, String partyId, String contestName, String partyName, int candidateIdentifier, int validPartyVotes, int validCandidateVotes, int affiliationIdentifier) {
         this.contestId = contestId;
         this.partyId = partyId;
         this.contestName = contestName;
         this.partyName = partyName;
-        this.candidateId = candidateId;
+        this.candidateIdentifier = candidateIdentifier;
         this.validPartyVotes = validPartyVotes;
         this.validCandidateVotes = validCandidateVotes;
         this.affiliationIdentifier = affiliationIdentifier;
@@ -39,7 +39,7 @@ public class Contest {
         this.validCandidateVotes = validCandidateVotes;
         this.affiliationIdentifier = affiliationIdentifier;
         this.contestId = String.valueOf(contestIdentifier);
-        this.candidateId = candidateIdentifier;
+        this.candidateIdentifier = candidateIdentifier;
     }
 
     public Contest() {
@@ -99,8 +99,8 @@ public class Contest {
         this.partyName = partyName;
     }
 
-    public int getCandidateId() {
-        return candidateId;
+    public int getCandidateIdentifier() {
+        return candidateIdentifier;
     }
 
     public String getMunicipalityName() {
