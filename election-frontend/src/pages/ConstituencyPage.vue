@@ -1,10 +1,13 @@
 <script setup>
 import {ref, onMounted, computed, watch} from 'vue';
 import axios from "axios";
+import PieChart from '@/piechart/PieChart.vue';
+import BarChart from "@/barcharts/BarChart.vue";
+
 
 const constituencies = ref([]);
 const selectedContest = ref('');
-// const sortVotes = ref("desc");
+const totalPartyVotes = ref([]);
 
 const fetchConstituency = async () => {
   try {
@@ -15,7 +18,26 @@ const fetchConstituency = async () => {
     console.log("Error getting constituencies data:", error);
   }
 };
-onMounted(fetchConstituency);
+
+// ✅ Fetch totaal stemmen per partij (piechart)
+const fetchTotalPartyVotes = async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    console.log('PartyTotals:', response.data); // Debugging
+    // response.data is object { partijNaam: stemmen }
+    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
+      registeredName: name,
+      validPartyVotes: votes
+    }));
+  } catch (error) {
+    console.log("Error getting total party votes:", error);
+  }
+};
+
+onMounted(() => {
+  fetchConstituency();
+  fetchTotalPartyVotes();
+});
 
 const parties = computed(() =>
     constituencies.value.filter(
@@ -34,11 +56,9 @@ const parties = computed(() =>
           <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
         </li>
         <li>
-          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
+          <router-link to="/constituency" style=" text-decoration: none; color: inherit;"> Kieskring</router-link>
         </li>
-        <li>
-          <router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link>
-        </li>
+        <li>Gemeente</li>
         <li>Woonplaats</li>
         <li>Stembureau</li>
       </ul>
@@ -53,6 +73,14 @@ const parties = computed(() =>
           {{ contest }}
         </option>
       </select>
+
+      <button v-if= "selectedContest"  @click="selectedContest = ''" class="reset-button">
+        ← Terug naar totaaloverzicht
+      </button>
+
+      <!--      <PieChart :parties="totalPartyVotes" />-->
+      <BarChart v-if="!selectedContest" :parties="totalPartyVotes" />
+
 
       <div v-if="selectedContest">
         <h2>Stemmen in {{ selectedContest }} </h2>

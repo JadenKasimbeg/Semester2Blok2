@@ -1,9 +1,11 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import axios from "axios";
+import BarChart from "@/barcharts/BarChart.vue";
 
 const provinceVotes = ref({});
 const selectedProvince = ref('');
+const totalPartyVotes = ref({});
 
 const fetchProvinceVotes = async () => {
   try {
@@ -15,7 +17,25 @@ const fetchProvinceVotes = async () => {
   }
 };
 
-onMounted(fetchProvinceVotes);
+// ✅ Fetch totaal stemmen per partij (piechart)
+const fetchTotalPartyVotes = async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    console.log('PartyTotals:', response.data); // Debugging
+    // response.data is object { partijNaam: stemmen }
+    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
+      registeredName: name,
+      validPartyVotes: votes
+    }));
+  } catch (error) {
+    console.log("Error getting total party votes:", error);
+  }
+};
+
+onMounted(() => {
+  fetchProvinceVotes();
+  fetchTotalPartyVotes();
+});
 
 // Filter partijen van de geselecteerde provincie
 const parties = computed(() => provinceVotes.value[selectedProvince.value] || []);
@@ -46,6 +66,14 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
           {{ province }}
         </option>
       </select>
+
+      <button v-if= "selectedProvince"  @click="selectedProvince = ''" class="reset-button">
+        ← Terug naar totaaloverzicht
+      </button>
+
+      <!--      <PieChart :parties="totalPartyVotes" />-->
+      <BarChart v-if="!selectedProvince" :parties="totalPartyVotes" />
+
 
       <div v-if="selectedProvince">
         <h2>Stemmen in {{ selectedProvince }}</h2>

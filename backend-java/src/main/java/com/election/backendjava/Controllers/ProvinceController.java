@@ -19,7 +19,7 @@ public class ProvinceController {
     }
 
     @GetMapping("/votes")
-    public Map<String, List<Map<String, Object >>> getVotesGroupedByProvince() {
+    public Map<String, List<Map<String, Object>>> getVotesGroupedByProvince() {
         return provinceService.getConstituencyGroupedByProvince();
     }
 
@@ -31,4 +31,8 @@ public class ProvinceController {
         return provinceService.getCandidatesByProvinceAndParty(province, affiliationId);
     }
 
+    @GetMapping("/party-totals")
+    public Map<String, Integer> getPartyTotals() {
+        return provinceService.getTotalVotesPerParty();
+    }
 }
