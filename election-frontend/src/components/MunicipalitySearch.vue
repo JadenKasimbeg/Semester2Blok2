@@ -1,12 +1,15 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
+import BarChart from "@/barcharts/BarChart.vue";
 
 const municipalityInput = ref('');
 const municipalities = ref([]);
 const selectedMunicipality = ref('');
 const partiesData = ref([]);
 const sortOrder = ref('highlow');  // default sorting: votes high to low
+const totalPartyVotes = ref([]);
+
 
 // Fetch all municipalities for autocomplete
 const fetchMunicipalities = async () => {
@@ -52,8 +55,23 @@ const selectMunicipality = (muni) => {
   fetchParties(muni);
 };
 
+const fetchTotalPartyVotes = async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/municipal/party-totals');
+    console.log('PartyTotals:', response.data); // Debugging
+    // response.data is object { partijNaam: stemmen }
+    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
+      registeredName: name,
+      validPartyVotes: votes
+    }));
+  } catch (error) {
+    console.log("Error getting total party votes:", error);
+  }
+};
+
 onMounted(() => {
   fetchMunicipalities();
+  fetchTotalPartyVotes()
 });
 
 // Computed parties list for template binding
@@ -106,6 +124,7 @@ const parties = computed(() => partiesData.value);
         </li>
       </ul>
 
+      <BarChart v-if="!selectedMunicipality" :parties="totalPartyVotes" />
 
       <div v-if="selectedMunicipality">
         <h2>Stemmen in {{ selectedMunicipality }}</h2>
