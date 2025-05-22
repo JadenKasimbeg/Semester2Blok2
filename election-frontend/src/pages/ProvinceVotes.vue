@@ -17,12 +17,10 @@ const fetchProvinceVotes = async () => {
   }
 };
 
-// ✅ Fetch totaal stemmen per partij (piechart)
 const fetchTotalPartyVotes = async () => {
   try {
     const response = await axios.get('http://localhost:8080/constituency/party-totals');
-    console.log('PartyTotals:', response.data); // Debugging
-    // response.data is object { partijNaam: stemmen }
+    console.log('PartyTotals:', response.data);
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
       validPartyVotes: votes
@@ -37,7 +35,6 @@ onMounted(() => {
   fetchTotalPartyVotes();
 });
 
-// Filter partijen van de geselecteerde provincie
 const parties = computed(() => provinceVotes.value[selectedProvince.value] || []);
 </script>
 
@@ -46,10 +43,10 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
     <aside class="sidebar">
       <ul>
         <li>
-          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
+          <router-link to="/province/votes">Provincie</router-link>
         </li>
         <li>
-          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
+          <router-link to="/constituency">Kieskring</router-link>
         </li>
         <li>Gemeente</li>
         <li>Woonplaats</li>
@@ -67,41 +64,11 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
         </option>
       </select>
 
-      <button v-if= "selectedProvince"  @click="selectedProvince = ''" class="reset-button">
+      <button v-if="selectedProvince" @click="selectedProvince = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
 
-      <!--      <PieChart :parties="totalPartyVotes" />-->
-      <BarChart v-if="!selectedProvince" :parties="totalPartyVotes" />
-
-
-      <div v-if="selectedProvince">
-        <h2>Stemmen in {{ selectedProvince }}</h2>
-        <div class="party-list-wrapper">
-          <ul class="party-list1">
-            <li
-                v-for="party in parties"
-                :key="party.affiliationIdentifier"
-            >
-              <router-link
-                class="party-item-link1"
-                :to="{
-                name: `ProvinceCandidateVotes`,
-                params: {
-                  provinceName: selectedProvince,
-                  affiliationId: party.affiliationIdentifier,
-                  registeredName: party.registeredName
-                }
-                }"
-                >
-              <h3>{{ party.registeredName }}</h3>
-              <p>Stemmen: {{ party.validPartyVotes }}</p>
-              </router-link>
-            </li>
-          </ul>
-        </div>
-      </div>
+      <BarChart :parties="selectedProvince ? parties : totalPartyVotes" :province="selectedProvince"/>
     </div>
   </div>
 </template>
-
