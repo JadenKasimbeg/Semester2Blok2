@@ -2,19 +2,19 @@
 import {ref, computed, onMounted} from 'vue';
 import axios from 'axios';
 
-const props = defineProps([`municipalityName`, `affiliationId` , `registeredName`]);
+const props = defineProps([`municipalName`, `affiliationId` , `registeredName`]);
 const candidates = ref([]);
 
 const fetchData = async () => {
   try{
     const response = await axios.get('http://localhost:8080/municipal/candidates', {
       params: {
-        municipality: props.municipalityName,
+        municipalName: props.municipalName,
         affiliationId: props.affiliationId
       }
     });
     candidates.value = response.data;
-    console.log("candidates", response.data);
+
   }catch(error){
     console.error("Failed to fetch data", error);
   }
@@ -22,27 +22,42 @@ const fetchData = async () => {
 console.log("Route params:", props);
 
 onMounted(fetchData);
-</script>/
+</script>
 
 <template>
-  <main class="main-content">
-    <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaat stemmen in Gemeente :  {{ props.municipality}}</h2>
-    <h2 v-else>Partijgegevens worden geladen...</h2>
-
-    <ul class="candidate-list">
-      <li
-          v-for="candidate in candidates"
-          :key="candidate.CandidateIdentifier"
-          class="candidate-card">
-        <h3>{{ candidate.firstName }} {{ candidate.lastName }}</h3>
-        <p>Stemmen : {{ candidate.validCandidateVotes }}</p>
-      </li>
-    </ul>
-
-    <p v-if="candidates.length === 0">Geen kandidaten gevonden.</p>
-
-    <div class="backBtn">
-      <router-link to="/province/votes">← Terug naar gem</router-link>
+  <div class="page-container">
+    <div class="sidebar">
+      <aside class="sidebar">
+        <ul>
+          <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
+          <li><router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link></li>
+          <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
+          <li>Woonplaats</li>
+          <li>Stembureau</li>
+        </ul>
+      </aside>
     </div>
-  </main>
+    <main class="main-content">
+      <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaat stemmen in Gemeente :  {{ props.municipalName}}</h2>
+      <h2 v-else>Partijgegevens worden geladen...</h2>
+
+      <ul class="candidate-list">
+        <li
+            v-for="candidate in candidates"
+            :key="candidate.CandidateIdentifier"
+            class="candidate-card">
+          <h3>{{ candidate.firstName }} {{ candidate.lastName }}</h3>
+          <p>Stemmen : {{ candidate.validCandidateVotes }}</p>
+        </li>
+      </ul>
+
+      <p v-if="candidates.length === 0">Geen kandidaten gevonden.</p>
+
+      <div class="backBtn">
+        <router-link to="/municipality-search">← Terug naar gem</router-link>
+      </div>
+    </main>
+
+  </div>
+
 </template>
