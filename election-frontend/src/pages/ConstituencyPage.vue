@@ -1,6 +1,7 @@
+<!-- src/pages/ConstituencyPage.vue -->
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import axios from "axios";
+import { getConstituencies, getTotalPartyVotesPerConstituency } from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
 
 const constituencies = ref([]);
@@ -9,8 +10,7 @@ const totalPartyVotes = ref([]);
 
 const fetchConstituency = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency');
-    console.log('Fetched data:', response.data);
+    const response = await getConstituencies();
     constituencies.value = response.data;
   } catch (error) {
     console.log("Error getting constituencies data:", error);
@@ -19,7 +19,7 @@ const fetchConstituency = async () => {
 
 const fetchTotalPartyVotes = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    const response = await getTotalPartyVotesPerConstituency();
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
       validPartyVotes: votes
@@ -70,11 +70,10 @@ const parties = computed(() =>
       <button v-if="selectedContest" @click="selectedContest = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
-      
+
       <BarChart v-if="!selectedContest" :parties="totalPartyVotes" :contest="selectedContest"/>
 
       <div v-if="selectedContest">
-        <h2>Stemmen in {{ selectedContest }}</h2>
         <BarChart :parties="parties" :contest="selectedContest"/>
       </div>
     </div>
