@@ -52,3 +52,8 @@ export const getProvinceVotes = () => {
     return axios.get(`${BASE_URL}/province/votes`);
 };
 
+// ✅ Totaalstemmen per partij (over alle provincies)
+export const getTotalPartyVotesPerProvince = () => {
+    return axios.get(`${BASE_URL}/province/party-totals`);
+};
+

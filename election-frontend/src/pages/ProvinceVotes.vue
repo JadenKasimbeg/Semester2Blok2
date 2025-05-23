@@ -1,6 +1,6 @@
 <script setup>
 import {ref, onMounted, computed} from 'vue';
-import {getProvinceVotes, getConstituencyPartyTotals} from '@/services/electionService';
+import {getProvinceVotes, getTotalPartyVotesPerProvince} from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
 
 const provinceVotes = ref({});
@@ -19,7 +19,7 @@ const fetchProvinceVotes = async () => {
 
 const fetchTotalPartyVotes = async () => {
   try {
-    const response = await getConstituencyPartyTotals();
+    const response = await getTotalPartyVotesPerProvince();
     console.log('PartyTotals:', response.data);
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
