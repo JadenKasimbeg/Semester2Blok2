@@ -1,7 +1,10 @@
 <template>
   <div class="chart-wrapper">
     <h3 class="chart-title">
-      Stemverdeling {{ province || contest ? 'in ' + (province || contest) : 'over alle Kieskringen' }}:
+      Stemverdeling
+      <span v-if="province">in {{ province }} (provincie)</span>
+      <span v-else-if="contest">in {{ contest }} (kieskring)</span>
+      <span v-else>over alle {{ province !== undefined ? 'Provincies' : 'Kieskringen' }}</span>:
     </h3>
     <canvas ref="canvasRef"></canvas>
   </div>
