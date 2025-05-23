@@ -55,5 +55,3 @@ async function fetchComparison() {
 watch([selectedParty1, selectedParty2], fetchComparison)
 onMounted(fetchParties)
 </script>
-
-
