@@ -70,10 +70,7 @@ const parties = computed(() =>
       <button v-if="selectedContest" @click="selectedContest = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
-
-      <div v-if="!selectedContest" class="chart-title">
-        <h2> Stemverdeling in alle kieskringen </h2>
-      </div>
+      
       <BarChart v-if="!selectedContest" :parties="totalPartyVotes" :contest="selectedContest"/>
 
       <div v-if="selectedContest">
