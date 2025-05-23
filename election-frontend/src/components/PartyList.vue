@@ -13,25 +13,8 @@
   </div>
 </template>
 
-
-<script>
-import { getParties } from '@/services/electionService';
-
-export default {
-  name: 'PartyList',
-  data() {
-    return {
-      level: 'national',
-      parties: []
-    };
-  },
-  async mounted() {
-    try {
-      const response = await getParties(this.level);
-      this.parties = response.data;
-    } catch (error) {
-      console.error('Fout bij ophalen partijen:', error);
-    }
-  }
-};
+<script setup>
+defineProps({
+  parties: Array
+})
 </script>

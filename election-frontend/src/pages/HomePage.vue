@@ -27,7 +27,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import VoteBarChartYear from "@/components/VoteBarChartYear.vue";
+import VoteBarChartYear from "@/barcharts/VoteBarChartYear.vue";
 
 const isInView = ref(false)
 const triggerRef = ref(null)
