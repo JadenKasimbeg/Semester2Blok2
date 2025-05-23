@@ -23,7 +23,7 @@ public class PartyController {
     }
 
     @GetMapping("/parties")
-    public List<Map<String, Object>> getParties(@RequestParam(defaultValue = "national") String level) {
+    public List<Map<String, Object>> getParties(@RequestParam(defaultValue = "2023") String level) {
         return nationalService.getPartiesWithVotes(level);
     }
 
