@@ -68,10 +68,6 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
         ← Terug naar totaaloverzicht
       </button>
 
-      <p v-if="!selectedContest" class="chart-title">
-        Stemverdeling in alle kieskringen
-      </p>
-
       <BarChart :parties="selectedProvince ? parties : totalPartyVotes" :province="selectedProvince"/>
 
     </div>
