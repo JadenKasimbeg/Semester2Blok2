@@ -1,6 +1,6 @@
 <template>
   <div class="chart-wrapper">
-    <h3 class="chart-title">Stemverdeling {{ province ? 'in ' + province : 'van alle Kieskringen' }}:</h3>
+    <h3> </h3>
     <canvas ref="canvasRef"></canvas>
   </div>
 </template>
