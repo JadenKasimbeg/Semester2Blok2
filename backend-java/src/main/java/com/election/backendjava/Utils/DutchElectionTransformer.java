@@ -114,7 +114,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
             // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
-                party.addVotes("national", votes);
+                party.addVotes("national", votes); // ✅ for national total
+                party.addVotesForYear(Integer.parseInt(year), votes); // ✅ for chart
 
                 // Add to individual candidate
                 // ✅ Track per residence if available
