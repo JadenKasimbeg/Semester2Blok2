@@ -1,15 +1,15 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
-import axios from "axios";
+import {ref, onMounted, computed} from 'vue';
+import {getProvinceVotes, getConstituencyPartyTotals} from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
 
 const provinceVotes = ref({});
 const selectedProvince = ref('');
-const totalPartyVotes = ref({});
+const totalPartyVotes = ref([]);
 
 const fetchProvinceVotes = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/province/votes');
+    const response = await getProvinceVotes();
     console.log('Fetched province votes:', response.data);
     provinceVotes.value = response.data;
   } catch (error) {
@@ -19,7 +19,7 @@ const fetchProvinceVotes = async () => {
 
 const fetchTotalPartyVotes = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    const response = await getConstituencyPartyTotals();
     console.log('PartyTotals:', response.data);
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
@@ -35,7 +35,7 @@ onMounted(() => {
   fetchTotalPartyVotes();
 });
 
-const parties = computed(() => provinceVotes.value[selectedProvince.value] || []);
+const parties = computed(() => selectedProvince.value ? (provinceVotes.value[selectedProvince.value] || []) : totalPartyVotes.value);
 </script>
 
 <template>
@@ -43,10 +43,10 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
     <aside class="sidebar">
       <ul>
         <li>
-          <router-link to="/province/votes" style="text-decoration: none; color: inherit;" >Provincie</router-link>
+          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
         </li>
         <li>
-          <router-link to="/constituency"  style="text-decoration: none; color: inherit;" >Kieskring</router-link>
+          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
         </li>
         <li>Gemeente</li>
         <li>Woonplaats</li>
@@ -68,8 +68,7 @@ const parties = computed(() => provinceVotes.value[selectedProvince.value] || []
         ← Terug naar totaaloverzicht
       </button>
 
-      <BarChart :parties="selectedProvince ? parties : totalPartyVotes" :province="selectedProvince"/>
-
+      <BarChart :parties="parties" :province="selectedProvince"/>
     </div>
   </div>
 </template>
