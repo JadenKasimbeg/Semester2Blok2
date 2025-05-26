@@ -38,4 +38,9 @@ public class ConstituencyController {
         return constituencyService.getTotalVotesPerParty();
     }
 
+    @GetMapping("/unique-constituency")
+    public List<String> getUniqueContests() {
+        return constituencyService.getUniqueContestNames();
+    }
+
 }
