@@ -62,3 +62,11 @@ export const getTotalPartyVotesPerProvince = () => {
     return axios.get(`${BASE_URL}/province/party-totals`);
 };
 
+export const compareConstituencyParties = (contestName, registeredName1, registeredName2) => {
+    return axios.get('http://localhost:8080/compare-constituency', {
+        params: { contestName, registeredName1, registeredName2 }
+    }).then(res => res.data);
+};
+
+
+
