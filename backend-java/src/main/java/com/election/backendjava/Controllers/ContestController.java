@@ -22,13 +22,11 @@ public class ContestController {
         return contestService.getAggregatedMunicipalVotes(municipality);
     }
 
-    // Endpoint to get all municipalities for dropdown list
     @GetMapping("/all")
     public List<String> getAllMunicipalities() {
         return contestService.getAllMunicipalities();
     }
 
-    // Endpoint to get votes for a selected municipality
     @GetMapping("/search")
     public List<Map<String, Object>> getVotesByMunicipality(
             @RequestParam String municipality,
@@ -61,7 +59,6 @@ public class ContestController {
             @RequestParam Integer affiliationId) {
         return contestService.getMunicipalityVotesForCandidates(municipalName, affiliationId);
     }
-
 
     @GetMapping("/party-totals")
     public Map<String, Integer> getPartyTotals() {

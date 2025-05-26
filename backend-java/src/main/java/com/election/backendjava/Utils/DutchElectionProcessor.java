@@ -7,6 +7,7 @@ import javax.xml.stream.XMLStreamException;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.sql.SQLOutput;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -228,8 +229,6 @@ public class DutchElectionProcessor<E> {
                             case AFFILIATION_IDENTIFIER:
                                 currentAffiliationIdentifier = parser.getIntegerAttributeValue(null, ID, 0);
 
-
-
                                 String partyId = parser.getAttributeValue(null, "Id");
                                 municiData.put(AFFILIATION_IDENTIFIER, partyId);
 
@@ -259,10 +258,7 @@ public class DutchElectionProcessor<E> {
                                 parser.findAndAcceptEndTag(AFFILIATION_IDENTIFIER);
                                 break;
 
-
                             case CANDIDATE:
-
-                                // use last known affiliation ID
                                 municiData.put(AFFILIATION_IDENTIFIER, String.valueOf(currentAffiliationIdentifier));
 
                                 if (parser.findBeginTag(CANDIDATE_IDENTIFIER)) {
@@ -280,7 +276,6 @@ public class DutchElectionProcessor<E> {
 
                                 parser.findAndAcceptEndTag(CANDIDATE);
                                 break;
-
 
                             default:
                                 LOG.warning("Unexpected tag inside <Selection>: " + childTag);
@@ -302,7 +297,6 @@ public class DutchElectionProcessor<E> {
         }
     }
 
-
     private void processElection(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(ELECTION_IDENTIFIER)) {
             String expectedElectionId = electionData.get(ELECTION_IDENTIFIER);
@@ -311,6 +305,7 @@ public class DutchElectionProcessor<E> {
             if (electionData.containsKey(ELECTION_IDENTIFIER) && expectedElectionId.equals(electionId)) {
                 if (parser.findBeginTag(ELECTION_NAME)) {
                     String electionName = parser.getElementText();
+
                     parser.findAndAcceptEndTag(ELECTION_NAME);
 
                     electionData.put(ELECTION_NAME, electionName);
@@ -370,9 +365,6 @@ public class DutchElectionProcessor<E> {
             LOG.warning("Can't find %s opening tag.".formatted(CONTEST));
         }
     }
-
-
-
 
     private void processAffiliation(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(AFFILIATION)) {

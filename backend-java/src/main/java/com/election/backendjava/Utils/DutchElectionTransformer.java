@@ -183,7 +183,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
             }
         } catch (NumberFormatException e) {
-            // Optionally log or handle the error
         }
     }
 
