@@ -8,7 +8,8 @@ public class Affiliation {
     private Map<String, Integer> votesPerLevel = new HashMap<>();
     private List<Candidate> candidates = new ArrayList<>();
     private final Map<String, Map<String, Integer>> candidateVotesPerLevel = new HashMap<>();
-    private Map<String, Integer> candidateVotes = new HashMap<>();
+    private final Map<Integer, Integer> votesPerYear = new HashMap<>();
+
 
     public Affiliation(String partyId, String registeredName) {
         this.partyId = partyId;
@@ -19,6 +20,13 @@ public class Affiliation {
         votesPerLevel.put(level, votesPerLevel.getOrDefault(level, 0) + votes);
     }
 
+    public void addVotesByYear(String date, int votes) {
+        if (date != null && date.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            String year = date.substring(0, 4);
+            votesPerLevel.put(year, votesPerLevel.getOrDefault(year, 0) + votes);
+        }
+    }
+
     public void addVotesForCandidate(String candidateId, int votes) {
         candidateVotes.put(candidateId, candidateVotes.getOrDefault(candidateId, 0) + votes);
     }
@@ -26,17 +34,16 @@ public class Affiliation {
         return votesPerLevel.getOrDefault("municipal", 0);
     }
 
-
-    public String getId() {
-        return this.partyId;
-    }
-
-    public String getRegisteredName() {
-        return registeredName;
+    public void addCandidate(Candidate candidate) {
+        candidates.add(candidate);
     }
 
     public Map<String, Integer> getVotesPerLevel() {
         return votesPerLevel;
+    }
+
+    public String getRegisteredName() {
+        return registeredName;
     }
 
     public List<Candidate> getCandidates() {
@@ -47,8 +54,8 @@ public class Affiliation {
         return candidateVotesPerLevel;
     }
 
-    public void addCandidate(Candidate candidate) {
-        candidates.add(candidate);
+    public String getId() {
+        return this.partyId;
     }
 
     public Map<String, Integer> getCandidateVotes() {

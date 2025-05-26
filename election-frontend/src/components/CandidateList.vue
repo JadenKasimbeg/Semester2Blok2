@@ -31,7 +31,7 @@ const search = ref('');
 const fetchCandidates = async () => {
   try {
     const res = await axios.get(`http://localhost:8080/national/parties/${partyId}`, {
-      params: {search: search.value}
+      params: { search: search.value }
     });
     candidates.value = res.data.candidates;
     partyName.value = res.data.partyName;

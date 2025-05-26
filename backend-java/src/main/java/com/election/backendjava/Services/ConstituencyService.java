@@ -15,6 +15,7 @@ import java.util.Map;
 public class ConstituencyService {
     private final DutchElectionTransformer transformer;
 
+    @Autowired
     public ConstituencyService(DutchElectionTransformer transformer) {
         this.transformer = transformer;
     }

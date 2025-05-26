@@ -28,6 +28,7 @@ const handleResidenceUpdate = async (residenceName) => {
 onMounted(fetchNationalParties)
 </script>
 
+
 <template>
   <div class="page-container">
     <aside class="sidebar">
@@ -39,9 +40,7 @@ onMounted(fetchNationalParties)
             Kieskring
           </router-link>
         </li>
-        <li>
-          <router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link>
-        </li>
+        <li>GEMEENTE</li>
         <li>
           <ResidenceSelect @update="handleResidenceUpdate" />
         </li>
@@ -55,3 +54,4 @@ onMounted(fetchNationalParties)
     </main>
   </div>
 </template>
+

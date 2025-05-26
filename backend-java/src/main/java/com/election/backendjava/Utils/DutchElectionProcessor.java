@@ -1,7 +1,6 @@
 package com.election.backendjava.Utils;
 
 import com.election.backendjava.Models.Contest;
-
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import java.io.FileInputStream;
@@ -107,7 +106,7 @@ public class DutchElectionProcessor<E> {
     public static final String VALID_PARTY_VOTES = "ValidPartyVotes";
     public static final String VALID_CANDIDATE_VOTES = "ValidCandidateVotes";
     public static final String VALID_CONTEST_VOTES = "ValidContestVotes";
-    public static final String ZIPCODE = "ZipCode";
+    public static final String ZIPCODE = "ZipCode"; // For convenience, is used as a key in the data-maps.
 
     // Used internally
     private static final String NAME_TYPE = "NameType";
@@ -166,9 +165,10 @@ public class DutchElectionProcessor<E> {
             processElection(electionData, parser);
             processVotes(electionData, parser);
             processContest(electionData, parser);
+
         }
 
-        return transformer.retrieve();  // Retrieve the processed election data
+        return transformer.retrieve();
     }
 
     private void processMunicipalityAndVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
@@ -219,7 +219,7 @@ public class DutchElectionProcessor<E> {
 
                     Map<String, String> municiData = new HashMap<>(electionData);
                     municiData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
-                        municiData.put(CONTEST_NAME, contestName);
+                    municiData.put(CONTEST_NAME, contestName);
 
                     // Move inside <Selection> to find child start tag
                     if (parser.nextTag() == XMLStreamConstants.START_ELEMENT) {
@@ -305,7 +305,6 @@ public class DutchElectionProcessor<E> {
             if (electionData.containsKey(ELECTION_IDENTIFIER) && expectedElectionId.equals(electionId)) {
                 if (parser.findBeginTag(ELECTION_NAME)) {
                     String electionName = parser.getElementText();
-
                     parser.findAndAcceptEndTag(ELECTION_NAME);
 
                     electionData.put(ELECTION_NAME, electionName);
@@ -337,7 +336,6 @@ public class DutchElectionProcessor<E> {
         if (parser.findBeginTag(CONTEST)) {
             int id = 0;
             String name = null;
-
             if (parser.findBeginTag(CONTEST_IDENTIFIER)) {
                 id = parser.getIntegerAttributeValue(null, ID, 0);
                 if (parser.findBeginTag(CONTEST_NAME)) {
@@ -557,6 +555,7 @@ public class DutchElectionProcessor<E> {
         parser.findAndAcceptEndTag(CONTEST);
     }
 
+
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
             String reportingUnitId = null;
@@ -639,5 +638,4 @@ public class DutchElectionProcessor<E> {
             parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
         }
     }
-
 }

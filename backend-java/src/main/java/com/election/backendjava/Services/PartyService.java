@@ -2,6 +2,7 @@ package com.election.backendjava.Services;
 
 import com.election.backendjava.Models.Affiliation;
 import com.election.backendjava.Models.Election;
+import com.election.backendjava.Utils.DutchElectionProcessor;
 import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.stereotype.Service;
 
@@ -14,20 +15,29 @@ public class PartyService {
 
     public PartyService(DutchElectionTransformer transformer) {
         this.transformer = transformer;
-    }
 
-    /**
-     * Retreives a list of all parties with votes a different area levels (national, province, or municipality).
-     *
-     * @param level The level to filter results
-     * @return List of parties with their total votes at the given level.
-     */
+        try {
+            DutchElectionProcessor<?> processor = new DutchElectionProcessor<>(transformer);
+
+            String datasetPath = Objects.requireNonNull(
+                    getClass().getClassLoader().getResource("DATASETS")
+            ).getPath();
+
+            processor.processResults("TK2021", datasetPath);
+            processor.processResults("TK2023", datasetPath);
+
+            System.out.println("✅ Election data loaded from: " + datasetPath);
+        } catch (Exception e) {
+            System.err.println("❌ Failed to load election data: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
     public List<Map<String, Object>> getPartiesWithVotes(String level) {
         List<Map<String, Object>> results = new ArrayList<>();
         Election election = transformer.retrieve();
 
-        Map<String, Affiliation> partyMap = transformer.getPartyMap(); // Create getter if needed
+        Map<String, Affiliation> partyMap = transformer.getPartyMap();
 
         for (Map.Entry<String, Affiliation> entry : partyMap.entrySet()) {
             Affiliation party = entry.getValue();
@@ -58,24 +68,21 @@ public class PartyService {
         result.put("partyName", party.getRegisteredName());
         result.put("totalVotes", party.getVotesPerLevel().getOrDefault("national", 0));
 
-        // New map to store unique candidate names and sum their votes
         Map<String, Integer> groupedCandidates = new HashMap<>();
-
         for (var candidate : party.getCandidates()) {
-            String fullName = (candidate.getFirstName() + " " + candidate.getLastName()).trim();
+            String first = candidate.getFirstName() != null ? candidate.getFirstName() : "";
+            String last = candidate.getLastName() != null ? candidate.getLastName() : "";
+            String fullName = (first + " " + last).trim();
 
-            // Filter on search
             if (search != null && !search.isEmpty() &&
                     !fullName.toLowerCase().contains(search.toLowerCase())) {
                 continue;
             }
 
-            // Sum votes for candidates with the same name
             groupedCandidates.put(fullName,
                     groupedCandidates.getOrDefault(fullName, 0) + candidate.getVotes());
         }
 
-        // Convert to a list of candidate maps
         List<Map<String, Object>> candidates = groupedCandidates.entrySet().stream()
                 .map(entry -> {
                     Map<String, Object> candidateMap = new HashMap<>();
@@ -83,11 +90,32 @@ public class PartyService {
                     candidateMap.put("votes", entry.getValue());
                     return candidateMap;
                 })
-                .sorted((a, b) -> ((Integer)b.get("votes")).compareTo((Integer)a.get("votes")))
+                .sorted((a, b) -> ((Integer) b.get("votes")).compareTo((Integer) a.get("votes")))
                 .collect(Collectors.toList());
 
         result.put("candidates", candidates);
         return result;
     }
 
+    public List<Map<String, Object>> getPartyVotesByYear() {
+        Map<String, Affiliation> partyMap = transformer.getPartyMap();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        for (Affiliation party : partyMap.values()) {
+            Map<String, Object> data = new HashMap<>();
+            data.put("partyName", party.getRegisteredName());
+
+            int votes2023 = party.getVotesPerYear().getOrDefault(2023, 0);
+            int votes2021 = party.getVotesPerYear().getOrDefault(2021, 0);
+
+
+            data.put("votes2021", votes2021);
+            data.put("votes2023", votes2023);
+
+            result.add(data);
+        }
+
+        return result;
+    }
 }

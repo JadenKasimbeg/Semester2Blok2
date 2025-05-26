@@ -1,10 +1,10 @@
+
 package com.election.backendjava.Utils;
 
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,13 +22,7 @@ public class PostcodeToResidenceMapper {
                 throw new IllegalStateException("❌ Could not load woonplaatsen.csv");
             }
 
-            InputStream in = getClass().getClassLoader().getResourceAsStream("DATASETS/woonplaatsen.csv");
-
-            if (in == null) {
-                System.err.println("❌ woonplaatsen.csv is missing in /DATASETS!");
-            } else {
-                System.out.println("✅ woonplaatsen.csv found.");
-            }
+            System.out.println("✅ CSV file loaded!");
 
             String line;
             boolean header = true;
@@ -55,12 +49,13 @@ public class PostcodeToResidenceMapper {
                 }
             }
 
+            System.out.println("🔍 Example lookup: 1111 = " + getResidence("1111")); // Diemen should return here
+            postcodeToCityMap.entrySet().stream().limit(10).forEach(e ->
+                    System.out.println("🔑 " + e.getKey() + " -> " + e.getValue()));
+
         } catch (IOException e) {
             System.err.println("❌ Failed to read woonplaatsen.csv: " + e.getMessage());
         }
-
-
-
     }
 
     public String getResidence(String zipPrefix) {

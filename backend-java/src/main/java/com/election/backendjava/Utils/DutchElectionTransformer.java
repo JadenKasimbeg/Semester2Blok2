@@ -4,8 +4,9 @@ import com.election.backendjava.DTO.CheckCandidateDTO;
 import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.election.backendjava.Models.*;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.*;
 
@@ -13,11 +14,10 @@ import java.util.*;
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
  * information is available within each method.
  * <br>
- * <b>Please do NOT include this code in you project!</b>
+ * <b>Please do NOT include this code in your project!</b>
  */
 @Component
 public class DutchElectionTransformer implements Transformer<Election> {
-
     private final Election election = new Election();
     private final Map<String, Contest> contestMap = new HashMap<>();
     private final Map<String, Affiliation> partyMap = new HashMap<>();
@@ -28,7 +28,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Autowired
     private PostcodeToResidenceMapper postcodeMapper;
-
 
     @Override
     public void registerElection(Map<String, String> electionData) {
@@ -43,23 +42,22 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Override
     public void registerContest(Map<String, String> contestData) {
-        String contestId = contestData.get("ContestIdentifier");
-        String name = contestData.get("ContestName");
+        String contestId = contestData.get("CONTEST_IDENTIFIER");
+        String name = contestData.get("CONTEST_NAME");
         String partyName = contestData.get("RegisteredName");
 
         // Only add contest if not already present
         contestMap.putIfAbsent(contestId, new Contest(contestId, name, partyName));
         election.addContest(contestMap.get(contestId));
 
-//        System.out.printf("Found contest information: %s\n",name);
+//        System.out.printf("Found contest information: %s\n", contestData);
     }
 
     @Override
     public void registerAffiliation(Map<String, String> affiliationData) {
         String partyId = affiliationData.get("AffiliationIdentifier");
         String registeredName = affiliationData.get("RegisteredName");
-        String contestId = affiliationData.get("ContestIdentifier");
-
+        String contestId = affiliationData.get("CONTEST_IDENTIFIER");
 
         // Only add party if not already present
         partyMap.putIfAbsent(partyId, new Affiliation(partyId, registeredName));
@@ -69,7 +67,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
 
-//        System.out.printf("Registered party: %s (%s)%n", registeredName, partyId);
+//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
@@ -86,13 +84,15 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
+
     @Override
     public void registerVotes(Map<String, String> votesData) {
         String electionDate = votesData.get("ElectionDate");
-        if (electionDate == null || !electionDate.startsWith("2023")) {
+        if (electionDate == null || !electionDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return;
         }
 
+        String year = electionDate.substring(0, 4); // "2021", "2023"
         String votesStr = votesData.get("ValidVotes");
         String partyId = votesData.get("AffiliationIdentifier");
         String candidateId = votesData.get("CandidateIdentifier");
@@ -112,10 +112,14 @@ public class DutchElectionTransformer implements Transformer<Election> {
         try {
             int votes = Integer.parseInt(votesStr);
 
+            // Add to party total (e.g. "national" level)
             if (partyMap.containsKey(partyId)) {
                 Affiliation party = partyMap.get(partyId);
-                party.addVotes("national", votes);
+                party.addVotes("national", votes); // ✅ for national total
+                party.addVotesForYear(Integer.parseInt(year), votes); // ✅ for chart
 
+                // Add to individual candidate
+                // ✅ Track per residence if available
                 if (residence != null && !residence.isBlank()) {
                     party.addVotes(residence, votes);
                 }
@@ -233,7 +237,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         List<Constituency> allConstituencies = new ArrayList<>();
         for (List<Constituency> constituencyList : constituenciesMap.values()) {
             allConstituencies.addAll(constituencyList);
-            System.out.println(constituencyList);
         }
         return allConstituencies;
     }
@@ -243,12 +246,13 @@ public class DutchElectionTransformer implements Transformer<Election> {
         for (Affiliation party : partyMap.values()) {
             for (Candidate candidate : party.getCandidates()) {
                 String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
-                System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
                 candidatesMap.put(uniqueCandidateKey, candidate);
             }
         }
         return candidatesMap;
     }
+
+
 
     @Override
     public Election retrieve() {
