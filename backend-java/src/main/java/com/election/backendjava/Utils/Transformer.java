@@ -81,7 +81,6 @@ public interface Transformer<E> {
 
     void registerMunicipalityVotes(Map<String, String> municipalityVoteData);
 
-    void registerConstituencyVotes(Map<String, String> constituencyVoteData);
     /**
      * Returns an instance that encapsulates all the registered data about the election.
      * @return an instance that encapsulates all the data for an election.

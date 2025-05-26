@@ -63,7 +63,7 @@ const fetchTotalPartyVotes = async () => {
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
       validPartyVotes: votes,
-      affiliationIdentifier: name // or some ID if available
+      affiliationIdentifier: name
     }));
   } catch (error) {
     console.error("Error getting total party votes:", error);

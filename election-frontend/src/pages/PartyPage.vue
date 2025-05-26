@@ -40,7 +40,7 @@ onMounted(fetchNationalParties)
             Kieskring
           </router-link>
         </li>
-        <li>GEMEENTE</li>
+        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
         <li>
           <ResidenceSelect @update="handleResidenceUpdate" />
         </li>

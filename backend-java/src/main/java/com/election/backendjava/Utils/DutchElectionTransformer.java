@@ -66,8 +66,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         if (contestMap.containsKey(contestId)) {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
-
-//        System.out.printf("✅ Registered party: %s (%s)%n", registeredName, partyId);
     }
 
     @Override
