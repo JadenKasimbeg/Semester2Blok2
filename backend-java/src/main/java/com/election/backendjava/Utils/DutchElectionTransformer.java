@@ -185,7 +185,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         for (Affiliation party : partyMap.values()) {
             for (Candidate candidate : party.getCandidates()) {
                 String uniqueCandidateKey = candidate.getPartyId() + "_" + candidate.getId();
-                System.out.println("✅ Adding candidate to map: " + uniqueCandidateKey + " → " + candidate.getFullName());
                 candidatesMap.put(uniqueCandidateKey, candidate);
             }
         }
