@@ -29,6 +29,11 @@ export const getConstituencies = () => {
     return axios.get('http://localhost:8080/constituency')
 }
 
+export const getUniqueContests = () => {
+    return axios.get('http://localhost:8080/constituency/unique-constituency');
+};
+
+
 // ✅ Haal totaalstemmen per partij (voor alle kieskringen)
 export const getTotalPartyVotesPerConstituency = () => {
     return axios.get('http://localhost:8080/constituency/party-totals')
