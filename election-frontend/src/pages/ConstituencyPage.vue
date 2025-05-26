@@ -1,17 +1,20 @@
 <!-- src/pages/ConstituencyPage.vue -->
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { getConstituencies, getTotalPartyVotesPerConstituency } from '@/services/electionService';
+import {getConstituencies, getTotalPartyVotesPerConstituency, getUniqueContests} from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
 
 const constituencies = ref([]);
 const selectedContest = ref('');
 const totalPartyVotes = ref([]);
+const uniqueContests = ref([]);
+
 
 const fetchConstituency = async () => {
   try {
     const response = await getConstituencies();
     constituencies.value = response.data;
+    console.log("bana:", response.data);
   } catch (error) {
     console.log("Error getting constituencies data:", error);
   }
@@ -29,9 +32,21 @@ const fetchTotalPartyVotes = async () => {
   }
 };
 
+const fetchUniqueContests = async () => {
+  try {
+    const response = await getUniqueContests(); // die functie maak je aan in electionService
+    uniqueContests.value = response.data;
+    console.log("tollie:", response.data);
+  } catch (error) {
+    console.log("Error getting unique contests:", error);
+  }
+};
+
+
 onMounted(() => {
   fetchConstituency();
   fetchTotalPartyVotes();
+  fetchUniqueContests();
 });
 
 const parties = computed(() =>
@@ -62,7 +77,7 @@ const parties = computed(() =>
       <label for="contest">Kies een Kieskring:</label>
       <select v-model="selectedContest">
         <option value="" disabled>Kieskring</option>
-        <option v-for="contest in [...new Set(constituencies.map(c => c.contestName))]" :key="contest" :value="contest">
+        <option v-for="contest in uniqueContests" :key="contest" :value="contest">
           {{ contest }}
         </option>
       </select>
