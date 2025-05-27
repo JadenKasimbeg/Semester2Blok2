@@ -1,17 +1,20 @@
+<!-- src/pages/ConstituencyPage.vue -->
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import axios from "axios";
+import {getConstituencies, getTotalPartyVotesPerConstituency, getUniqueContests} from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
 
 const constituencies = ref([]);
 const selectedContest = ref('');
 const totalPartyVotes = ref([]);
+const uniqueContests = ref([]);
+
 
 const fetchConstituency = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency');
-    console.log('Fetched data:', response.data);
+    const response = await getConstituencies();
     constituencies.value = response.data;
+    console.log("bana:", response.data);
   } catch (error) {
     console.log("Error getting constituencies data:", error);
   }
@@ -19,7 +22,7 @@ const fetchConstituency = async () => {
 
 const fetchTotalPartyVotes = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/constituency/party-totals');
+    const response = await getTotalPartyVotesPerConstituency();
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
       validPartyVotes: votes
@@ -29,9 +32,21 @@ const fetchTotalPartyVotes = async () => {
   }
 };
 
+const fetchUniqueContests = async () => {
+  try {
+    const response = await getUniqueContests(); // die functie maak je aan in electionService
+    uniqueContests.value = response.data;
+    console.log("tollie:", response.data);
+  } catch (error) {
+    console.log("Error getting unique contests:", error);
+  }
+};
+
+
 onMounted(() => {
   fetchConstituency();
   fetchTotalPartyVotes();
+  fetchUniqueContests();
 });
 
 const parties = computed(() =>
@@ -62,7 +77,7 @@ const parties = computed(() =>
       <label for="contest">Kies een Kieskring:</label>
       <select v-model="selectedContest">
         <option value="" disabled>Kieskring</option>
-        <option v-for="contest in [...new Set(constituencies.map(c => c.contestName))]" :key="contest" :value="contest">
+        <option v-for="contest in uniqueContests" :key="contest" :value="contest">
           {{ contest }}
         </option>
       </select>
@@ -70,11 +85,10 @@ const parties = computed(() =>
       <button v-if="selectedContest" @click="selectedContest = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
-      
+
       <BarChart v-if="!selectedContest" :parties="totalPartyVotes" :contest="selectedContest"/>
 
       <div v-if="selectedContest">
-        <h2>Stemmen in {{ selectedContest }}</h2>
         <BarChart :parties="parties" :contest="selectedContest"/>
       </div>
     </div>

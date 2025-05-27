@@ -2,6 +2,10 @@
   <div class="compare-page">
     <h1 class="title">Vergelijk Partijen</h1>
 
+    <router-link to="/compare-constituency">
+      <button>Kieskring vergelijken</button>
+    </router-link>
+
     <div class="selectors">
       <select v-model="selectedParty1">
         <option disabled value="">Selecteer Partij 1</option>
@@ -55,5 +59,3 @@ async function fetchComparison() {
 watch([selectedParty1, selectedParty2], fetchComparison)
 onMounted(fetchParties)
 </script>
-
-

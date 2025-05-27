@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/constituency")
+@RequestMapping("/constituency") //constituencies
 public class ConstituencyController {
 
     private final ConstituencyService constituencyService;
@@ -36,6 +36,11 @@ public class ConstituencyController {
     @GetMapping("/party-totals")
     public Map<String, Integer> getTotalVotesPerParty() {
         return constituencyService.getTotalVotesPerParty();
+    }
+
+    @GetMapping("/unique-constituency")
+    public List<String> getUniqueContests() {
+        return constituencyService.getUniqueContestNames();
     }
 
 }
