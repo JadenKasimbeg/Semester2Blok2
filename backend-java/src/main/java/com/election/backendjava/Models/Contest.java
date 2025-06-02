@@ -86,7 +86,9 @@ public class Contest {
     public void addAffiliation(Affiliation affiliation) {
         affiliations.add(affiliation);
     }
+
     public List<Affiliation> getAffiliations() {
         return affiliations;
     }
+
 }

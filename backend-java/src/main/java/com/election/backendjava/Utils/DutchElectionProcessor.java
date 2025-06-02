@@ -555,7 +555,6 @@ public class DutchElectionProcessor<E> {
         parser.findAndAcceptEndTag(CONTEST);
     }
 
-
     private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
             String reportingUnitId = null;

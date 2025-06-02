@@ -11,9 +11,6 @@ public class Affiliation {
     private final Map<Integer, Integer> votesPerYear = new HashMap<>();
     private Map<String, Integer> candidateVotes = new HashMap<>();
 
-
-
-
     public Affiliation(String partyId, String registeredName) {
         this.partyId = partyId;
         this.registeredName = registeredName;
@@ -66,15 +63,10 @@ public class Affiliation {
     }
 
     public void addVotesForYear(int year, int votes) {
-//        System.out.println("✅ Added " + votes + " votes to year " + year + " for partyId=" + this.partyId);
         votesPerYear.merge(year, votes, Integer::sum);
     }
 
     public Map<Integer, Integer> getVotesPerYear() {
         return votesPerYear;
     }
-
-
-
-
 }

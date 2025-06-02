@@ -188,14 +188,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
     }
 
-    public List<Contest> getMunicipalityVotes() {
-        List<Contest> allMunicipalities = new ArrayList<>();
-        for (List<Contest> contestList : municipalityMap.values()) {
-            allMunicipalities.addAll(contestList);
-        }
-        return allMunicipalities;
-    }
-
     @Override
     public void registerConstituencyVotes(Map<String, String> constituencyVoteData) {
         String electionCategory = constituencyVoteData.get("ElectionCategory");
