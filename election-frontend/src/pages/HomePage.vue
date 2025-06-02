@@ -5,10 +5,12 @@
         <router-link to="/parties">Stemmen</router-link>
         <router-link to="/compare">Vergelijk</router-link>
         <router-link to="/forum">Forum</router-link>
-        <router-link to="/register" class="homepage-login">Registreer</router-link>
 
       </div>
-      <router-link to="/login" class="homepage-login">Log in</router-link>
+     <div class="homepage-nav-links login-register">
+        <router-link to="/login" class="homepage-login">Log in</router-link>
+        <router-link to="/register" class="homepage-login">Registreer</router-link>
+     </div>
     </nav>
 
     <div class="chart-hero-section">
