@@ -8,7 +8,7 @@
         </li>
         <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
 
-        <li>Woonplaats</li>
+        <li><ResidenceSelect @update="handleResidenceUpdate" /></li>
         <li>Stembureau</li>
       </ul>
     </aside>
@@ -22,6 +22,7 @@
 <script setup>
 import CandidateList from '@/components/CandidateList.vue';
 import { useRoute } from 'vue-router';
+import ResidenceSelect from "@/components/ResidenceSelect.vue";
 
 const route = useRoute();
 const partyName = route.params.name || "Naam onbekend";

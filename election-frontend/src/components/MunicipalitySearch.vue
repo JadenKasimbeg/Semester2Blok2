@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import BarChartMuni from "@/barcharts/barChartMuni.vue";
+import ResidenceSelect from "@/components/ResidenceSelect.vue";
 
 const municipalityInput = ref('');
 const municipalities = ref([]);
@@ -83,7 +84,7 @@ onMounted(() => {
         <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
         <li><router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link></li>
         <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
-        <li>Woonplaats</li>
+        <li><ResidenceSelect @update="handleResidenceUpdate" /></li>
         <li>Stembureau</li>
       </ul>
     </aside>
