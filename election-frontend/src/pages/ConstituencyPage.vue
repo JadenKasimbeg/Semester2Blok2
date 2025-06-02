@@ -51,7 +51,7 @@ const parties = computed(() =>
         <li>
           <router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link>
         </li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
+        <li>Gemeente</li>
         <li>Woonplaats</li>
         <li>Stembureau</li>
       </ul>
@@ -70,7 +70,7 @@ const parties = computed(() =>
       <button v-if="selectedContest" @click="selectedContest = ''" class="reset-button">
         ← Terug naar totaaloverzicht
       </button>
-      
+
       <BarChart v-if="!selectedContest" :parties="totalPartyVotes" :contest="selectedContest"/>
 
       <div v-if="selectedContest">
