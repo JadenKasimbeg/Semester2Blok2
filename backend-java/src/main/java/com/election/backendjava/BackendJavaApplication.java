@@ -8,6 +8,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -22,13 +25,13 @@ public class BackendJavaApplication {
 		ApplicationContext context = SpringApplication.run(BackendJavaApplication.class, args);
 
 		DutchElectionTransformer transformer = context.getBean(DutchElectionTransformer.class);
-		DutchElectionProcessor<Election> electionProcessor  = new DutchElectionProcessor<>(transformer);
+		DutchElectionProcessor<Election> electionProcessor = new DutchElectionProcessor<>(transformer);
 
 		// Get the path of the election data
 		String resourcePath = PathUtils.getResourcePath("/DATASETS");
 		System.out.println("Resource path: " + resourcePath);
 
-		if(resourcePath == null || resourcePath.isEmpty()) {
+		if (resourcePath == null || resourcePath.isEmpty()) {
 			throw new IllegalArgumentException("elections resource path is null or empty");
 		}
 

@@ -59,7 +59,13 @@ const routes = [
         name: 'ComparePartiesConstituency',
         component: ComparePartiesConstituency,
         props: true
+    },
+
+    {
+        path: '/register',
+        component: () => import('@/components/RegisterForm.vue')
     }
+
 
 ];
 
