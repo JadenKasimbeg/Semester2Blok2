@@ -53,7 +53,13 @@ const routes = [
         name: 'ComparePage',
         component: ComparePage,
         props: true
+    },
+
+    {
+        path: '/register',
+        component: () => import('@/components/RegisterForm.vue')
     }
+
 
 ];
 
