@@ -24,7 +24,8 @@ public class SecurityConfig {
                                 "/province/**",
                                 "/residence/**",
                                 "/municipality/**",
-                                "/constituency/**"
+                                "/constituency/**",
+                                "/posts/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
