@@ -8,6 +8,7 @@ import ProvinceVotes from "@/pages/ProvinceVotes.vue";
 import ProvinceCandidateVotes from "@/components/ProvinceCandidateVotes.vue";
 import ComparePage from "@/pages/ComparePage.vue";
 import ComparePartiesConstituency from "@/pages/ComparePartiesConstituency.vue";
+import ForumPage from "@/pages/ForumPage.vue";
 
 const routes = [
     {
@@ -64,7 +65,13 @@ const routes = [
     {
         path: '/register',
         component: () => import('@/components/RegisterForm.vue')
+    },
+    {
+        path: '/forum',
+        name: 'Forum',
+        component: ForumPage
     }
+
 
 
 ];
