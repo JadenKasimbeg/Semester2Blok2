@@ -5,7 +5,6 @@ import com.election.backendjava.DTO.CheckCandidateDTO;
 import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
-import com.election.backendjava.Models.*;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -21,6 +20,7 @@ import java.util.*;
 @Component
 public class DutchElectionTransformer implements Transformer<Election> {
     private final Election election = new Election();
+    private final List<ReportingStation> reportingStationData = new ArrayList<>();
     private final Map<String, Contest> contestMap = new HashMap<>();
     private final Map<String, Affiliation> partyMap = new HashMap<>();
     private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
@@ -81,6 +81,31 @@ public class DutchElectionTransformer implements Transformer<Election> {
         if (partyMap.containsKey(affiliationId)) {
             partyMap.get(affiliationId).addCandidate(candidate);
         }
+    }
+
+    @Override
+    public void registerUnitVotes(Map<String, String> unitVotesData) {
+        String rId = unitVotesData.get("ReportingUnitIdentifier");
+        String rPartyId = unitVotesData.get("AffiliationIdentifier");
+        String rName = unitVotesData.get("ReportingStationName");
+        String rZipcode = unitVotesData.get("ZipCode");
+        String rParty = unitVotesData.get("RegisteredName");
+        int rVotes = Integer.parseInt(unitVotesData.get("ValidVotes"));
+        String rAuthorityName = unitVotesData.get("MunicipalityName");
+
+//        System.out.printf(rName);
+
+        if (rPartyId != null && rZipcode != null) {
+            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName);
+            reportingStationData.add(rList);
+//            System.out.println(rList);
+        } else {
+            System.out.println("Something went wrong while adding up party votes");
+        }
+    }
+
+    public ArrayList<ReportingStation> getReportingStations() {
+        return new ArrayList<>(reportingStationData);
     }
 
 

@@ -8,7 +8,7 @@
         </li>
         <li>Gemeente</li>
         <li>Woonplaats</li>
-        <li>Stembureau</li>
+        <router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link>
       </ul>
     </aside>
 

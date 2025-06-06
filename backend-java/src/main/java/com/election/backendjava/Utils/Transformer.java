@@ -62,6 +62,8 @@ public interface Transformer<E> {
      */
     void registerCandidate(Map<String, String> candidateData);
 
+    void registerUnitVotes(Map<String, String> unitVotesData);
+
     /**
      * Called multiple times per file with information about a candidate. The {@code votesData} can hold the
      * same information as {@code candidateData} in {@link #registerCandidate(Map)}, and the following information:

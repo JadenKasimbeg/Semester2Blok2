@@ -10,6 +10,7 @@ import ComparePage from "@/pages/ComparePage.vue";
 import ComparePartiesConstituency from "@/pages/ComparePartiesConstituency.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import ForumPage from "@/pages/ForumPage.vue";
+import ReportingStations from "@/pages/ReportingStations.vue";
 
 const routes = [
     {
@@ -78,7 +79,14 @@ const routes = [
         name: 'Login',
         component: LoginPage,
         props:true
+    },
+    {
+        path: '/stations',
+        name: 'ReportingStations',
+        component: ReportingStations,
+        props: true
     }
+
 
 ];
 

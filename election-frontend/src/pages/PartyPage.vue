@@ -44,7 +44,7 @@ onMounted(fetchNationalParties)
         <li>
           <ResidenceSelect @update="handleResidenceUpdate" />
         </li>
-        <li>STEMBUREAU</li>
+        <router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link>
       </ul>
     </aside>
 
