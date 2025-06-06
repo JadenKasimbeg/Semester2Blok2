@@ -71,8 +71,6 @@ const routes = [
         path: '/forum',
         name: 'Forum',
         component: ForumPage
-    }
-
     },
 
     {
