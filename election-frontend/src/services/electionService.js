@@ -26,22 +26,22 @@ export const compareParties = (level, party1, party2) => {
 
 // ✅ Haal alle kieskringgegevens op
 export const getConstituencies = () => {
-    return axios.get('http://localhost:8080/constituency')
+    return axios.get(`${BASE_URL}/constituency`)
 }
 
 export const getUniqueContests = () => {
-    return axios.get('http://localhost:8080/constituency/unique-constituency');
+    return axios.get(`${BASE_URL}/constituency/unique-constituency`);
 };
 
 
 // ✅ Haal totaalstemmen per partij (voor alle kieskringen)
 export const getTotalPartyVotesPerConstituency = () => {
-    return axios.get('http://localhost:8080/constituency/party-totals')
+    return axios.get(`${BASE_URL}/constituency/party-totals`)
 }
 
 // ✅ Haal kandidaten van een partij in een bepaalde kieskring
 export const getConstituencyCandidates = (contestName, affiliationId) => {
-    return axios.get('http://localhost:8080/constituency/candidates', {
+    return axios.get(`${BASE_URL}/constituency/candidates`, {
         params: { contestName, affiliationId }
     })
 }
@@ -63,7 +63,7 @@ export const getTotalPartyVotesPerProvince = () => {
 };
 
 export const compareConstituencyParties = (contestName, registeredName1, registeredName2) => {
-    return axios.get('http://localhost:8080/compare-constituency', {
+    return axios.get(`${BASE_URL}/compare-constituency`, {
         params: { contestName, registeredName1, registeredName2 }
     }).then(res => res.data);
 };

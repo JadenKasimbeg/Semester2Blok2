@@ -23,7 +23,10 @@ public class SecurityConfig {
                                 "/national/**",
                                 "/province/**",
                                 "/residence/**",
-                                "/municipality/**").permitAll()
+                                "/municipality/**",
+                                "/constituency/**",
+                                "/posts/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions().disable())
