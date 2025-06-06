@@ -350,7 +350,7 @@ a:visited {
   transform: scale(1.05);
 }
 
-/*Register*/
+/*Register and Login*/
  .register-form {
    display: flex;
    flex-direction: column;
@@ -363,7 +363,7 @@ a:visited {
    color: white;
  }
 
-.register-form input {
+.register-form input  {
   padding: 0.5rem;
   border-radius: 4px;
   border: none;
@@ -389,4 +389,36 @@ a:visited {
 
 .success {
   color: #4ade80;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 800px;
+  margin: auto;
+  padding: 2rem;
+  border-radius: 8px;
+  background-color: #1e293b;
+  color: white;
+}
+
+.login-form input {
+  padding: 0.5rem;
+  border-radius: 4px;
+  border: none;
+  margin-bottom: 0.5rem;
+}
+
+.login-form button {
+  padding: 0.5rem;
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.login-form button:hover {
+  background-color: #2563eb;
 }
