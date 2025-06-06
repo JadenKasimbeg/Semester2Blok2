@@ -18,39 +18,30 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import { useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
+
+const router = useRouter()
+const { login } = useAuth()
 
 const form = ref({
   email: '',
   password: ''
 })
+
 const message = ref('')
 const isError = ref(false)
-
-const router = useRouter()
 
 const loginUser = async () => {
   try {
     const response = await axios.post('http://localhost:8080/users/login', form.value)
     const token = response.data.token
-
-    // Sla token op in localStorage
-    localStorage.setItem('token', token)
-    localStorage.setItem('name', name)
-
-
-    message.value = 'Login gelukt!'
+    login(token)
+    message.value = 'Inloggen gelukt!'
     isError.value = false
-
-    // Ga naar home/dashboard/whatever
-    router.push('/')
+    router.push('/') // navigeer naar homepage
   } catch (err) {
     message.value = err.response?.data || 'Er is iets misgegaan'
     isError.value = true
   }
 }
 </script>
-
-<style scoped>
-.success { color: green; }
-.error { color: red; }
-</style>
