@@ -7,10 +7,17 @@
         <router-link to="/forum">Forum</router-link>
 
       </div>
-     <div class="homepage-nav-links login-register">
-        <router-link to="/login" class="homepage-login">Log in</router-link>
-        <router-link to="/register" class="homepage-login">Registreer</router-link>
-     </div>
+      <div class="homepage-nav-links login-register">
+        <template v-if="!isLoggedIn">
+          <router-link to="/login" class="homepage-login">Log in</router-link>
+          <router-link to="/register" class="homepage-login">Registreer</router-link>
+        </template>
+        <template v-else>
+          <span class="homepage-login">👤 {{ userName }}</span>
+          <button @click="logout" class="homepage-login">Log uit</button>
+        </template>
+      </div>
+
     </nav>
 
     <div class="chart-hero-section">
@@ -32,7 +39,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import VoteBarChartYear from "@/barcharts/VoteBarChartYear.vue";
+import { useAuth } from '@/composables/useAuth'
 
+const { isLoggedIn, userName, logout } = useAuth()
 const isInView = ref(false)
 const triggerRef = ref(null)
 let observer
