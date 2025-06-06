@@ -52,5 +52,7 @@ Thumbs.db
 # Data files
 **/DATASETS/
 
-**/mydb.trace.db/
-**/mydb.mv.db/
+/data/
+
+#**/mydb.trace.db/
+#**/mydb.mv.db/
