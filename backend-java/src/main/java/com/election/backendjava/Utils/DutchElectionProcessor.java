@@ -164,10 +164,11 @@ public class DutchElectionProcessor<E> {
         for (Path votesPerReportingStationFile : PathUtils.findFilesToScan(folderName, "Telling_%s_gemeente".formatted(electionId))) {
             LOG.fine("Found: %s".formatted(votesPerReportingStationFile));
             XMLParser parser = new XMLParser(new FileInputStream(votesPerReportingStationFile.toString()));
+            XMLParser parsertwo = new XMLParser(new FileInputStream(votesPerReportingStationFile.toString()));
             processElection(electionData, parser);
             processVotes(electionData, parser);
             processContest(electionData, parser);
-            processMunicipalityAndVotes(electionData, parser);
+            processMunicipalityAndVotes(electionData, parsertwo);
 
         }
 
