@@ -1,4 +1,3 @@
-<!-- MunicipalityPage.vue -->
 <script setup>
 import MunicipalitySearch from "@/components/MunicipalitySearch.vue";
 </script>

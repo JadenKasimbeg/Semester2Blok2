@@ -42,15 +42,11 @@ const parties = computed(() => selectedProvince.value ? (provinceVotes.value[sel
   <div class="page-container">
     <aside class="sidebar">
       <ul>
-        <li>
-          <router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link>
-        </li>
-        <li>
-          <router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link>
-        </li>
-        <li>Gemeente</li>
+        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
+        <li><router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link></li>
+        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
         <li>Woonplaats</li>
-        <router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link>
+        <li><router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link></li>
       </ul>
     </aside>
 

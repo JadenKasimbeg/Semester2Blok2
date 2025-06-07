@@ -23,7 +23,7 @@ public class SecurityConfig {
                                 "/national/**",
                                 "/province/**",
                                 "/residence/**",
-                                "/municipality/**",
+                                "/municipal/**",
                                 "/constituency/**",
                                 "/posts/**",
                                 "/stations/**"

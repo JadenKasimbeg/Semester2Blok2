@@ -70,9 +70,7 @@ public class DutchElectionProcessor<E> {
      The tag names on the contest level within the XML files which are also used as keys in the maps when calling
      the methods of the transformer.
      */
-    public static final String MANAGING_AUTHORITY = "ManagingAuthority";
-    public static final String AUTHORITY_IDENTIFIER = "AuthorityIdentifier";
-    public static final String AUTHORITY_NAME = "AuthorityName";
+
     public static final String CONTEST = "Contest";
     public static final String CONTEST_IDENTIFIER = "ContestIdentifier";
     public static final String CONTEST_NAME = "ContestName";

@@ -1,4 +1,4 @@
-import {createRouter, createWebHistory} from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '@/pages/HomePage.vue';
 import PartyPage from '@/pages/PartyPage.vue';
 import PartyDetailPage from "@/pages/PartyDetailPage.vue";
@@ -7,10 +7,14 @@ import ConstituencyPartyDetailPage from "@/components/ConstituencyPartyDetailPag
 import ProvinceVotes from "@/pages/ProvinceVotes.vue";
 import ProvinceCandidateVotes from "@/components/ProvinceCandidateVotes.vue";
 import ComparePage from "@/pages/ComparePage.vue";
+import MunicipalitySearch from "@/components/MunicipalitySearch.vue";
+import MunicipalCandidates from "@/components/MunicipalCandidates.vue";
 import ComparePartiesConstituency from "@/pages/ComparePartiesConstituency.vue";
-import LoginPage from "@/pages/LoginPage.vue";
 import ForumPage from "@/pages/ForumPage.vue";
+import LoginPage from "@/pages/LoginPage.vue";
 import ReportingStations from "@/pages/ReportingStations.vue";
+import MunicipalityPage from "@/pages/MunicipalityPage.vue";
+
 
 const routes = [
     {
@@ -51,14 +55,26 @@ const routes = [
         component: ProvinceCandidateVotes,
         props: true
     },
+    {
+        path: '/municipality-search',
+        name: 'MunicipalitySearch',
+        component: MunicipalityPage
+    },
+    {
+        path: '/municipality/:municipalName/:affiliationId/:registeredName',
+        name: 'MunicipalCandidates',
+        component: MunicipalCandidates,
+        props: true
+    },
 
     {
         path: '/compare',
         name: 'ComparePage',
         component: ComparePage,
         props: true
-    },{
-    path: `/compare-constituency`,
+    },
+    {
+        path: `/compare-constituency`,
         name: 'ComparePartiesConstituency',
         component: ComparePartiesConstituency,
         props: true
@@ -86,7 +102,6 @@ const routes = [
         component: ReportingStations,
         props: true
     }
-
 
 ];
 
