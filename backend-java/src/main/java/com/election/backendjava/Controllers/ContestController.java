@@ -1,0 +1,68 @@
+package com.election.backendjava.Controllers;
+
+import com.election.backendjava.Services.ContestService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/municipal")
+public class ContestController {
+
+    private final ContestService contestService;
+
+    public ContestController(ContestService contestService) {
+        this.contestService = contestService;
+    }
+
+    @GetMapping("/parties")
+    public List<Map<String, Object>> getMunicipalParties(@RequestParam String municipality) {
+        return contestService.getAggregatedMunicipalVotes(municipality);
+    }
+
+    @GetMapping("/all")
+    public List<String> getAllMunicipalities() {
+        return contestService.getAllMunicipalities();
+    }
+
+    @GetMapping("/search")
+    public List<Map<String, Object>> getVotesByMunicipality(
+            @RequestParam String municipality,
+            @RequestParam(required = false, defaultValue = "highlow") String sort) {
+
+        List<Map<String, Object>> votes = contestService.getVotesByMunicipality(municipality);
+
+        switch (sort.toLowerCase()) {
+            case "lowhigh":
+                votes.sort(Comparator.comparing(v -> (Integer) v.get("votes")));
+                break;
+            case "az":
+                votes.sort(Comparator.comparing(v -> (String) v.get("partyName")));
+                break;
+            case "za":
+                votes.sort(Comparator.comparing((Map<String, Object> v) -> (String) v.get("partyName")).reversed());
+                break;
+            case "highlow":
+            default:
+                votes.sort(Comparator.comparing((Map<String, Object> v) -> (Integer) v.get("votes")).reversed());
+                break;
+        }
+
+        return votes;
+    }
+
+    @GetMapping("/candidates")
+    public List<Map<String, Object>> getCandidates(
+            @RequestParam String municipalName,
+            @RequestParam Integer affiliationId) {
+        return contestService.getMunicipalityVotesForCandidates(municipalName, affiliationId);
+    }
+
+    @GetMapping("/party-totals")
+    public Map<String, Integer> getPartyTotals() {
+        return contestService.getTotalVotesPerParty();
+    }
+
+}
