@@ -64,7 +64,7 @@ const fetchTotalPartyVotes = async () => {
     totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
       registeredName: name,
       validPartyVotes: votes,
-      affiliationIdentifier: name
+      affiliationIdentifier: name // or some ID if available
     }));
   } catch (error) {
     console.error("Error getting total party votes:", error);
@@ -79,15 +79,6 @@ onMounted(() => {
 
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style="text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li>Stembureau</li>
-      </ul>
-    </aside>
 
     <div class="main-content">
       <h1>Stemmen Per Gemeente</h1>
@@ -97,6 +88,7 @@ onMounted(() => {
           id="municipality-search"
           type="text"
           v-model="municipalityInput"
+          @input="selectedMunicipality = ''"
           autocomplete="off"
           placeholder="Zoek een gemeente"
       />
@@ -110,7 +102,7 @@ onMounted(() => {
       </select>
 
       <!-- Autocomplete suggestions -->
-      <ul v-if="municipalityInput.length > 0 && filteredMunicipalities.length && !selectedMunicipality"
+      <ul v-if="municipalityInput.length > 0 && filteredMunicipalities.length"
           style="border: 1px solid #ccc; max-height: 150px; overflow-y: auto; padding-left: 0; list-style:none;">
         <li
             v-for="muni in filteredMunicipalities"
