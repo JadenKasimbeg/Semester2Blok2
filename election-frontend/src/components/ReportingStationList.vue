@@ -30,7 +30,7 @@
     </li>
   </ul>
 
-<!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
+  <!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
 
   <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
 </template>
@@ -40,7 +40,6 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import ReportingStationSearchBar from "@/components/ReportingStationSearchBar.vue";
 import BarChartStations from "@/barcharts/BarChartStations.vue";
-import {getAllReportingStations} from "@/services/electionService.js";
 
 const reportingStations = ref([]);
 const selectedMunicipality = ref('');
@@ -66,7 +65,7 @@ const handleSearch = (query) => {
 
 const fetchStations = async () => {
   try {
-    const response = await getAllReportingStations();
+    const response = await axios.get('http://localhost:8080/stations');
     reportingStations.value = response.data;
   } catch (error) {
     console.error('Failed to fetch data', error);
