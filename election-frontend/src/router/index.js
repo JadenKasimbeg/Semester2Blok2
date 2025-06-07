@@ -9,6 +9,11 @@ import ProvinceCandidateVotes from "@/components/ProvinceCandidateVotes.vue";
 import ComparePage from "@/pages/ComparePage.vue";
 import MunicipalitySearch from "@/components/MunicipalitySearch.vue";
 import MunicipalCandidates from "@/components/MunicipalCandidates.vue";
+import ComparePartiesConstituency from "@/pages/ComparePartiesConstituency.vue";
+import ForumPage from "@/pages/ForumPage.vue";
+import LoginPage from "@/pages/LoginPage.vue";
+import ReportingStations from "@/pages/ReportingStations.vue";
+import MunicipalityPage from "@/pages/MunicipalityPage.vue";
 
 
 const routes = [
@@ -53,7 +58,7 @@ const routes = [
     {
         path: '/municipality-search',
         name: 'MunicipalitySearch',
-        component: MunicipalitySearch
+        component: MunicipalityPage
     },
     {
         path: '/municipality/:municipalName/:affiliationId/:registeredName',
