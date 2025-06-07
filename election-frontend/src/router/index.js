@@ -67,7 +67,37 @@ const routes = [
         name: 'ComparePage',
         component: ComparePage,
         props: true
+    },
+    {
+        path: `/compare-constituency`,
+        name: 'ComparePartiesConstituency',
+        component: ComparePartiesConstituency,
+        props: true
+    },
+
+    {
+        path: '/register',
+        component: () => import('@/components/RegisterForm.vue')
+    },
+    {
+        path: '/forum',
+        name: 'Forum',
+        component: ForumPage
+    },
+
+    {
+        path: '/login',
+        name: 'Login',
+        component: LoginPage,
+        props:true
+    },
+    {
+        path: '/stations',
+        name: 'ReportingStations',
+        component: ReportingStations,
+        props: true
     }
+
 ];
 
 const router = createRouter({

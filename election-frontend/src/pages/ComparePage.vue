@@ -2,6 +2,10 @@
   <div class="compare-page">
     <h1 class="title">Vergelijk Partijen</h1>
 
+    <router-link to="/compare-constituency">
+      <button>Kieskring vergelijken</button>
+    </router-link>
+
     <div class="selectors">
       <select v-model="selectedParty1">
         <option disabled value="">Selecteer Partij 1</option>
@@ -28,9 +32,9 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import {ref, watch, onMounted} from 'vue'
 import PartyCard from '@/components/PartyCard.vue'
-import { getParties,compareParties } from '@/services/electionService.js'
+import {getParties, compareParties} from '@/services/electionService.js'
 
 const selectedParty1 = ref('')
 const selectedParty2 = ref('')
@@ -55,5 +59,3 @@ async function fetchComparison() {
 watch([selectedParty1, selectedParty2], fetchComparison)
 onMounted(fetchParties)
 </script>
-
-
