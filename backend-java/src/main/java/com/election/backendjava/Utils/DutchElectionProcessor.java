@@ -585,7 +585,7 @@ public class DutchElectionProcessor<E> {
         parser.findAndAcceptEndTag(CONTEST);
     }
 
-    private void processReportingUnit(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
+    private void processReportingUnit(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
             String reportingUnitId = null;
             String reportingUnitName = null;
@@ -622,7 +622,7 @@ public class DutchElectionProcessor<E> {
                 reportingUnitName = reportingUnitName.replaceFirst("Stembureau ", "").trim();
             }
 
-            Map<String, String> reportingUnitData = new HashMap<>(contestData);
+            Map<String, String> reportingUnitData = new HashMap<>(electionData);
             reportingUnitData.put(REPORTING_UNIT_IDENTIFIER, reportingUnitId);
             reportingUnitData.put(REPORTING_UNIT_NAME, reportingUnitName);
             reportingUnitData.put(ZIPCODE, zipCode);
@@ -657,7 +657,7 @@ public class DutchElectionProcessor<E> {
                             reportingUnitData.put(CANDIDATE_IDENTIFIER, String.valueOf(candidateId));
                             reportingUnitData.put(VALID_VOTES, String.valueOf(voteCount));
 
-                            transformer.registerVotes(reportingUnitData);
+                            transformer.registerUnitVotes(reportingUnitData);
                         } else {
                             LOG.warning("Missing %s tag, unable to register votes for candidate %d of affiliation %d within reporting unit %s.".formatted(VALID_VOTES, candidateId, affiliationId, reportingUnitName));
                         }
@@ -673,4 +673,3 @@ public class DutchElectionProcessor<E> {
         }
     }
 }
-
