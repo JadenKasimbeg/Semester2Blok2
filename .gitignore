@@ -54,5 +54,5 @@ Thumbs.db
 
 /data/
 
-#**/mydb.trace.db/
-#**/mydb.mv.db/
+**/mydb.trace.db/
+**/mydb.mv.db/
