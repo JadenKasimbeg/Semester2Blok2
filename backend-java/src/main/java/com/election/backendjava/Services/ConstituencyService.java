@@ -6,10 +6,7 @@ import com.election.backendjava.Utils.DutchElectionTransformer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class ConstituencyService {
@@ -68,5 +65,16 @@ public class ConstituencyService {
         }
         return resultMap;
     }
+
+    public List<String> getUniqueContestNames() {
+        List<Constituency> allVotes = transformer.getConstituencyVotes();
+        // HashSet zorgt dat we geen duplicaten krijgen
+        Set<String> uniqueContests = new HashSet<>();
+        for (Constituency c : allVotes) {
+            uniqueContests.add(c.getContestName());
+        }
+        return new ArrayList<>(uniqueContests);
+    }
+
 
 }

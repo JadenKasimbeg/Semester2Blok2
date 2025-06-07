@@ -68,6 +68,7 @@ public class DutchElectionProcessor<E> {
      */
     public static final String MANAGING_AUTHORITY = "ManagingAuthority";
     public static final String AUTHORITY_IDENTIFIER = "AuthorityIdentifier";
+    public static final String AUTHORITY_NAME = "AuthorityName";
     public static final String CONTEST = "Contest";
     public static final String CONTEST_IDENTIFIER = "ContestIdentifier";
     public static final String CONTEST_NAME = "ContestName";
@@ -298,6 +299,23 @@ public class DutchElectionProcessor<E> {
     }
 
     private void processElection(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
+        if (parser.findBeginTag(MANAGING_AUTHORITY)) {
+            String authorityIdentifier = null;
+            if (parser.findBeginTag(AUTHORITY_IDENTIFIER)) {
+                authorityIdentifier = parser.getAttributeValue(null, ID);
+                String authorityName = parser.getElementText();
+                electionData.put(AUTHORITY_IDENTIFIER, authorityIdentifier);
+                electionData.put(AUTHORITY_NAME, authorityName);
+
+//                if (!"CSB".equals(authorityIdentifier)) {
+//                    System.out.println("Parsed AuthorityIdentifier: " + authorityIdentifier + " - " + authorityName);
+//                }
+
+                parser.findAndAcceptEndTag(AUTHORITY_IDENTIFIER);
+            }
+            parser.findAndAcceptEndTag(MANAGING_AUTHORITY);
+        }
+
         if (parser.findBeginTag(ELECTION_IDENTIFIER)) {
             String expectedElectionId = electionData.get(ELECTION_IDENTIFIER);
 
@@ -332,6 +350,8 @@ public class DutchElectionProcessor<E> {
         }
     }
 
+
+
     private void processContest(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(CONTEST)) {
             int id = 0;
@@ -364,6 +384,7 @@ public class DutchElectionProcessor<E> {
         }
     }
 
+
     private void processAffiliation(Map<String, String> contestData, XMLParser parser) throws XMLStreamException {
         if (parser.findBeginTag(AFFILIATION)) {
             int id = 0;
@@ -391,6 +412,7 @@ public class DutchElectionProcessor<E> {
             parser.findAndAcceptEndTag(AFFILIATION);
         }
     }
+
 
     private void processCandidate(Map<String, String> affiliationData, XMLParser parser) throws XMLStreamException {
         int id = 0;
@@ -456,13 +478,18 @@ public class DutchElectionProcessor<E> {
             Map<String, String> contestData = new HashMap<>(electionData);
             contestData.put(CONTEST_IDENTIFIER, String.valueOf(contestId));
 
-            while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
-                processReportingUnit(contestData, parser);
+            if (parser.findBeginTag("ReportingUnitVotes")) {
+                while (parser.findBeginTag(REPORTING_UNIT_VOTES)) {
+                    processReportingUnit(electionData, parser);
+                    parser.findAndAcceptEndTag(REPORTING_UNIT_VOTES);
+                }
+                parser.findAndAcceptEndTag("ReportingUnitVotes");
             }
 
             parser.findAndAcceptEndTag(CONTEST);
         }
     }
+
 
     private void processConstituencyVotes(Map<String, String> electionData, XMLParser parser) throws XMLStreamException {
         Map<String, String> constituencyVotesData = new HashMap<>(electionData);
@@ -585,6 +612,11 @@ public class DutchElectionProcessor<E> {
                         reportingUnitName = reportingUnitName.substring(0, postCodeIndex).trim() + reportingUnitName.substring(postCodeEndIndex + 1).trim();
                     }
                 }
+            }
+
+            // Clean up name if it starts with "Stembureau Stembureau"
+            if (reportingUnitName != null && reportingUnitName.startsWith("Stembureau Stembureau")) {
+                reportingUnitName = reportingUnitName.replaceFirst("Stembureau ", "").trim();
             }
 
             Map<String, String> reportingUnitData = new HashMap<>(contestData);
