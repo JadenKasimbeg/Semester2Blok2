@@ -658,6 +658,7 @@ public class DutchElectionProcessor<E> {
                             reportingUnitData.put(VALID_VOTES, String.valueOf(voteCount));
 
                             transformer.registerUnitVotes(reportingUnitData);
+                            transformer.registerVotes(reportingUnitData);
                         } else {
                             LOG.warning("Missing %s tag, unable to register votes for candidate %d of affiliation %d within reporting unit %s.".formatted(VALID_VOTES, candidateId, affiliationId, reportingUnitName));
                         }
