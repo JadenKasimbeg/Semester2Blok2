@@ -84,6 +84,7 @@ const routes = [
         path: '/register',
         component: () => import('@/components/RegisterForm.vue')
     },
+
     {
         path: '/forum',
         name: 'Forum',
