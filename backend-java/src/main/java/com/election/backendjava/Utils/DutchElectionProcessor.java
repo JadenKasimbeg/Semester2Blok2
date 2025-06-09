@@ -322,6 +322,7 @@ public class DutchElectionProcessor<E> {
             String expectedElectionId = electionData.get(ELECTION_IDENTIFIER);
 
             String electionId = parser.getAttributeValue(null, ID);
+            electionData.put(ELECTION_IDENTIFIER, electionId);
             if (electionData.containsKey(ELECTION_IDENTIFIER) && expectedElectionId.equals(electionId)) {
                 if (parser.findBeginTag(ELECTION_NAME)) {
                     String electionName = parser.getElementText();
