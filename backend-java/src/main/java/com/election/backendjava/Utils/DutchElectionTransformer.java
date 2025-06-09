@@ -89,6 +89,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String rPartyId = unitVotesData.get("AffiliationIdentifier");
         String rName = unitVotesData.get("ReportingStationName");
         String rZipcode = unitVotesData.get("ZipCode");
+        String rElectionId = unitVotesData.get("ElectionIdentifier");
         String rParty = partyMap.containsKey(rPartyId)
                 ? partyMap.get(rPartyId).getRegisteredName()
                 : null;
@@ -99,7 +100,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
 //        System.out.printf(rName);
 
         if (rPartyId != null && rZipcode != null) {
-            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName);
+            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName,rElectionId);
             reportingStationData.add(rList);
 //            System.out.println(rList);
         } else {
