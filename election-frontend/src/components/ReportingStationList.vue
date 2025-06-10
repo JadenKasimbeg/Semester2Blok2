@@ -83,43 +83,43 @@ const handleSearch = q => searchQuery.value = q
   <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
 </template>
 
-<script setup>
-import { ref, onMounted, computed } from 'vue';
-import axios from 'axios';
-import ReportingStationSearchBar from "@/components/ReportingStationSearchBar.vue";
-import BarChartStations from "@/barcharts/BarChartStations.vue";
-import {getAllReportingStations} from "@/services/electionService.js";
+<!--<script setup>-->
+<!--import { ref, onMounted, computed } from 'vue';-->
+<!--import axios from 'axios';-->
+<!--import ReportingStationSearchBar from "@/components/ReportingStationSearchBar.vue";-->
+<!--import BarChartStations from "@/barcharts/BarChartStations.vue";-->
+<!--import {getAllReportingStations} from "@/services/electionService.js";-->
 
-const reportingStations = ref([]);
-const selectedMunicipality = ref('');
-const searchQuery = ref('');
+<!--const reportingStations = ref([]);-->
+<!--const selectedMunicipality = ref('');-->
+<!--const searchQuery = ref('');-->
 
-const municipalities = computed(() => {
-  const names = reportingStations.value.map(s => s.municipality);
-  return [...new Set(names)].filter(Boolean);
-});
+<!--const municipalities = computed(() => {-->
+<!--  const names = reportingStations.value.map(s => s.municipality);-->
+<!--  return [...new Set(names)].filter(Boolean);-->
+<!--});-->
 
-const filteredStations = computed(() => {
-  return reportingStations.value.filter(station => {
-    const matchesMunicipality = !selectedMunicipality.value || station.municipality === selectedMunicipality.value;
-    const matchesStation =
-        !searchQuery.value || station.stationName.toLowerCase() === searchQuery.value.toLowerCase();
-    return matchesMunicipality && matchesStation;
-  });
-});
+<!--const filteredStations = computed(() => {-->
+<!--  return reportingStations.value.filter(station => {-->
+<!--    const matchesMunicipality = !selectedMunicipality.value || station.municipality === selectedMunicipality.value;-->
+<!--    const matchesStation =-->
+<!--        !searchQuery.value || station.stationName.toLowerCase() === searchQuery.value.toLowerCase();-->
+<!--    return matchesMunicipality && matchesStation;-->
+<!--  });-->
+<!--});-->
 
-const handleSearch = (query) => {
-  searchQuery.value = query;
-};
+<!--const handleSearch = (query) => {-->
+<!--  searchQuery.value = query;-->
+<!--};-->
 
-const fetchStations = async () => {
-  try {
-    const response = await getAllReportingStations();
-    reportingStations.value = response.data;
-  } catch (error) {
-    console.error('Failed to fetch data', error);
-  }
-};
+<!--const fetchStations = async () => {-->
+<!--  try {-->
+<!--    const response = await getAllReportingStations();-->
+<!--    reportingStations.value = response.data;-->
+<!--  } catch (error) {-->
+<!--    console.error('Failed to fetch data', error);-->
+<!--  }-->
+<!--};-->
 
-onMounted(fetchStations);
-</script>
+<!--onMounted(fetchStations);-->
+<!--</script>-->
