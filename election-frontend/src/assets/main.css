@@ -1,4 +1,8 @@
-/* Global Reset & Base Styles */
+/*
+===========================
+Global Reset & Base Styles
+===========================
+*/
 html, body {
   height: 100%;
   margin: 0;
@@ -19,7 +23,11 @@ html, body {
   flex-direction: column;
 }
 
-/* Typography */
+/*
+============
+Typography
+============
+ */
 h1 {
   border: solid 2px #27374D;
   color: white;
@@ -35,7 +43,11 @@ h2, h3 {
   text-align: center;
 }
 
-/* Sidebar */
+/*
+========
+Sidebar
+========
+ */
 .sidebar {
   background-color: #9DB2BF;
   color: white;
@@ -66,7 +78,11 @@ h2, h3 {
   color: #3b82f6;
 }
 
-/* Layout */
+/*
+========
+Layout
+========
+ */
 .page-container {
   display: flex;
   flex-direction: row;
@@ -81,7 +97,11 @@ h2, h3 {
   overflow-y: auto;
 }
 
-/* Global Buttons */
+/*
+================
+Global Buttons
+================
+ */
 button {
   padding: 0.5rem 1rem;
   margin: 0.25rem;
@@ -110,7 +130,11 @@ button:hover {
   background-color: black;
 }
 
-/* Link Resets */
+/*
+============
+Link Resets
+============
+ */
 a:link, a:visited {
   color: black;
   text-decoration: none;
@@ -206,7 +230,18 @@ a:link, a:visited {
   margin-bottom: 1rem;
 }
 
-/* Homepage Styling */
+
+/*
+=========
+Homepage
+=========
+*/
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
 .homepage {
   font-family: sans-serif;
   color: white;
@@ -235,30 +270,52 @@ a:link, a:visited {
 }
 
 .hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(to right, #2c3e50, #3a4b60);
   color: white;
-  padding: 4rem 2rem;
-  text-align: center;
 }
 
 .hero-title {
-  font-size: 2.5rem;
-  text-transform: uppercase;
-  font-weight: 800;
+  font-size: 3rem;
+  line-height: 1.2;
 }
-
 .hero-subtext {
   font-size: 1.125rem;
   margin-top: 1rem;
-  color: #d1d5db;
   max-width: 700px;
   margin-left: auto;
   margin-right: auto;
 }
 
+/* stack buttons on narrow screens */
+@media (max-width: 768px) {
+  .hero-title { font-size: 2rem; }
+  .hero-buttons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
 .chart-section {
-  padding: 2rem;
+  padding: 4rem 0;
   background-color: #f8fafc;
+}
+
+.chart-container {
+  max-width: 800px;
+  margin: 2rem auto 0;
+}
+
+.floating-overlay {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.floating-overlay.in-view {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .section-title {
@@ -280,6 +337,7 @@ a:link, a:visited {
 .hero-content {
   max-width: 800px;
   margin: auto;
+  padding-bottom: 4rem;
 }
 
 .brand {

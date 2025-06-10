@@ -2,7 +2,7 @@
   <div class="homepage">
     <!-- Hero Section -->
     <section class="hero">
-      <div class="hero-content">
+      <div class="container hero-content">
         <h1 class="hero-title">
           Stem met <span class="brand">VerkiesWijzer</span>
         </h1>
@@ -18,15 +18,17 @@
 
     <!-- Chart Section -->
     <section class="chart-section">
-      <div class="section-title">Stemverdeling per partij</div>
-      <div class="chart-container">
-        <VoteBarChartYear />
-      </div>
+      <div class="container">
+        <div class="section-title">Stemverdeling per partij</div>
+          <div class="chart-container">
+          <VoteBarChartYear />
+        </div>
+        </div>
     </section>
 
     <!-- Floating Call-to-Action -->
     <section class="floating-overlay in-view" ref="triggerRef">
-      <div class="homepage-overlay-text">
+      <div class=" container homepage-overlay-text">
         <h1>Gebruik jouw stem krachtig.</h1>
         <p>Bekijk alle partijen en neem een geïnformeerde beslissing.</p>
         <router-link to="/parties" class="homepage-cta-button">Start Nu</router-link>
