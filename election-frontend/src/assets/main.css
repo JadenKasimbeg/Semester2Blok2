@@ -836,3 +836,89 @@ Homepage
   list-style: none !important;
 }
 
+/*
+============================
+ Forum Page Styling
+============================
+*/
+
+.forum-page .section-title {
+  background-color: #1e2a3a;
+  color: white;
+}
+
+.page-description {
+  margin-bottom: 1.5rem;
+}
+
+.forum-form-wrapper,
+.forum-login-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.forum-textarea {
+  width: 100%;
+  max-width: 800px;
+  height: 120px;
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.forum-login-prompt p {
+  margin: 0;
+}
+
+.subsection-title {
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  color: #1e2a3a;
+  margin: 2rem 0 1rem;
+  text-align: center;
+}
+
+.forum-posts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.forum-post-card {
+  background-color: white;
+  border: 2px solid #27374D;
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  transition: box-shadow 0.2s ease;
+}
+
+.forum-post-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.forum-post-user {
+  font-weight: 600;
+  color: #27374D;
+  margin-bottom: 0.5rem;
+}
+
+.forum-post-content {
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.forum-post-date {
+  font-size: 0.875rem;
+  color: #475569;
+  text-align: right;
+}
+
+/* Reuse .cta-button styles defined earlier */
