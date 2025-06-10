@@ -102,7 +102,14 @@ const routes = [
         name: 'ReportingStations',
         component: ReportingStations,
         props: true
+    },
+
+    {
+        path: '/select-residence',
+        name: 'SelectResidence',
+        component: () => import('@/pages/SelectResidencePage.vue')
     }
+
 
 ];
 

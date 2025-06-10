@@ -1,6 +1,8 @@
 <template>
   <section class="auth-page">
-    <RegisterForm />
+    <form class="auth-form">
+      <RegisterForm />
+    </form>
   </section>
 </template>
 

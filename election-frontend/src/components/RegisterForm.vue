@@ -1,58 +1,50 @@
 <template>
-  <form @submit.prevent="registerUser" class="register-form auth-form">
-    <h2>Registreren</h2>
+  <div class="auth-page">
+    <form @submit.prevent="handleRegister" class="auth-form">
+      <h2>Maak een account aan</h2>
 
-    <label for="name">Naam</label>
-    <input v-model="form.name" type="text" id="name" required />
+      <label for="username">Gebruikersnaam</label>
+      <input id="username" v-model="username" required />
 
-    <label for="email">Email</label>
-    <input v-model="form.email" type="email" id="email" required />
+      <label for="email">Email</label>
+      <input id="email" type="email" v-model="email" required />
 
-    <label for="password">Wachtwoord</label>
-    <input v-model="form.password" type="password" id="password" required />
+      <label for="password">Wachtwoord</label>
+      <input id="password" type="password" v-model="password" required />
 
-    <button type="submit">Registreer</button>
-    <p v-if="isLoading" class="loading-text">Even geduld...</p>
+      <button type="submit">Registreren</button>
 
+      <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+      <p v-if="successMessage" class="success">{{ successMessage }}</p>
 
-    <p v-if="message" :class="{ error: isError, success: !isError }">{{ message }}</p>
-  </form>
-
-  <router-link to="/" class="back-home-link">← Terug naar Home</router-link>
-
+      <router-link to="/login" class="back-home-link">Heb je al een account? Log hier in</router-link>
+    </form>
+  </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import axios from 'axios'
+import { useRouter } from 'vue-router'
 
-const form = ref({
-  name: '',
-  email: '',
-  password: ''
-})
+const router = useRouter()
+const username = ref('')
+const email = ref('')
+const password = ref('')
+const errorMessage = ref('')
+const successMessage = ref('')
 
-const message = ref('')
-const isError = ref(false)
-const isLoading = ref(false)
-
-
-const registerUser = async () => {
-  isLoading.value = true
+const handleRegister = async () => {
+  errorMessage.value = ''
+  successMessage.value = ''
   try {
-    const response = await axios.post('http://localhost:8080/users/register', form.value)
-    message.value = 'Registratie gelukt!'
-    isError.value = false
-    form.value = { name: '', email: '', password: '' }
+    // Simulatie van registratie
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    successMessage.value = 'Registratie gelukt!'
     setTimeout(() => {
-      window.location.href = '/login' // or router.push('/login') if you prefer
-    }, 1200)
+      router.push('/login')
+    }, 1500)
   } catch (err) {
-    message.value = err.response?.data || 'Er is iets misgegaan'
-    isError.value = true
-  } finally {
-    isLoading.value = false
+    errorMessage.value = 'Registratie mislukt. Probeer opnieuw.'
   }
 }
-
 </script>

@@ -12,9 +12,10 @@
     <p v-if="isLoading" class="loading-text">Even geduld...</p>
 
     <p v-if="message" :class="{ error: isError, success: !isError }">{{ message }}</p>
+    <router-link to="/" class="back-home-link">← Terug naar Home</router-link>
+
   </form>
 
-  <router-link to="/" class="back-home-link">← Terug naar Home</router-link>
 
 </template>
 

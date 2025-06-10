@@ -13,6 +13,7 @@
     </aside>
 
     <main class="main-content">
+      <candidate-search-bar />
       <CandidateList />
     </main>
   </div>
@@ -21,6 +22,7 @@
 <script setup>
 import CandidateList from '@/components/CandidateList.vue';
 import { useRoute } from 'vue-router';
+import CandidateSearchBar from "@/components/CandidateSearchBar.vue";
 
 const route = useRoute();
 const partyName = route.params.name || "Naam onbekend";

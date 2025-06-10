@@ -1,5 +1,7 @@
 <script setup>
 import PartyList from '@/components/PartyList.vue'
+import Sidebar from '@/components/Sidebar.vue'
+
 import ResidenceSelect from '@/components/ResidenceSelect.vue'
 import { ref, onMounted } from 'vue'
 import { getParties, getVotesPerResidence } from '@/services/electionService'
@@ -31,22 +33,23 @@ onMounted(fetchNationalParties)
 
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <h2>Filter</h2>
-      <ul>
-        <li>PROVINCIE</li>
-        <li>
-          <router-link to="/constituency" style="text-decoration: none; color: inherit;">
-            Kieskring
-          </router-link>
-        </li>
-        <li>GEMEENTE</li>
-        <li>
-          <ResidenceSelect @update="handleResidenceUpdate" />
-        </li>
-        <router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link>
-      </ul>
-    </aside>
+    <Sidebar/>
+<!--    <aside class="sidebar">-->
+<!--      <h2>Filter</h2>-->
+<!--      <ul>-->
+<!--        <li>PROVINCIE</li>-->
+<!--        <li>-->
+<!--          <router-link to="/constituency" style="text-decoration: none; color: inherit;">-->
+<!--            Kieskring-->
+<!--          </router-link>-->
+<!--        </li>-->
+<!--        <li>GEMEENTE</li>-->
+<!--        <li>-->
+<!--          <ResidenceSelect @update="handleResidenceUpdate" />-->
+<!--        </li>-->
+<!--        <router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link>-->
+<!--      </ul>-->
+<!--    </aside>-->
 
     <main class="main-content">
       <h1>PARTIJEN</h1>

@@ -1,18 +1,21 @@
 <template>
-  <div class="sidebar">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li><router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link></li>
-      </ul>
-    </aside>
-  </div>
+  <aside class="sidebar">
+    <ul>
+      <li><router-link to="/province/votes">Provincie</router-link></li>
+      <li><router-link to="/constituency">Kieskring</router-link></li>
+      <li><router-link to="/municipality-search">Gemeente</router-link></li>
+      <li><router-link to="/select-residence" class="button">Woonplaats</router-link></li>
+      <li><router-link to="/stations">Stembureau</router-link></li>
+    </ul>
+  </aside>
 </template>
 
 
+
 <script>
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
 
 </script>
