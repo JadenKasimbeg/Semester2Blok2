@@ -1,14 +1,26 @@
 <template>
   <aside class="sidebar">
-    <ul>
-      <li><router-link to="/province/votes">Provincie</router-link></li>
-      <li><router-link to="/constituency">Kieskring</router-link></li>
-      <li><router-link to="/municipality-search">Gemeente</router-link></li>
-      <li><router-link to="/select-residence" class="button">Woonplaats</router-link></li>
-      <li><router-link to="/stations">Stembureau</router-link></li>
+    <div class="sidebar-header">Filter</div>
+    <ul class="sidebar-list">
+      <li>
+        <router-link to="/province/votes" active-class="active">Provincie</router-link>
+      </li>
+      <li>
+        <router-link to="/constituency" active-class="active">Kieskring</router-link>
+      </li>
+      <li>
+        <router-link to="/municipality-search" active-class="active">Gemeente</router-link>
+      </li>
+      <li>
+        <router-link to="/select-residence" active-class="active">Woonplaats</router-link>
+      </li>
+      <li>
+        <router-link to="/stations" active-class="active">Stembureau</router-link>
+      </li>
     </ul>
   </aside>
 </template>
+
 
 
 
