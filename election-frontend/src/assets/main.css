@@ -270,6 +270,25 @@ Party Lists
   padding: 2rem;
 }
 
+/* Compare pages: style all selects uniformly */
+.compare-page .select-filter {
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: #9DB2BF;
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  min-width: 200px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.compare-page .select-filter:focus {
+  outline: none;
+  background-color: #b8c9d6;
+  border-color: #3b82f6;
+}
+
+
 .selectors {
   display: flex;
   gap: 2rem;
@@ -391,12 +410,13 @@ Homepage
 }
 
 .section-title {
-  font-size: 1.5rem;
+  background-color: #1e2a3a;
+  color: white;
   text-transform: uppercase;
-  margin-bottom: 1.5rem;
   text-align: center;
-  font-weight: bold;
-  color: #1e2a3a;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
 }
 
 .homepage-overlay-text p {
@@ -439,14 +459,17 @@ Homepage
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
   font-weight: 600;
+  text-transform: uppercase;
   text-decoration: none;
   text-align: center;
   transition: background-color 0.2s, transform 0.2s;
+  margin-bottom: 1.5rem; /* add spacing below */
 }
 .cta-button:hover {
   background-color: #1e2a3a;
   transform: translateY(-2px);
 }
+
 
 .cta-button, .homepage-cta-button {
   background-color: #27374D;
@@ -744,6 +767,7 @@ Homepage
 
 .select-filter:focus {
   outline: 2px solid #3b82f6;
+  border-color: #27374D;
 }
 
 /* Form row for select + button */
