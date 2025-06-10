@@ -48,7 +48,7 @@ import YearSelector from "@/components/YearSelector.vue";
 const reportingStations = ref([]);
 const selectedMunicipality = ref('');
 const searchQuery = ref('');
-const selectedYear = ref("TK2023"); // default
+const selectedYear = ref("");
 
 const municipalities = computed(() => {
   const names = reportingStations.value.map(s => s.municipality);
@@ -80,6 +80,10 @@ const fetchStations = async () => {
 
 watch(selectedYear, () => {
   selectedMunicipality.value = '';
+  searchQuery.value = '';
+});
+
+watch(selectedMunicipality, () => {
   searchQuery.value = '';
 });
 
