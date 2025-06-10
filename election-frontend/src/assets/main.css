@@ -117,13 +117,13 @@ button:hover {
   background-color: #0019aa;
 }
 
+/* Reset button already defined; ensure it sits inline */
 .reset-button {
   background-color: red;
-  padding: 8px 16px;
-  margin-bottom: 16px;
-  font-size: 14px;
+  color: white;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
   border-radius: 6px;
-  transition: background-color 0.3s;
 }
 
 .reset-button:hover {
@@ -230,21 +230,20 @@ Party Lists
   color: #475569;
 }
 
-/* Select Inputs */
+/* Reuse your select-filter style */
 .select-filter {
-  width: 200px;
-  padding: 10px;
-  text-transform: uppercase;
-  background-color: #9DB2BF;
-  color: white;
-  border: none;
-  font-weight: bold;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
   border-radius: 6px;
+  background-color: white;
+  min-width: 200px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
 }
-
 .select-filter:focus {
-  outline: 2px solid #3b82f6;
-  background-color: #b8c9d6;
+  outline: none;
+  border-color: #27374D;
+  background-color: #ffffff;
 }
 
 /* Compare Page */
@@ -283,10 +282,11 @@ Homepage
 }
 
 .page-description {
-  margin: 0.5rem 0 1.5rem;
   color: #475569;
+  margin-bottom: 2rem;
   font-size: 1rem;
   line-height: 1.4;
+  text-align: center;
 }
 
 .homepage {
@@ -350,9 +350,13 @@ Homepage
   background-color: #f8fafc;
 }
 
+/* Chart wrapper */
 .chart-container {
-  max-width: 800px;
-  margin: 2rem auto 0;
+  background-color: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
 }
 
 .floating-overlay {
@@ -694,4 +698,19 @@ Homepage
 
 .select-filter:focus {
   outline: 2px solid #3b82f6;
+}
+
+/* Form row for select + button */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.form-label {
+  font-weight: 600;
+  color: #1e2a3a;
 }

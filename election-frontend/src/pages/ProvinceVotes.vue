@@ -1,70 +1,83 @@
-<script setup>
-import {ref, onMounted, computed} from 'vue';
-import {getProvinceVotes, getTotalPartyVotesPerProvince} from '@/services/electionService';
-import BarChart from "@/barcharts/BarChart.vue";
-
-const provinceVotes = ref({});
-const selectedProvince = ref('');
-const totalPartyVotes = ref([]);
-
-const fetchProvinceVotes = async () => {
-  try {
-    const response = await getProvinceVotes();
-    console.log('Fetched province votes:', response.data);
-    provinceVotes.value = response.data;
-  } catch (error) {
-    console.error("Error fetching province votes:", error);
-  }
-};
-
-const fetchTotalPartyVotes = async () => {
-  try {
-    const response = await getTotalPartyVotesPerProvince();
-    console.log('PartyTotals:', response.data);
-    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
-      registeredName: name,
-      validPartyVotes: votes
-    }));
-  } catch (error) {
-    console.log("Error getting total party votes:", error);
-  }
-};
-
-onMounted(() => {
-  fetchProvinceVotes();
-  fetchTotalPartyVotes();
-});
-
-const parties = computed(() => selectedProvince.value ? (provinceVotes.value[selectedProvince.value] || []) : totalPartyVotes.value);
-</script>
-
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li><router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link></li>
-      </ul>
-    </aside>
+    <Sidebar />
 
-    <div class="main-content">
-      <h1>Stemmen per Provincie</h1>
-      <label for="province">Kies een Provincie:</label>
-      <select v-model="selectedProvince">
-        <option value="" disabled>Kies provincie</option>
-        <option v-for="province in Object.keys(provinceVotes)" :key="province" :value="province">
-          {{ province }}
-        </option>
-      </select>
+    <main class="main-content">
+      <div class="container">
+        <div class="section-title">Stemmen per Provincie</div>
+        <p class="page-description">
+          Kies hieronder een provincie om de stemverdeling per partij te zien.
+          Laat leeg voor een totaaloverzicht over alle provincies.
+        </p>
 
-      <button v-if="selectedProvince" @click="selectedProvince = ''" class="reset-button">
-        ← Terug naar totaaloverzicht
-      </button>
+        <div class="form-row">
+          <label for="province" class="form-label">Provincie :</label>
+          <select
+              id="province"
+              v-model="selectedProvince"
+              class="select-filter"
+          >
+            <option value="" disabled>Kies provincie…</option>
+            <option
+                v-for="prov in Object.keys(provinceVotes)"
+                :key="prov"
+                :value="prov"
+            >
+              {{ prov }}
+            </option>
+          </select>
 
-      <BarChart :parties="parties" :province="selectedProvince"/>
-    </div>
+          <button
+              v-if="selectedProvince"
+              @click="selectedProvince = ''"
+              class="reset-button"
+          >
+            Totaaloverzicht
+          </button>
+        </div>
+
+        <div class="chart-container">
+          <BarChart
+              :parties="parties"
+              :province="selectedProvince"
+          />
+        </div>
+      </div>
+    </main>
   </div>
 </template>
+
+<script setup>
+import { ref, onMounted, computed } from 'vue'
+import { getProvinceVotes, getTotalPartyVotesPerProvince } from '@/services/electionService'
+import Sidebar   from '@/components/Sidebar.vue'
+import BarChart  from '@/barcharts/BarChart.vue'
+
+const provinceVotes     = ref({})
+const totalPartyVotes   = ref([])
+const selectedProvince  = ref('')
+
+const fetchProvinceVotes = async () => {
+  const res = await getProvinceVotes()
+  provinceVotes.value = res.data
+}
+
+const fetchTotalPartyVotes = async () => {
+  const res = await getTotalPartyVotesPerProvince()
+  totalPartyVotes.value = Object.entries(res.data).map(([name, votes]) => ({
+    registeredName: name,
+    validPartyVotes: votes
+  }))
+}
+
+onMounted(() => {
+  fetchProvinceVotes()
+  fetchTotalPartyVotes()
+})
+
+const parties = computed(() =>
+    selectedProvince.value
+        ? (provinceVotes.value[selectedProvince.value] || [])
+        : totalPartyVotes.value
+)
+</script>
