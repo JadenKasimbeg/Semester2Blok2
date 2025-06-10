@@ -14,6 +14,7 @@ import ForumPage from "@/pages/ForumPage.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import ReportingStations from "@/pages/ReportingStations.vue";
 import MunicipalityPage from "@/pages/MunicipalityPage.vue";
+import RegisterPage from "@/pages/RegisterPage.vue";
 
 
 const routes = [
@@ -82,7 +83,8 @@ const routes = [
 
     {
         path: '/register',
-        component: () => import('@/components/RegisterForm.vue')
+        name: 'Register',
+        component: RegisterPage
     },
 
     {

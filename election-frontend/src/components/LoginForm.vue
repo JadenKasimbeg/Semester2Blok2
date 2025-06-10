@@ -9,14 +9,12 @@
     <input v-model="form.password" type="password" id="password" required />
 
     <button type="submit">Log in</button>
+
     <p v-if="isLoading" class="loading-text">Even geduld...</p>
-
     <p v-if="message" :class="{ error: isError, success: !isError }">{{ message }}</p>
-    <router-link to="/" class="back-home-link">← Terug naar Home</router-link>
 
+    <router-link to="/register" class="back-home-link">Nog geen account? Registreer hier</router-link>
   </form>
-
-
 </template>
 
 <script setup>
@@ -28,7 +26,6 @@ import { useAuth } from '@/composables/useAuth'
 const router = useRouter()
 const { login } = useAuth()
 
-
 const form = ref({
   email: '',
   password: ''
@@ -38,7 +35,6 @@ const message = ref('')
 const isError = ref(false)
 const isLoading = ref(false)
 
-
 const loginUser = async () => {
   isLoading.value = true
   try {
@@ -47,9 +43,7 @@ const loginUser = async () => {
     login(token)
     message.value = 'Inloggen gelukt!'
     isError.value = false
-    setTimeout(() => {
-      router.push('/') // delayed navigation
-    }, 1200)
+    setTimeout(() => router.push('/'), 1200)
   } catch (err) {
     message.value = err.response?.data || 'Er is iets misgegaan'
     isError.value = true
@@ -57,5 +51,4 @@ const loginUser = async () => {
     isLoading.value = false
   }
 }
-
 </script>
