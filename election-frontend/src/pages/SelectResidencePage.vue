@@ -1,36 +1,40 @@
-<template>
-  <div class="select-residence-page">
-    <h1>Kies jouw woonplaats</h1>
-    <ResidenceSelect @update="handleSelect" />
-
-    <div v-if="selected" class="button-wrapper">
-      <router-link :to="{ path: '/parties', query: { residence: selected } }" class="button">
-        Bevestig selectie
-      </router-link>
-    </div>
-  </div>
-</template>
-
 <script setup>
+import Sidebar from '@/components/Sidebar.vue'
 import ResidenceSelect from '@/components/ResidenceSelect.vue'
 import { ref } from 'vue'
 
 const selected = ref('')
-
-const handleSelect = (val) => {
-  selected.value = val
-}
+const handleSelect = (val) => selected.value = val
 </script>
 
-<style scoped>
-.select-residence-page {
-  max-width: 600px;
-  margin: auto;
-  padding: 2rem;
-  text-align: center;
-}
+<template>
+  <div class="page-container">
+    <Sidebar />
+    <main class="main-content">
+      <div class="container">
+        <div class="section-title">Kies jouw woonplaats</div>
+        <p class="page-description">
+          Selecteer jouw woonplaats om stemgegevens per gemeente te bekijken.
+        </p>
+        <div class="form-row">
+          <ResidenceSelect @update="handleSelect" />
+        </div>
+        <div v-if="selected" class="button-wrapper">
+          <router-link
+              :to="{ path: '/parties', query: { residence: selected } }"
+              class="cta-button"
+          >
+            Bevestig selectie
+          </router-link>
+        </div>
+      </div>
+    </main>
+  </div>
+</template>
 
+<style scoped>
 .button-wrapper {
-  margin-top: 2rem;
+  text-align: center;
+  margin-top: 1.5rem;
 }
 </style>

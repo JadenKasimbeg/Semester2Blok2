@@ -423,6 +423,31 @@ Homepage
   margin-top: 1.5rem;
 }
 
+
+
+/* Wrapper for the button to center it */
+.button-wrapper {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* Confirmation button style (override default blue) */
+.cta-button {
+  display: inline-block;
+  background-color: #27374D;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.cta-button:hover {
+  background-color: #1e2a3a;
+  transform: translateY(-2px);
+}
+
 .cta-button, .homepage-cta-button {
   background-color: #27374D;
   color: white;
