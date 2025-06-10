@@ -760,3 +760,55 @@ Homepage
   font-weight: 600;
   color: #1e2a3a;
 }
+
+/*
+=====================================
+ Reporting Stations List Styling
+=====================================
+*/
+
+/* Reset the UL and turn it into a grid */
+.reporting-stations-list {
+  list-style: none;            /* no bullets */
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Each LI becomes a card */
+.reporting-stations-card {
+  background-color: white;
+  border: 2px solid #27374D;
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hover lift */
+.reporting-stations-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Headings inside the cards */
+.reporting-stations-card h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #27374D;
+  margin-bottom: 0.5rem;
+}
+
+/* Vote text */
+.reporting-stations-card p {
+  font-size: 1rem;
+  color: #475569;
+}
+
+/* Force hide any stray list markers */
+.reporting-stations-list li {
+  list-style: none !important;
+}
+
