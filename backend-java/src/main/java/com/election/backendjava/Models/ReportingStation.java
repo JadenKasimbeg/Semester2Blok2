@@ -8,8 +8,10 @@ public class ReportingStation {
     private String partyName;
     private int votes;
     private String municipality;
+    private String electionId;
 
-    public ReportingStation(String stationId, String partyId, String stationName, String zipcode, String partyName, int votes, String municipality) {
+
+    public ReportingStation(String stationId, String partyId, String stationName, String zipcode, String partyName, int votes, String municipality, String electionId) {
         this.stationId = stationId;
         this.partyId = partyId;
         this.stationName = stationName;
@@ -17,6 +19,7 @@ public class ReportingStation {
         this.partyName = partyName;
         this.votes = votes;
         this.municipality = municipality;
+        this.electionId = electionId;
     }
 
     public String getStationId() {
@@ -41,6 +44,8 @@ public class ReportingStation {
 
     public String getmunicipality() { return municipality; }
 
+    public String getElectionId() { return electionId; }
+
     public void setVotes(int votes) {
         this.votes = votes;
     }
@@ -54,7 +59,8 @@ public class ReportingStation {
                 "zipCode='" + zipcode + ", " +
                 "partyName='" + partyName + ", " +
                 "validVotes=" + votes + ", " +
-                "municipality" + municipality;
+                "municipality='" + municipality + ", " +
+                "electionId'" + electionId;
     }
 }
 

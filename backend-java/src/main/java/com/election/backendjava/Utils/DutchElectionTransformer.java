@@ -86,19 +86,21 @@ public class DutchElectionTransformer implements Transformer<Election> {
     @Override
     public void registerUnitVotes(Map<String, String> unitVotesData) {
         String rId = unitVotesData.get("ReportingUnitIdentifier");
+        String rPartyId = unitVotesData.get("AffiliationIdentifier");
         String rName = unitVotesData.get("ReportingStationName");
         String rZipcode = unitVotesData.get("ZipCode");
-        String rPartyId = unitVotesData.get("AffiliationIdentifier");
+        String rElectionId = unitVotesData.get("ElectionIdentifier");
         String rParty = partyMap.containsKey(rPartyId)
                 ? partyMap.get(rPartyId).getRegisteredName()
                 : null;
+
         int rVotes = Integer.parseInt(unitVotesData.get("ValidVotes"));
-        String rAuthorityName = unitVotesData.get("MunicipalityName");
+        String rAuthorityName = unitVotesData.get("AuthorityName");
 
 //        System.out.printf(rName);
 
         if (rPartyId != null && rZipcode != null) {
-            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName);
+            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName,rElectionId);
             reportingStationData.add(rList);
 //            System.out.println(rList);
         } else {

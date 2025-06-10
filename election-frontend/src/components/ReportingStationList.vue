@@ -1,36 +1,84 @@
+<script setup>
+import { ref, onMounted, computed, watch } from 'vue'
+import { getAllReportingStations } from '@/services/electionService.js'
+import YearSelector from '@/components/YearSelector.vue'
+import ReportingStationSearchBar from '@/components/ReportingStationSearchBar.vue'
+
+const reportingStations    = ref([])
+const selectedYear         = ref('TK2023')
+const selectedMunicipality = ref('')
+const searchQuery          = ref('')
+
+// load stations
+onMounted(async () => {
+  const { data } = await getAllReportingStations()
+  reportingStations.value = data
+})
+
+// reset filters on year change
+watch(selectedYear, () => {
+  selectedMunicipality.value = ''
+  searchQuery.value = ''
+})
+
+// list of unique municipalities
+const municipalities = computed(() => [
+  ...new Set(reportingStations.value.map(s => s.municipality))
+].filter(Boolean))
+
+// apply all filters
+const filteredStations = computed(() =>
+    reportingStations.value.filter(st => {
+      const okYear = !selectedYear.value || st.electionId === selectedYear.value
+      const okMun  = !selectedMunicipality.value || st.municipality === selectedMunicipality.value
+      const okSta  = !searchQuery.value || st.stationName.toLowerCase() === searchQuery.value.toLowerCase()
+      return okYear && okMun && okSta
+    })
+)
+
+const handleSearch = q => searchQuery.value = q
+</script>
+
 <template>
-  <h1>Stemmen per stembureau</h1>
+  <!-- Controls row -->
+  <div class="form-row">
+    <YearSelector
+        v-model:selectedYear="selectedYear"
+        class="select-filter"
+    />
 
-  <label for="contest">Kies een Gemeente:</label>
-  <select v-model="selectedMunicipality">
-    <option value="" disabled>Gemeente</option>
-    <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
-  </select>
+    <select
+        v-model="selectedMunicipality"
+        class="select-filter"
+    >
+      <option disabled value="">Gemeente</option>
+      <option v-for="m in municipalities" :key="m" :value="m">
+        {{ m }}
+      </option>
+    </select>
 
-  <h2 v-if="filteredStations.length > 0">Stembureaus</h2>
-  <h2 v-else>Partijgegevens worden geladen...</h2>
+    <ReportingStationSearchBar
+        v-if="selectedMunicipality"
+        :allStations="reportingStations"
+        :selectedMunicipality="selectedMunicipality"
+        @update:search="handleSearch"
+        class="search-input"
+    />
+  </div>
 
-  <ReportingStationSearchBar
-      v-if="selectedMunicipality"
-      :allStations="reportingStations"
-      :selectedMunicipality="selectedMunicipality"
-      @update:search="handleSearch"
-  />
-
-  <ul v-if="selectedMunicipality">
+  <!-- Grid of station cards -->
+  <ul v-if="selectedMunicipality" class="reporting-stations-list">
     <li
-        v-for="station in filteredStations"
-        :key="station.stationId + station.partyId"
+        v-for="st in filteredStations"
+        :key="`${st.electionId}-${st.stationId}-${st.partyId}`"
         class="reporting-stations-card"
     >
-      <h3>
-        Partij: {{ station.partyName }}
-      </h3>
-      <p>Stemmen: {{ station.votes }}</p>
+      <h3>Partij: {{ st.partyName }}</h3>
+      <p>Stemmen: {{ st.votes.toLocaleString() }}</p>
     </li>
   </ul>
 
-  <!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
+<!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
 
   <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
 </template>
@@ -40,6 +88,7 @@ import { ref, onMounted, computed } from 'vue';
 import axios from 'axios';
 import ReportingStationSearchBar from "@/components/ReportingStationSearchBar.vue";
 import BarChartStations from "@/barcharts/BarChartStations.vue";
+import {getAllReportingStations} from "@/services/electionService.js";
 
 const reportingStations = ref([]);
 const selectedMunicipality = ref('');
@@ -65,7 +114,7 @@ const handleSearch = (query) => {
 
 const fetchStations = async () => {
   try {
-    const response = await axios.get('http://localhost:8080/stations');
+    const response = await getAllReportingStations();
     reportingStations.value = response.data;
   } catch (error) {
     console.error('Failed to fetch data', error);

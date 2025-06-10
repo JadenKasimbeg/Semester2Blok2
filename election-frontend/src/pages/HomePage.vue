@@ -1,49 +1,51 @@
 <template>
   <div class="homepage">
-    <nav class="homepage-navbar">
-      <div class="homepage-nav-links">
-        <router-link to="/parties">Stemmen</router-link>
-        <router-link to="/compare">Vergelijk</router-link>
-        <router-link to="/forum">Forum</router-link>
-
-      </div>
-      <div class="homepage-nav-links login-register">
-        <template v-if="!isLoggedIn">
-          <router-link to="/login" class="homepage-login">Log in</router-link>
-          <router-link to="/register" class="homepage-login">Registreer</router-link>
-        </template>
-        <template v-else>
-          <span class="homepage-login">👤 {{ userName }}</span>
-          <button @click="logout" class="homepage-login">Log uit</button>
-        </template>
-      </div>
-
-    </nav>
-
-    <div class="chart-hero-section">
-      <div class="chart-container">
-        <VoteBarChartYear />
-      </div>
-
-      <div class="floating-overlay" :class="{ 'in-view': isInView }">
-        <div ref="triggerRef" class="homepage-overlay-text">
-          <h1>WEET JIJ WEL GENOEG OVER DE VERKIEZINGEN?</h1>
-          <router-link to="/parties" class="homepage-cta-button">Leer meer ></router-link>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-content">
+        <h1 class="hero-title">
+          Stem met <span class="brand">VerkiesWijzer</span>
+        </h1>
+        <p class="hero-subtext">
+          Begrijp hoe Nederland stemt. Bekijk partijen. Vergelijk ideeën.
+        </p>
+        <div class="hero-buttons">
+          <router-link to="/parties" class="cta-button">Bekijk Partijen</router-link>
+          <router-link to="/compare" class="cta-button">Vergelijk Standpunten</router-link>
         </div>
       </div>
-    </div>
+    </section>
 
+    <!-- Chart Section -->
+    <section class="chart-section">
+      <div class="container">
+        <div class="section-title">Stemverdeling per partij</div>
+          <div class="chart-container">
+          <VoteBarChartYear />
+        </div>
+        </div>
+    </section>
+
+    <!-- Floating Call-to-Action -->
+    <section class="floating-overlay in-view" ref="triggerRef">
+      <div class=" container homepage-overlay-text">
+        <h1>Gebruik jouw stem krachtig.</h1>
+        <p>Bekijk alle partijen en neem een geïnformeerde beslissing.</p>
+        <router-link to="/parties" class="homepage-cta-button">Start Nu</router-link>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import VoteBarChartYear from "@/barcharts/VoteBarChartYear.vue";
-import { useAuth } from '@/composables/useAuth'
+import { useRoute } from 'vue-router'
+import VoteBarChartYear from '@/barcharts/VoteBarChartYear.vue'
 
-const { isLoggedIn, userName, logout } = useAuth()
 const isInView = ref(false)
 const triggerRef = ref(null)
+const route = useRoute()
+
 let observer
 
 onMounted(() => {
@@ -52,7 +54,7 @@ onMounted(() => {
         isInView.value = entry.isIntersecting
       },
       {
-        threshold: 0.3,
+        threshold: 0.3
       }
   )
 
@@ -66,4 +68,6 @@ onUnmounted(() => {
     observer.unobserve(triggerRef.value)
   }
 })
+
+const isActive = (path) => route.path.startsWith(path)
 </script>

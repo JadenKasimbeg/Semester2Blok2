@@ -39,7 +39,8 @@ public class ReportingStationService {
                         station.getZipcode(),
                         station.getPartyName(),
                         station.getVotes(),
-                        station.getmunicipality()
+                        station.getmunicipality(),
+                        station.getElectionId()
                 ));
             }
         }

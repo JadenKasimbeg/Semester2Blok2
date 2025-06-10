@@ -1,16 +1,14 @@
 <template>
-  <div>
-    <h1>Partij: {{ partyName.toUpperCase() }}</h1>
-    <h2>Kandidaten</h2>
-    <CandidateSearchBar @update:search="handleSearch" />
-    <ul class="candidate-list">
-      <li v-for="candidate in candidates"
-          :key="candidate.name"
-          class="candidate-card"
-      >
-        {{ candidate.name }} — {{ candidate.votes.toLocaleString() }} stemmen
-      </li>
-    </ul>
+  <div class="candidate-list">
+    <div
+        class="candidate-card"
+        v-for="candidate in candidates"
+        :key="candidate.id"
+    >
+      <h3>{{ candidate.name }}</h3>
+<!--      <p><strong>Partij:</strong> {{ candidate.partyName }}</p>-->
+      <p><strong>Stemmen:</strong> {{ candidate.votes }}</p>
+    </div>
   </div>
 </template>
 
@@ -27,6 +25,14 @@ const partyId = route.params.id;
 const candidates = ref([]);
 const partyName = ref('Naam Onbekend');
 const search = ref('');
+
+const props = defineProps({
+  candidates: {
+    type: Array,
+    required: true
+  }
+})
+
 
 const fetchCandidates = async () => {
   try {
