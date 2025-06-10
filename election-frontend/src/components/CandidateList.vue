@@ -6,7 +6,7 @@
         :key="candidate.id"
     >
       <h3>{{ candidate.name }}</h3>
-      <p><strong>Partij:</strong> {{ candidate.partyName }}</p>
+<!--      <p><strong>Partij:</strong> {{ candidate.partyName }}</p>-->
       <p><strong>Stemmen:</strong> {{ candidate.votes }}</p>
     </div>
   </div>

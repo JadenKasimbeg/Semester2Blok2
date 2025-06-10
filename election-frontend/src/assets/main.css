@@ -179,23 +179,55 @@ Party Lists
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
-
-/* Candidates Grid */
-.candidate-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
+/* Search Bar */
+.search-bar {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.search-input {
+  width: 100%;
+  max-width: 400px;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+.search-input:focus {
+  outline: none;
+  border-color: #27374D;
 }
 
+
+/* Candidate Grid */
+.candidate-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Candidate Card */
 .candidate-card {
   background-color: white;
-  padding: 1rem;
-  border-radius: 8px;
-  text-align: left;
-  font-weight: 500;
   border: 2px solid #27374D;
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.candidate-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.candidate-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.candidate-votes {
+  font-size: 1rem;
+  color: #475569;
 }
 
 /* Select Inputs */
@@ -248,6 +280,13 @@ Homepage
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
+}
+
+.page-description {
+  margin: 0.5rem 0 1.5rem;
+  color: #475569;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .homepage {
