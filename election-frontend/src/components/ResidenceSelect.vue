@@ -1,22 +1,23 @@
+<!-- ResidenceSelect.vue -->
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import axios from 'axios'
 
 const residences = ref([])
-const selected = ref('')
-
-const emit = defineEmits(['update'])
+const selected   = ref('')
+const emit       = defineEmits(['update'])
 
 const fetchResidences = async () => {
-  const response = await axios.get('http://localhost:8080/national/residences')
-  residences.value = Array.from(response.data).sort()
+  try {
+    const { data } = await axios.get('http://localhost:8080/national/residences')
+    residences.value = Array.isArray(data) ? data.sort() : []
+  } catch (e) {
+    console.error('Error fetching residences', e)
+  }
 }
 
 onMounted(fetchResidences)
-
-watch(selected, (val) => {
-  if (val) emit('update', val)
-})
+watch(selected, (val) => val && emit('update', val))
 </script>
 
 <template>
@@ -27,3 +28,11 @@ watch(selected, (val) => {
     </option>
   </select>
 </template>
+
+<style scoped>
+.select-filter {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+</style>

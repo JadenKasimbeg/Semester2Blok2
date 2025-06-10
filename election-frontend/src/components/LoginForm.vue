@@ -1,5 +1,5 @@
 <template>
-  <form @submit.prevent="loginUser" class="login-form">
+  <form @submit.prevent="loginUser" class="auth-form">
     <h2>Log in</h2>
 
     <label for="email">Email</label>
@@ -10,7 +10,10 @@
 
     <button type="submit">Log in</button>
 
+    <p v-if="isLoading" class="loading-text">Even geduld...</p>
     <p v-if="message" :class="{ error: isError, success: !isError }">{{ message }}</p>
+
+    <router-link to="/register" class="back-home-link">Nog geen account? Registreer hier</router-link>
   </form>
 </template>
 
@@ -30,18 +33,22 @@ const form = ref({
 
 const message = ref('')
 const isError = ref(false)
+const isLoading = ref(false)
 
 const loginUser = async () => {
+  isLoading.value = true
   try {
     const response = await axios.post('http://localhost:8080/users/login', form.value)
     const token = response.data.token
     login(token)
     message.value = 'Inloggen gelukt!'
     isError.value = false
-    router.push('/') // navigeer naar homepage
+    setTimeout(() => router.push('/'), 1200)
   } catch (err) {
     message.value = err.response?.data || 'Er is iets misgegaan'
     isError.value = true
+  } finally {
+    isLoading.value = false
   }
 }
 </script>
