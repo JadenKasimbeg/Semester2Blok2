@@ -140,37 +140,45 @@ a:link, a:visited {
   text-decoration: none;
 }
 
-/* Party Lists */
-.party-list-wrapper, .party-list, .party-list1 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+/*
+============
+Party Lists
+============
+*/
+/* Party List Cards */
+.party-list-wrapper {
   width: 100%;
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  padding: 2rem 0;
 }
 
-.party-list1 li,
+.party-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .party-item-link {
   display: block;
-  width: 500px;
-  max-width: 600px;
-  margin-bottom: 10px;
-  border: 2px solid #27374D;
-  border-radius: 5px;
-  padding: 20px;
   background-color: white;
+  border: 2px solid #27374D;
+  border-radius: 8px;
+  padding: 1.5rem;
   text-align: center;
-  color: black;
-  transition: background-color 0.2s ease;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #27374D;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .party-item-link:hover {
-  background-color: #dbe9ff;
-  color: #27374D;
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
+
 
 /* Candidates Grid */
 .candidate-list {
@@ -372,6 +380,7 @@ Homepage
 
 /* Chart & Floating Overlay */
 .chart-container {
+  color: white;
   background-color: #1e2a3a;
   padding: 2rem;
   border-radius: 12px;
@@ -549,37 +558,57 @@ Homepage
   background-color: #f4f6f8;
 }
 
-/* Sidebar Consistency */
+/*
+=====================
+ Sidebar Consistency
+=====================
+ */
 .sidebar {
-  background-color: #9DB2BF;
+  width: 220px;
   padding: 1.5rem 1rem;
-  width: 200px;
-  height: 100%;
-  font-weight: bold;
-  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e2e8f0;
 }
 
-.sidebar ul {
+.sidebar-header {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e2a3a;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sidebar-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.sidebar li {
-  margin-bottom: 1.5rem;
+.sidebar-list li + li {
+  margin-top: 0.75rem;
 }
 
-.sidebar a {
-  text-decoration: none;
+.sidebar-list a {
+  display: block;
+  padding: 0.5rem 0.75rem;
   color: #1e2a3a;
+  font-weight: 600;
   text-transform: uppercase;
-  font-weight: bold;
-  transition: color 0.2s;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-.sidebar a:hover {
-  color: #3b82f6;
+.sidebar-list a:hover {
+  background-color: #e2e8f0;
 }
+
+.sidebar-list a.active {
+  background-color: #27374D;
+  color: #ffffff;
+}
+
 
 /* Global Section Titles */
 .section-title {
