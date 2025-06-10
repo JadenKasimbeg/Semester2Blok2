@@ -1,40 +1,44 @@
 <template>
-  <h1>Stemmen per stembureau</h1>
+  <!-- Controls row -->
+  <div class="form-row">
+    <YearSelector @update:year="selectedYear = $event" />
 
-  <YearSelector @update:year="selectedYear = $event" />
+    <select
+        v-if="selectedYear"
+        v-model="selectedMunicipality"
+        class="select-filter"
+    >
+      <option disabled value="">Gemeente</option>
+      <option v-for="m in municipalities" :key="m" :value="m">
+        {{ m }}
+      </option>
+    </select>
 
-  <label v-if="selectedYear" for="contest">Kies een Gemeente:</label>
-  <select v-if="selectedYear" v-model="selectedMunicipality">
-    <option value="" disabled>Gemeente</option>
-    <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
-  </select>
+    <ReportingStationSearchBar
+        v-if="selectedMunicipality"
+        :allStations="reportingStations"
+        :selectedMunicipality="selectedMunicipality"
+        @update:search="handleSearch"
+        class="search-input"
+    />
+  </div>
 
-  <h2 v-if="filteredStations.length > 0">Stembureaus</h2>
-  <h2 v-else>Partijgegevens worden geladen...</h2>
-
-  <ReportingStationSearchBar
-      v-if="selectedMunicipality"
-      :allStations="reportingStations"
-      :selectedMunicipality="selectedMunicipality"
-      @update:search="handleSearch"
-  />
-
-  <ul v-if="selectedMunicipality">
+  <!-- Grid of station cards -->
+  <ul v-if="selectedMunicipality" class="reporting-stations-list">
     <li
-        v-for="station in filteredStations"
+        v-for="st in filteredStations"
         :key="station.electionId + '-' + station.stationId + '-' + station.partyId"
         class="reporting-stations-card"
     >
-      <h3>
-        Partij: {{ station.partyName }}
-      </h3>
+      <h3>Partij: {{ station.partyName }}</h3>
       <p>Stemmen: {{ station.votes }}</p>
     </li>
   </ul>
 
-<!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
-
-  <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
+  <!-- Fallback message -->
+  <p v-else class="page-description">
+    Kies een gemeente en jaar om stembureaus te tonen.
+  </p>
 </template>
 
 <script setup>
