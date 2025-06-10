@@ -1,19 +1,35 @@
 <template>
   <div class="homepage">
+    <!-- Hero Section -->
     <section class="hero">
       <div class="hero-content">
-        <h1>Welkom bij <span class="brand">VerkiesWijzer</span></h1>
-        <p>Ontdek hoe Nederland stemt. Vergelijk partijen. Maak je keuze bewust.</p>
+        <h1 class="hero-title">
+          Stem met <span class="brand">VerkiesWijzer</span>
+        </h1>
+        <p class="hero-subtext">
+          Begrijp hoe Nederland stemt. Bekijk partijen. Vergelijk ideeën.
+        </p>
         <div class="hero-buttons">
-          <router-link to="/parties" class="cta-button">Bekijk partijen</router-link>
-          <router-link to="/compare" class="cta-button">Vergelijk standpunten</router-link>
+          <router-link to="/parties" class="cta-button">Bekijk Partijen</router-link>
+          <router-link to="/compare" class="cta-button">Vergelijk Standpunten</router-link>
         </div>
       </div>
     </section>
 
+    <!-- Chart Section -->
     <section class="chart-section">
+      <div class="section-title">Stemverdeling per partij</div>
       <div class="chart-container">
         <VoteBarChartYear />
+      </div>
+    </section>
+
+    <!-- Floating Call-to-Action -->
+    <section class="floating-overlay in-view" ref="triggerRef">
+      <div class="homepage-overlay-text">
+        <h1>Gebruik jouw stem krachtig.</h1>
+        <p>Bekijk alle partijen en neem een geïnformeerde beslissing.</p>
+        <router-link to="/parties" class="homepage-cta-button">Start Nu</router-link>
       </div>
     </section>
   </div>
@@ -23,9 +39,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import VoteBarChartYear from '@/barcharts/VoteBarChartYear.vue'
-import { useAuth } from '@/composables/useAuth'
 
-const { isLoggedIn, userName, logout } = useAuth()
 const isInView = ref(false)
 const triggerRef = ref(null)
 const route = useRoute()
@@ -55,4 +69,3 @@ onUnmounted(() => {
 
 const isActive = (path) => route.path.startsWith(path)
 </script>
-

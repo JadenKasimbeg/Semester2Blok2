@@ -241,6 +241,42 @@ a:link, a:visited {
   text-align: center;
 }
 
+.hero-title {
+  font-size: 2.5rem;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.hero-subtext {
+  font-size: 1.125rem;
+  margin-top: 1rem;
+  color: #d1d5db;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.chart-section {
+  padding: 2rem;
+  background-color: #f8fafc;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-weight: bold;
+  color: #1e2a3a;
+}
+
+.homepage-overlay-text p {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: #1e2a3a;
+}
+
+
 .hero-content {
   max-width: 800px;
   margin: auto;
