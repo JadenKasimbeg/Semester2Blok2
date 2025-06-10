@@ -9,9 +9,8 @@ import java.util.List;
 import java.util.Map;
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/constituency") //constituencies
+@RequestMapping("/constituency/{electionIdentifier}")
 public class ConstituencyController {
-
     private final ConstituencyService constituencyService;
 
     public ConstituencyController(ConstituencyService constituencyService) {
@@ -19,13 +18,14 @@ public class ConstituencyController {
     }
 
     @GetMapping("")
-    public List<Constituency> getAll() {
+    public List<Constituency> getAll(@PathVariable String electionIdentifier) {
         List<Constituency> constituencyVotes = constituencyService.getConstituencyVotes();
-        return constituencyService.getConstituencyVotes();
+        return constituencyService.getConstituencyVotes(electionIdentifier);
     }
 
     @GetMapping("/candidates")
     public List<Map<String, Object>> getVotesWithNames(
+            @PathVariable String electionIdentifier,
             @RequestParam(required = false) String contestName,
             @RequestParam(required = false) int affiliationId
     ) {
@@ -34,13 +34,13 @@ public class ConstituencyController {
 
     // for pie chart
     @GetMapping("/party-totals")
-    public Map<String, Integer> getTotalVotesPerParty() {
-        return constituencyService.getTotalVotesPerParty();
+    public Map<String, Integer> getTotalVotesPerParty(@PathVariable String electionIdentifier) {
+        return constituencyService.getTotalVotesPerParty(electionIdentifier);
     }
 
     @GetMapping("/unique-constituency")
-    public List<String> getUniqueContests() {
-        return constituencyService.getUniqueContestNames();
+    public List<String> getUniqueContests(@PathVariable String electionIdentifier) {
+        return constituencyService.getUniqueContestNames(electionIdentifier);
     }
 
 }
