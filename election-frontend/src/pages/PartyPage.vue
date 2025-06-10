@@ -38,6 +38,9 @@ onMounted(fetchNationalParties)
      <main class="main-content">
        <div class="container">
          <div class="section-title">Partijen</div>
+         <p class="page-description">
+           Een lijst aan partijen met de hoeveelheid stemmen verkregen.
+         </p>
          <PartyList :parties="parties" />
        </div>
     </main>
