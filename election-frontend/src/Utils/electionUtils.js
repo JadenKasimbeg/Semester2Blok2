@@ -7,6 +7,10 @@ export function normalizeName(str) {
     return str?.trim().replace(/[’‘]/g, "'").replace(/"/g, '') ?? '';
 }
 
+/**
+ * Extract unique years from a list of constituency vote entries.
+ * Used for populating <YearSelector>.
+ */
 
 export function extractYearsFromList(list) {
     const yearSet = new Set();
