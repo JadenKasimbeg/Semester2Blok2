@@ -233,9 +233,10 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String electionDate = constituencyVoteData.get("ElectionDate");
         int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
 
-        CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap);
+        String compositeKey = electionIdentifier + "::" + contestIdentifier;
 
         if (candidateIdentifier == 0) {
+            CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap, compositeKey);
             Constituency constituency = new Constituency(
                     electionCategory, registeredName, contestName, validPartyVotes,
                     electionName, electionIdentifier, affiliationIdentifier,
@@ -243,9 +244,8 @@ public class DutchElectionTransformer implements Transformer<Election> {
             checkParty.addPartyConstituencyIfNotExists(contestIdentifier, constituency);
         }
 
-        CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap);
-
         if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
+            CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap, compositeKey);
             Constituency candidateVote = new Constituency(
                     electionCategory, registeredName, contestName, 0,
                     electionName, electionIdentifier, affiliationIdentifier,
