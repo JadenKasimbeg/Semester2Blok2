@@ -22,6 +22,11 @@ export function extractYearsFromList(list) {
     return Array.from(yearSet);
 }
 
+/**
+ * Extract unique contests (e.g., Kieskringen) for a given year.
+ * Returns normalized names to ensure consistency with later comparisons.
+ */
+
 export function extractUniqueContestsByYear(list, year) {
     const seen = new Set();
     return list
