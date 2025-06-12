@@ -1,70 +1,98 @@
 <script setup>
-import {ref, onMounted, computed} from 'vue';
-import {getProvinceVotes, getTotalPartyVotesPerProvince} from '@/services/electionService';
+import { ref, onMounted, computed, watch } from 'vue';
+import { getProvinceVotes } from '@/services/electionService';
 import BarChart from "@/barcharts/BarChart.vue";
+import YearSelector from "@/components/YearSelector.vue";
+import {
+  extractYearsFromList,
+  normalizeName,
+  groupPartyVotes
+} from "@/Utils/electionUtils";
 
 const provinceVotes = ref({});
 const selectedProvince = ref('');
-const totalPartyVotes = ref([]);
+const selectedYear = ref('');
+const availableYears = ref([]);
 
+// Fetch province votes
 const fetchProvinceVotes = async () => {
   try {
     const response = await getProvinceVotes();
-    console.log('Fetched province votes:', response.data);
     provinceVotes.value = response.data;
+    availableYears.value = extractYearsFromList(
+        Object.values(response.data).flat()
+    );
   } catch (error) {
     console.error("Error fetching province votes:", error);
   }
 };
 
-const fetchTotalPartyVotes = async () => {
-  try {
-    const response = await getTotalPartyVotesPerProvince();
-    console.log('PartyTotals:', response.data);
-    totalPartyVotes.value = Object.entries(response.data).map(([name, votes]) => ({
-      registeredName: name,
-      validPartyVotes: votes
-    }));
-  } catch (error) {
-    console.log("Error getting total party votes:", error);
-  }
-};
+onMounted(fetchProvinceVotes);
 
-onMounted(() => {
-  fetchProvinceVotes();
-  fetchTotalPartyVotes();
+const availableProvinces = computed(() => {
+  if (!selectedYear.value) return [];
+  return Object.keys(provinceVotes.value)
+      .filter(key => key.includes(`::${selectedYear.value}`))
+      .map(key => key.split('::')[0]);
 });
 
-const parties = computed(() => selectedProvince.value ? (provinceVotes.value[selectedProvince.value] || []) : totalPartyVotes.value);
+const parties = computed(() => {
+  if (!selectedYear.value) return [];
+
+  const allVotes = selectedProvince.value
+      ? provinceVotes.value[`${selectedProvince.value}::${selectedYear.value}`] || []
+      : Object.entries(provinceVotes.value)
+          .filter(([key]) => key.includes(`::${selectedYear.value}`))
+          .flatMap(([_, votes]) => votes);
+
+  return groupPartyVotes(allVotes);
+});
+
+watch(selectedYear, () => {
+  selectedProvince.value = '';
+});
 </script>
 
 <template>
   <div class="page-container">
     <aside class="sidebar">
       <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
+        <li><router-link to="/province/votes">Provincie</router-link></li>
+        <li><router-link to="/constituency">Kieskring</router-link></li>
+        <li><router-link to="/municipality-search">Gemeente</router-link></li>
         <li>Woonplaats</li>
-        <li><router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link></li>
+        <li><router-link to="/stations">Stembureau</router-link></li>
       </ul>
     </aside>
 
     <div class="main-content">
       <h1>Stemmen per Provincie</h1>
-      <label for="province">Kies een Provincie:</label>
-      <select v-model="selectedProvince">
-        <option value="" disabled>Kies provincie</option>
-        <option v-for="province in Object.keys(provinceVotes)" :key="province" :value="province">
-          {{ province }}
-        </option>
-      </select>
 
-      <button v-if="selectedProvince" @click="selectedProvince = ''" class="reset-button">
-        ← Terug naar totaaloverzicht
-      </button>
+      <YearSelector :years="availableYears" @update:year="selectedYear = $event" />
 
-      <BarChart :parties="parties" :province="selectedProvince"/>
+      <div v-if="selectedYear">
+        <label for="province">Kies een Provincie:</label>
+        <select v-model="selectedProvince">
+          <option disabled value="">Kies provincie</option>
+          <option v-for="province in availableProvinces" :key="province" :value="province">
+            {{ province }}
+          </option>
+        </select>
+
+        <button v-if="selectedProvince" @click="selectedProvince = ''" class="reset-button">
+          ← Terug naar totaaloverzicht
+        </button>
+
+        <BarChart
+            v-if="parties.length > 0"
+            :parties="parties"
+            :province="selectedProvince"
+        />
+        <p v-else>Geen gegevens beschikbaar.</p>
+      </div>
+
+      <p v-else>Selecteer eerst een verkiezingsjaar.</p>
     </div>
   </div>
 </template>
+
