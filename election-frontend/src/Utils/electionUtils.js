@@ -21,3 +21,19 @@ export function extractYearsFromList(list) {
     }
     return Array.from(yearSet);
 }
+
+export function extractUniqueContestsByYear(list, year) {
+    const seen = new Set();
+    return list
+        .filter(c =>
+            c.electionIdentifier === year &&
+            c.candidateIdentifier === 0 &&
+            !!c.contestName
+        )
+        .map(c => normalizeName(c.contestName))
+        .filter(name => {
+            if (seen.has(name)) return false;
+            seen.add(name);
+            return true;
+        });
+}
