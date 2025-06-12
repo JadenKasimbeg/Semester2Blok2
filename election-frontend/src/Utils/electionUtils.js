@@ -43,6 +43,11 @@ export function extractUniqueContestsByYear(list, year) {
         });
 }
 
+/**
+ * Group votes by party. Useful for merging duplicates in visualizations.
+ * Returns an array of objects like:
+ * { registeredName: 'Party A', validPartyVotes: 1234 }
+ */
 export function groupPartyVotes(list) {
     const grouped = {};
 
