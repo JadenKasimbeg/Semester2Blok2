@@ -42,3 +42,22 @@ export function extractUniqueContestsByYear(list, year) {
             return true;
         });
 }
+
+export function groupPartyVotes(list) {
+    const grouped = {};
+
+    for (const item of list) {
+        const key = item.affiliationIdentifier;
+        if (!grouped[key]) {
+            grouped[key] = {
+                registeredName: item.registeredName,
+                validPartyVotes: 0,
+                affiliationIdentifier: item.affiliationIdentifier
+            };
+        }
+        grouped[key].validPartyVotes += item.validPartyVotes;
+    }
+
+    return Object.values(grouped);
+}
+
