@@ -502,18 +502,14 @@ Homepage
 
 /* Chart & Floating Overlay */
 .chart-container {
-  color: white;
-  background-color: #1e2a3a;
-  padding: 2rem;
+  color: black;
+  padding: 3rem;
   border-radius: 12px;
   margin: 2rem auto;
   max-width: 90%;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
-.chart-container canvas {
-  background-color: #1e2a3a;
-}
 
 .floating-overlay {
   margin-top: 2rem;

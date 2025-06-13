@@ -128,7 +128,8 @@ watch(selectedYear, () => {
           <div v-if="selectedContest">
             <BarChart :parties="parties" :contest="selectedContest" />
         </div>
-      </div>
+          <p v-else>Geen gegevens beschikbaar.</p>
+        </div>
       </div>
     </main>
   </div>
