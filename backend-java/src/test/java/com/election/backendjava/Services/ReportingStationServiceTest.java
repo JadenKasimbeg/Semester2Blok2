@@ -36,4 +36,19 @@ public class ReportingStationServiceTest {
         assertEquals(1, result.size());
         assertEquals(250, result.get(0).getVotes());
     }
+
+    @Test
+    public void testDistinctStations() {
+        ArrayList<ReportingStation> input = new ArrayList<>(List.of(
+                new ReportingStation("1", "P1", "Station A", "1234AB", "Party A", 80, "Utrecht", "E1"),
+                new ReportingStation("2", "P2", "Station B", "5678CD", "Party B", 200, "Eindhoven", "E1")
+        ));
+
+        when(transformer.getReportingStations()).thenReturn(input);
+
+        List<ReportingStation> result = service.getMergedReportingStations();
+        assertEquals(2, result.size());
+    }
+
+
 }
