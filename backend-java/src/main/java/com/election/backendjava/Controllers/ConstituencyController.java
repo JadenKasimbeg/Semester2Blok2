@@ -9,9 +9,8 @@ import java.util.List;
 import java.util.Map;
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
-@RequestMapping("/constituency") //constituencies
+@RequestMapping("/constituency")
 public class ConstituencyController {
-
     private final ConstituencyService constituencyService;
 
     public ConstituencyController(ConstituencyService constituencyService) {

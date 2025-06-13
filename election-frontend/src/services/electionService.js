@@ -69,7 +69,7 @@ export const compareConstituencyParties = (contestName, registeredName1, registe
 };
 
 export const getAllReportingStations = () => {
-    return axios.get(`${BASE_URL}/stations`)
+    return axios.get(`${BASE_URL}/stations/merged`)
     };
 
 

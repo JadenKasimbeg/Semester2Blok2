@@ -47,38 +47,42 @@ public class ProvinceService {
         for (Constituency c : transformer.getConstituencyVotes()) {
             if (c.getCandidateIdentifier() != 0) continue;  // Kandidaten stemmen negeren, alleen partij stemmen
 
-            String constituency = c.getContestName();
-            if (!provinces.containsKey(constituency)) continue;  // Skip als provincie niet bekend is
+            String rawContestName = c.getContestName().trim();
+            String normalizedContestName = rawContestName.replace("’", "'");
 
             // checks to which province the constituency belongs
-            String province = provinces.get(constituency);
+            if (!provinces.containsKey(normalizedContestName)) {
+                System.out.println("Skipping unknown contestName: [" + rawContestName + "]");
+                continue;
+            }
+
+            String province = provinces.get(normalizedContestName);
+            String provinceKey = province + "::" + c.getElectionIdentifier();
 
             Map<String, Object> data = new HashMap<>();
             data.put("registeredName", c.getRegisteredName());
             data.put("affiliationIdentifier", c.getAffiliationIdentifier());
             data.put("validPartyVotes", c.getValidPartyVotes());
-            data.put("contestName", c.getContestName());
+            data.put("contestName", normalizedContestName);
+            data.put("electionIdentifier", c.getElectionIdentifier());
 
-            // Als provincie al bestaat in de map, voeg de stemmen samen
-            if (provinceMap.containsKey(province)) {
-                List<Map<String, Object>> provinceVotes = provinceMap.get(province);
-                boolean partyFound = false;
-                for (Map<String, Object> partyData : provinceVotes) {
-                    if (partyData.get("affiliationIdentifier").equals(c.getAffiliationIdentifier())) {
-                        // Als partij al in de provincie bestaat, voeg de stemmen toe
-                        int currentVotes = (int) partyData.get("validPartyVotes");
-                        partyData.put("validPartyVotes", currentVotes + c.getValidPartyVotes());
-                        partyFound = true;
-                        break;
-                    }
+            // Als provincie niet bestaat in de map, voeg de stemmen samen
+            provinceMap.putIfAbsent(provinceKey, new ArrayList<>());
+
+            List<Map<String, Object>> provinceVotes = provinceMap.get(provinceKey);
+            boolean partyFound = false;
+            for (Map<String, Object> partyData : provinceVotes) {
+                if (partyData.get("affiliationIdentifier").equals(c.getAffiliationIdentifier())) {
+                    // Als partij al in de provincie bestaat, voeg de stemmen toe
+                    int currentVotes = (int) partyData.get("validPartyVotes");
+                    partyData.put("validPartyVotes", currentVotes + c.getValidPartyVotes());
+                    partyFound = true;
+                    break;
                 }
-                // Als de partij nog niet is toegevoegd, voeg het dan toe
-                if (!partyFound) {
-                    provinceVotes.add(data);
-                }
-            } else {
-                // Voeg nieuwe provincie en partij toe
-                provinceMap.put(province, new ArrayList<>(List.of(data)));
+            }
+            // Als de partij nog niet is toegevoegd, voeg het dan toe
+            if (!partyFound) {
+                provinceVotes.add(data);
             }
         }
         return provinceMap;
