@@ -55,44 +55,48 @@ watch(selectedYear, () => {
 
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes">Provincie</router-link></li>
-        <li><router-link to="/constituency">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li><router-link to="/stations">Stembureau</router-link></li>
-      </ul>
-    </aside>
+    <Sidebar />
 
-    <div class="main-content">
-      <h1>Stemmen per Provincie</h1>
+    <main class="main-content">
+      <div class="container">
+        <div class="section-title">Stemmen per Provincie</div>
+        <p class="page-description">
+          Kies hieronder een provincie om de stemverdeling per partij te zien.
+          Laat leeg voor een totaaloverzicht over alle provincies.
+        </p>
 
-      <YearSelector :years="availableYears" @update:year="selectedYear = $event" />
+        <YearSelector :years="availableYears" @update:year="selectedYear = $event" class="form-row"/>
 
-      <div v-if="selectedYear">
-        <label for="province">Kies een Provincie:</label>
-        <select v-model="selectedProvince">
-          <option disabled value="">Kies provincie</option>
-          <option v-for="province in availableProvinces" :key="province" :value="province">
-            {{ province }}
-          </option>
-        </select>
+        <div v-if="selectedYear" class="form-row">
+          <select
+              id="province"
+              v-model="selectedProvince"
+              class="select-filter"
+          >
+            <option value="" disabled>Kies provincie…</option>
+            <option v-for="province in availableProvinces" :key="province" :value="province">
+              {{ province }}
+            </option>
+          </select>
 
-        <button v-if="selectedProvince" @click="selectedProvince = ''" class="reset-button">
-          ← Terug naar totaaloverzicht
-        </button>
+          <button
+              v-if="selectedProvince"
+              @click="selectedProvince = ''"
+              class="reset-button"
+          >
+            Totaaloverzicht
+          </button>
+        </div>
 
-        <BarChart
-            v-if="parties.length > 0"
-            :parties="parties"
-            :province="selectedProvince"
-        />
-        <p v-else>Geen gegevens beschikbaar.</p>
+        <div class="chart-container">
+          <BarChart
+              v-if="parties.length > 0"
+              :parties="parties"
+              :province="selectedProvince"
+          />
+          <p v-else>Geen gegevens beschikbaar.</p>
+        </div>
       </div>
-
-      <p v-else>Selecteer eerst een verkiezingsjaar.</p>
-    </div>
+    </main>
   </div>
 </template>
-

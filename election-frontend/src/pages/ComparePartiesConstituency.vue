@@ -6,7 +6,7 @@
 
     <div class="selectors">
       <!-- Kieskring select -->
-      <select v-model="selectedContest">
+      <select v-model="selectedContest" class="select-filter">
         <option disabled value="">Selecteer Kieskring</option>
         <option v-for="contest in uniqueContests" :key="contest" :value="contest">
           {{ contest }}
@@ -14,7 +14,7 @@
       </select>
 
       <!-- Partij 1 select -->
-      <select v-model="selectedParty1" :disabled="!selectedContest">
+      <select v-model="selectedParty1" :disabled="!selectedContest" class="select-filter">
         <option disabled value="">Selecteer Partij 1</option>
         <option v-for="party in partiesInContest" :key="party.affiliationIdentifier" :value="party.registeredName">
           {{ party.registeredName }}
@@ -22,7 +22,7 @@
       </select>
 
       <!-- Partij 2 select -->
-      <select v-model="selectedParty2" :disabled="!selectedContest">
+      <select v-model="selectedParty2" :disabled="!selectedContest" class="select-filter">
         <option disabled value="">Selecteer Partij 2</option>
         <option v-for="party in partiesInContest" :key="party.affiliationIdentifier" :value="party.registeredName">
           {{ party.registeredName }}

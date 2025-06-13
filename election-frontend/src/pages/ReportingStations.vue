@@ -1,28 +1,22 @@
+<script setup>
+import Sidebar from '@/components/Sidebar.vue'
+import ReportingStationList from '@/components/ReportingStationList.vue'
+</script>
+
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes" style="text-decoration: none; color: inherit;">Provincie</router-link></li>
-        <li><router-link to="/constituency" style=" text-decoration: none; color: inherit;">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search" style="text-decoration: none; color: inherit;">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li><router-link to="/stations" style="text-decoration: none; color: inherit;">Stembureau</router-link></li>
-      </ul>
-    </aside>
+      <Sidebar />
 
     <main class="main-content">
-      <StationList/>
+      <div class="container">
+        <div class="section-title">Stemmen per stembureau</div>
+        <p class="page-description">
+          Kies eerst een jaar, selecteer een gemeente en zoek (optioneel) op naam van het stembureau.
+        </p>
+
+        <!-- Our refactored list component -->
+        <ReportingStationList />
+      </div>
     </main>
   </div>
 </template>
-
-<script setup>
-import { ref } from 'vue';
-import StationList from '@/components/ReportingStationList.vue';
-
-const station = ref({
-  reportingStationName: '',
-  registeredName: '',
-  validVotes: ''
-});
-</script>

@@ -1,14 +1,12 @@
 <template>
-  <h1>Stemmen per stembureau</h1>
 
-  <YearSelector @update:year="selectedYear = $event" />
-
-  <label v-if="selectedYear" for="contest">Kies een Gemeente:</label>
-  <select v-if="selectedYear" v-model="selectedMunicipality">
-    <option value="" disabled>Gemeente</option>
-    <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
-  </select>
-
+  <YearSelector @update:year="selectedYear = $event" class="form-row"/>
+  <div class="form-row">
+    <select v-if="selectedYear" v-model="selectedMunicipality" class="select-filter" >
+      <option value="" disabled>Gemeente</option>
+      <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
+    </select>
+  </div>
   <h2 v-if="filteredStations.length > 0">Stembureaus</h2>
   <h2 v-else>Partijgegevens worden geladen...</h2>
 
@@ -32,7 +30,7 @@
     </li>
   </ul>
 
-<!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
+  <!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
 
   <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
 </template>

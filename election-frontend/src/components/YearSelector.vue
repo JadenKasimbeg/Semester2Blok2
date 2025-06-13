@@ -1,7 +1,6 @@
 <template>
   <div>
-    <label for="year-select">Kies verkiezingsjaar:</label>
-    <select id="year-select" v-model="selected" @change="emitYear">
+    <select class="select-filter" id="year-select" v-model="selected" @change="emitYear">
       <option disabled value="">-- Selecteer een jaar --</option>
       <option value="TK2021">2021</option>
       <option value="TK2023">2023</option>

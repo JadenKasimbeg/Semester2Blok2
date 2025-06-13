@@ -84,45 +84,51 @@ watch(selectedYear, () => {
 
 <template>
   <div class="page-container">
-    <aside class="sidebar">
-      <ul>
-        <li><router-link to="/province/votes">Provincie</router-link></li>
-        <li><router-link to="/constituency">Kieskring</router-link></li>
-        <li><router-link to="/municipality-search">Gemeente</router-link></li>
-        <li>Woonplaats</li>
-        <li><router-link to="/stations">Stembureau</router-link></li>
-      </ul>
-    </aside>
+    <Sidebar />
 
-    <div class="main-content">
-      <h1>Stemmen Per Kieskring</h1>
+    <main class="main-content">
+      <div class="container">
+        <!-- Title & Description -->
+        <div class="section-title">Stemmen per Kieskring</div>
+        <p class="page-description">
+          Kies een kieskring om de stemverdeling per partij te zien.
+          Laat dit leeg voor een totaaloverzicht over alle kieskringen.
+        </p>
 
-      <YearSelector :years="availableYears" @update:year="selectedYear = $event" />
+        <YearSelector :years="availableYears" @update:year="selectedYear = $event" class="form-row"/>
 
-      <label v-if="selectedYear" for="contest">Kies een Kieskring:</label>
-      <select v-if="selectedYear" v-model="selectedContest">
-        <option disabled value="">Kieskring</option>
-        <option v-for="contest in uniqueContests" :key="contest" :value="contest">
-          {{ contest }}
-        </option>
-      </select>
+        <!-- Select + Reset -->
+        <div v-if="selectedYear" class="form-row">
+          <select v-if="selectedYear" v-model="selectedContest" class="select-filter">
+            <option disabled value="">Kieskring</option>
+            <option v-for="contest in uniqueContests" :key="contest" :value="contest">
+              {{ contest }}
+            </option>
+          </select>
 
-      <button v-if="selectedContest" @click="selectedContest = ''" class="reset-button">
-        ← Terug naar totaaloverzicht
-      </button>
+          <button
+              v-if="selectedContest"
+              @click="selectedContest = ''"
+              class="reset-button"
+          >
+            Totaaloverzicht
+          </button>
+        </div>
 
-      <BarChart
-          v-if="selectedYear && !selectedContest && totalPartiesForYear.length > 0"
-          :parties="totalPartiesForYear"
-          :contest="'Totaaloverzicht'"
-      />
+        <!-- Chart -->
+        <div class="chart-container">
+          <BarChart
+              v-if="selectedYear && !selectedContest && totalPartiesForYear.length > 0"
+              :parties="totalPartiesForYear"
+              :contest="'Totaaloverzicht'"
+          />
+          <p v-else-if="selectedYear && !selectedContest">Geen partijen gevonden voor dit jaar.</p>
 
-      <p v-else-if="selectedYear && !selectedContest">Geen partijen gevonden voor dit jaar.</p>
-
-      <div v-if="selectedContest">
-        <BarChart :parties="parties" :contest="selectedContest" />
+          <div v-if="selectedContest">
+            <BarChart :parties="parties" :contest="selectedContest" />
+        </div>
       </div>
-    </div>
+      </div>
+    </main>
   </div>
 </template>
-
