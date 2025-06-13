@@ -34,8 +34,14 @@ public class UserController {
         if (userService.emailExists(user.getEmail())) {
             return ResponseEntity.badRequest().body("Email already in use.");
         }
+
+        if (!userService.isStrongPassword(user.getPassword())) {
+            return ResponseEntity.badRequest().body("Wachtwoord moet minstens 8 tekens bevatten, inclusief hoofdletters, kleine letters, cijfers en speciale tekens.");
+        }
+
         return ResponseEntity.ok(userService.save(user));
     }
+
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User user) {

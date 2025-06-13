@@ -48,6 +48,41 @@ const handleRegister = async () => {
       password: password.value
     })
 
+    const isStrongPassword = (password) => {
+      const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+      return regex.test(password);
+    };
+
+    const handleRegister = async () => {
+      message.value = ''
+      isError.value = false
+
+      if (!isStrongPassword(password.value)) {
+        message.value = 'Wachtwoord moet minstens 8 tekens bevatten, inclusief hoofdletters, kleine letters, cijfers en speciale tekens.'
+        isError.value = true
+        return
+      }
+
+      try {
+        const res = await axios.post('http://localhost:8080/users/register', {
+          name: username.value,
+          email: email.value,
+          password: password.value
+        })
+
+        const { token, name } = res.data
+        login(token, name)
+
+        message.value = 'Registratie gelukt! Je wordt doorgestuurd naar de home pagina...'
+        setTimeout(() => router.push('/home'), 2000)
+
+      } catch (err) {
+        console.error('Registratie fout:', err)
+        message.value = err.response?.data || 'Registratie mislukt.'
+        isError.value = true
+      }
+    }
+
     const { token, name } = res.data
     login(token, name)
 

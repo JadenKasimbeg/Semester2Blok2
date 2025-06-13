@@ -19,6 +19,12 @@ public class UserService {
         return userRepository.existsByEmail(email);
     }
 
+    public boolean isStrongPassword(String password) {
+        String pattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\W_]).{8,}$";
+        return password != null && password.matches(pattern);
+    }
+
+
     public User save(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
