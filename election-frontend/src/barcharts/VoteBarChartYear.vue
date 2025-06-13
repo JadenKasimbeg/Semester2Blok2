@@ -6,7 +6,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import {ref, onMounted} from 'vue'
 import Chart from 'chart.js/auto'
 
 const barChart = ref(null)
@@ -43,13 +43,13 @@ onMounted(async () => {
     options: {
       responsive: true,
       plugins: {
-        legend: { position: 'top' },
-        tooltip: { mode: 'index', intersect: false },
+        legend: {position: 'top'},
+        tooltip: {mode: 'index', intersect: false},
       },
       scales: {
         y: {
           beginAtZero: true,
-          title: { display: true, text: 'Aantal stemmen' },
+          title: {display: true, text: 'Aantal stemmen'},
         },
         x: {
           ticks: {

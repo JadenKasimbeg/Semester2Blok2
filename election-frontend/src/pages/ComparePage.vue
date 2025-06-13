@@ -32,9 +32,9 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import {ref, watch, onMounted} from 'vue'
 import PartyCard from '@/components/PartyCard.vue'
-import { getParties,compareParties } from '@/services/electionService.js'
+import {getParties, compareParties} from '@/services/electionService.js'
 
 const selectedParty1 = ref('')
 const selectedParty2 = ref('')

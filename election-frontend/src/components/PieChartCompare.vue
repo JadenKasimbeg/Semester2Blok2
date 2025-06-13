@@ -3,8 +3,8 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue'
-import { Chart, PieController, ArcElement, Tooltip, Legend } from 'chart.js'
+import {onMounted, ref, watch} from 'vue'
+import {Chart, PieController, ArcElement, Tooltip, Legend} from 'chart.js'
 
 Chart.register(PieController, ArcElement, Tooltip, Legend)
 

@@ -9,17 +9,17 @@ import java.util.Map;
 public class CheckPartyDTO {
 
     private final Map<String, List<Constituency>> constituenciesMap;
+    private final String key;
 
-    public CheckPartyDTO(Map<String, List<Constituency>> constituenciesMap) {
+    public CheckPartyDTO(Map<String, List<Constituency>> constituenciesMap, String key) {
         this.constituenciesMap = constituenciesMap;
+        this.key = key;
     }
 
-    // Voegt een partij (affiliation) toe als deze nog niet bestaat
+    // Add a party if it doesn't exist yet
     public void addPartyConstituencyIfNotExists(int contestIdentifier, Constituency constituency) {
-        List<Constituency> constituencies = constituenciesMap.computeIfAbsent(
-                String.valueOf(contestIdentifier), k -> new ArrayList<>());
+        List<Constituency> constituencies = constituenciesMap.computeIfAbsent(key, k -> new ArrayList<>());
 
-        // Controleer of de partij (affiliation) al in de lijst zit voor dit contest
         boolean affiliationExists = constituencies.stream().anyMatch(c ->
                 c.getAffiliationIdentifier() == constituency.getAffiliationIdentifier() &&
                         c.getContestName().equals(constituency.getContestName()));
