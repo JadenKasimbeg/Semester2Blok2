@@ -9,6 +9,7 @@ import {
   groupPartyVotes,
   normalizeName
 } from "@/Utils/electionUtils.ts";
+import Sidebar from "@/components/Sidebar.vue";
 
 const constituencies = ref([]);
 const selectedYear = ref('');
