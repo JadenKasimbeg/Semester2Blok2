@@ -2,7 +2,10 @@ package com.election.backendjava.Services;
 
 import com.election.backendjava.Models.ReportingStation;
 import com.election.backendjava.Utils.DutchElectionTransformer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -13,6 +16,9 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ReportingStationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(ReportingStationService.class);
+
     private final DutchElectionTransformer transformer;
 
     /**
@@ -30,7 +36,10 @@ public class ReportingStationService {
      * @return a list of merged {@link ReportingStation} objects
      */
     public ArrayList<ReportingStation> getReportingStations() {
-        return new ArrayList<>(getMergedReportingStations());
+        logger.info("Called getReportingStations()");
+        ArrayList<ReportingStation> result = new ArrayList<>(getMergedReportingStations());
+        logger.info("Returning {} merged reporting stations", result.size());
+        return result;
     }
 
     /**
@@ -41,7 +50,10 @@ public class ReportingStationService {
      *         sorted by votes (descending), then station name
      */
     public List<ReportingStation> getMergedReportingStations() {
+        logger.debug("Called getMergedReportingStations()");
         List<ReportingStation> mergeStation = transformer.getReportingStations();
+        logger.debug("Loaded {} stations from transformer", mergeStation.size());
+
         Map<String, ReportingStation> merged = new HashMap<>();
 
         for (ReportingStation station : mergeStation) {
@@ -50,7 +62,6 @@ public class ReportingStationService {
             if (merged.containsKey(key)) {
                 ReportingStation finalStation = merged.get(key);
                 finalStation.setVotes(finalStation.getVotes() + station.getVotes());
-
             } else {
                 merged.put(key, new ReportingStation(
                         station.getStationId(),
@@ -64,12 +75,13 @@ public class ReportingStationService {
                 ));
             }
         }
+
+        logger.info("Merged station list contains {} entries", merged.size());
+
         return merged.values().stream()
                 .sorted(Comparator
                         .comparingInt(ReportingStation::getVotes).reversed()
                         .thenComparing(ReportingStation::getStationName))
                 .collect(Collectors.toList());
-
-
     }
 }
