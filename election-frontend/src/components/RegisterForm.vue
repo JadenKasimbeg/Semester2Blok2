@@ -13,33 +13,46 @@
 
     <button type="submit">Registreren</button>
 
-    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-    <p v-if="successMessage" class="success">{{ successMessage }}</p>
+    <!-- Meldingen zoals op forumpagina -->
+    <p v-if="message" :class="{ success: !isError, error: isError }">{{ message }}</p>
 
-    <router-link to="/login" class="back-home-link">Heb je al een account? Log hier in</router-link>
+    <router-link to="/login" class="back-home-link">
+      Heb je al een account? Log hier in
+    </router-link>
   </form>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import axios from 'axios'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const username = ref('')
 const email = ref('')
 const password = ref('')
-const errorMessage = ref('')
-const successMessage = ref('')
+const message = ref('')
+const isError = ref(false)
 
 const handleRegister = async () => {
-  errorMessage.value = ''
-  successMessage.value = ''
+  message.value = ''
+  isError.value = false
+
   try {
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    successMessage.value = 'Registratie gelukt!'
-    setTimeout(() => router.push('/login'), 1500)
+    await axios.post('http://localhost:8080/users/register', {
+      name: username.value,
+      email: email.value,
+      password: password.value
+    })
+
+    message.value = 'Registratie gelukt! Je wordt doorgestuurd naar de login pagina...'
+    isError.value = false
+    setTimeout(() => router.push('/login'), 2000)
+
   } catch (err) {
-    errorMessage.value = 'Registratie mislukt. Probeer opnieuw.'
+    console.error('Registratie fout:', err)
+    message.value = err.response?.data || 'Registratie mislukt.'
+    isError.value = true
   }
 }
 </script>
