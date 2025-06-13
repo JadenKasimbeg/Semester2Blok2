@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.*;
+import java.util.logging.Logger;
+
+import static org.springframework.boot.Banner.Mode.LOG;
 
 /**
  * A dummy {@link Transformer} that just prints the election data so you can get an understanding of what
@@ -26,6 +29,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, List<Constituency>> constituenciesMap = new HashMap<>();
     private final Map<String, List<Contest>> municipalityMap = new HashMap<>();
     private final Set<String> residences = new HashSet<>();
+    private static final Logger LOG = Logger.getLogger(DutchElectionProcessor.class.getName());
 
     @Autowired
     private PostcodeToResidenceMapper postcodeMapper;
@@ -97,16 +101,19 @@ public class DutchElectionTransformer implements Transformer<Election> {
         int rVotes = Integer.parseInt(unitVotesData.get("ValidVotes"));
         String rAuthorityName = unitVotesData.get("AuthorityName");
 
-//        System.out.printf(rName);
-
         if (rPartyId != null && rZipcode != null) {
-            ReportingStation rList = new ReportingStation(rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName,rElectionId);
+            ReportingStation rList = new ReportingStation(
+                    rId, rPartyId, rName, rZipcode, rParty, rVotes, rAuthorityName, rElectionId
+            );
             reportingStationData.add(rList);
-//            System.out.println(rList);
+            LOG.fine("Registered reporting station: name=%s, zipcode=%s, party=%s, votes=%d"
+                    .formatted(rName, rZipcode, rParty, rVotes));
         } else {
-            System.out.println("Something went wrong while adding up party votes");
+            LOG.warning("Missing party ID or zipcode for reporting station: name=%s, partyId=%s"
+                    .formatted(rName, rPartyId));
         }
     }
+
 
     public ArrayList<ReportingStation> getReportingStations() {
         return new ArrayList<>(reportingStationData);
