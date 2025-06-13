@@ -8,6 +8,7 @@ import {
   normalizeName,
   groupPartyVotes
 } from "@/Utils/electionUtils.ts";
+import Sidebar from "@/components/Sidebar.vue";
 
 const provinceVotes = ref({});
 const selectedProvince = ref('');
