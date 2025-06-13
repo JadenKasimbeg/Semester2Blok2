@@ -116,19 +116,28 @@ watch(selectedYear, () => {
           </button>
         </div>
 
-        <!-- Chart -->
+        <!-- Chart of message tonen -->
         <div class="chart-container">
+          <!-- Totaaloverzicht chart -->
           <BarChart
               v-if="selectedYear && !selectedContest && totalPartiesForYear.length > 0"
               :parties="totalPartiesForYear"
               :contest="'Totaaloverzicht'"
           />
-          <p v-else-if="selectedYear && !selectedContest">Geen partijen gevonden voor dit jaar.</p>
-
-          <div v-if="selectedContest">
-            <BarChart :parties="parties" :contest="selectedContest" />
-        </div>
-          <p v-else>Geen gegevens beschikbaar.</p>
+          <!-- Kieskring chart -->
+          <BarChart
+              v-else-if="selectedContest && parties.length > 0"
+              :parties="parties"
+              :contest="selectedContest"
+          />
+          <!-- Geen data voor totaaloverzicht -->
+          <p v-else-if="selectedYear && !selectedContest">
+            Geen partijen gevonden voor dit jaar.
+          </p>
+          <!-- Geen chart, geen selectie -->
+          <p v-else>
+            Kies een jaar. Gegevens worden geladen...
+          </p>
         </div>
       </div>
     </main>
