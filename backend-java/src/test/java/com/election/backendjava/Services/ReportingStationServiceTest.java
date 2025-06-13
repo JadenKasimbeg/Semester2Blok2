@@ -50,5 +50,13 @@ public class ReportingStationServiceTest {
         assertEquals(2, result.size());
     }
 
+    @Test
+    public void testEmptyList() {
+        when(transformer.getReportingStations()).thenReturn(new ArrayList<>());
+
+        List<ReportingStation> result = service.getMergedReportingStations();
+        assertTrue(result.isEmpty());
+    }
+
 
 }
