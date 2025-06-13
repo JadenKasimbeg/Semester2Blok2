@@ -1,44 +1,38 @@
 <template>
-  <!-- Controls row -->
+
+  <YearSelector @update:year="selectedYear = $event" class="form-row"/>
   <div class="form-row">
-    <YearSelector @update:year="selectedYear = $event" class="form-row"/>
-
-    <select
-        v-if="selectedYear"
-        v-model="selectedMunicipality"
-        class="select-filter"
-    >
-      <option disabled value="">Gemeente</option>
-      <option v-for="m in municipalities" :key="m" :value="m">
-        {{ m }}
-      </option>
+    <select v-if="selectedYear" v-model="selectedMunicipality" class="select-filter" >
+      <option value="" disabled>Gemeente</option>
+      <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
     </select>
-
-    <ReportingStationSearchBar
-        v-if="selectedMunicipality"
-        :allStations="reportingStations"
-        :selectedMunicipality="selectedMunicipality"
-        @update:search="handleSearch"
-        class="search-input"
-    />
   </div>
+  <h2 v-if="filteredStations.length > 0">Stembureaus</h2>
+  <h2 v-else>Partijgegevens worden geladen...</h2>
 
-  <!-- Grid of station cards -->
-  <ul v-if="selectedMunicipality" class="reporting-stations-list">
+  <ReportingStationSearchBar
+      v-if="selectedMunicipality"
+      :allStations="reportingStations"
+      :selectedMunicipality="selectedMunicipality"
+      @update:search="handleSearch"
+  />
+
+  <ul v-if="selectedMunicipality">
     <li
-        v-for="st in filteredStations"
+        v-for="station in filteredStations"
         :key="station.electionId + '-' + station.stationId + '-' + station.partyId"
         class="reporting-stations-card"
     >
-      <h3>Partij: {{ station.partyName }}</h3>
+      <h3>
+        Partij: {{ station.partyName }}
+      </h3>
       <p>Stemmen: {{ station.votes }}</p>
     </li>
   </ul>
 
-  <!-- Fallback message -->
-  <p v-else class="page-description">
-    Kies een gemeente en jaar om stembureaus te tonen.
-  </p>
+  <!--  <BarChartStations :data="filteredStations" :municipality="selectedMunicipality" />-->
+
+  <p v-if="filteredStations.length === 0">Geen reporting stations gevonden.</p>
 </template>
 
 <script setup>
