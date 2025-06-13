@@ -16,6 +16,9 @@ public class Candidate {
         this.votes = 0;
     }
 
+    public Candidate(String id, String firstName, String lastName, int votes) {
+    }
+
     // Getters
     public String getId() {
         return id;

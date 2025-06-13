@@ -21,7 +21,8 @@ onMounted(fetchData);
 
 <template>
   <main class="main-content">
-    <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaat stemmen in kieskring :  {{ props.contestName}}</h2>
+    <h2 v-if="candidates.length > 0 ">{{ props.registeredName }} - Kandidaat stemmen in kieskring :
+      {{ props.contestName }}</h2>
     <h2 v-else>Partijgegevens worden geladen...</h2>
 
     <ul class="candidate-list">
