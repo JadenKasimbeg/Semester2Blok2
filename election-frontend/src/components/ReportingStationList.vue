@@ -36,11 +36,11 @@
 </template>
 
 <script setup>
-import {ref, onMounted, computed, watch} from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
 import ReportingStationSearchBar from "@/components/ReportingStationSearchBar.vue";
 import BarChartStations from "@/barcharts/BarChartStations.vue";
-import {getAllReportingStations} from "@/services/electionService.js";
+import { getAllReportingStations } from "@/services/electionService.js";
 import YearSelector from "@/components/YearSelector.vue";
 
 const reportingStations = ref([]);
@@ -48,43 +48,54 @@ const selectedMunicipality = ref('');
 const searchQuery = ref('');
 const selectedYear = ref("");
 
+// Logging added for computed output
 const municipalities = computed(() => {
   const names = reportingStations.value.map(s => s.municipality);
-  return [...new Set(names)].filter(Boolean);
+  const unique = [...new Set(names)].filter(Boolean);
+  console.log("Computed municipalities:", unique);
+  return unique;
 });
 
 const filteredStations = computed(() => {
-  return reportingStations.value.filter(station => {
+  const result = reportingStations.value.filter(station => {
     const matchesYear = !selectedYear.value || station.electionId === selectedYear.value;
     const matchesMunicipality = !selectedMunicipality.value || station.municipality === selectedMunicipality.value;
     const matchesStation = !searchQuery.value || station.stationName.toLowerCase() === searchQuery.value.toLowerCase();
     return matchesYear && matchesMunicipality && matchesStation;
   });
+  console.log("Filtered stations count:", result.length);
+  return result;
 });
 
-
 const handleSearch = (query) => {
+  console.log("Search input changed to:", query);
   searchQuery.value = query;
 };
 
 const fetchStations = async () => {
   try {
+    console.log("Fetching all reporting stations...");
     const response = await getAllReportingStations();
     reportingStations.value = response.data;
+    console.log("Successfully fetched", response.data.length, "stations");
   } catch (error) {
-    console.error('Failed to fetch data', error);
+    console.error('Failed to fetch reporting stations:', error);
   }
 };
 
-watch(selectedYear, () => {
+watch(selectedYear, (val) => {
+  console.log("Year changed to:", val);
   selectedMunicipality.value = '';
   searchQuery.value = '';
 });
 
-watch(selectedMunicipality, () => {
+watch(selectedMunicipality, (val) => {
+  console.log("Municipality changed to:", val);
   searchQuery.value = '';
 });
 
-
-onMounted(fetchStations);
+onMounted(() => {
+  console.log("Component mounted. Fetching data...");
+  fetchStations();
+});
 </script>
