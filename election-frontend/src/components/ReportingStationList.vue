@@ -50,13 +50,19 @@ const selectedYear = ref("");
 
 // Logging added for computed output
 const municipalities = computed(() => {
+  try {
   const names = reportingStations.value.map(s => s.municipality);
   const unique = [...new Set(names)].filter(Boolean);
   console.log("Computed municipalities:", unique);
   return unique;
+  } catch (err) {
+    console.error("Error computing municipalities:", err);
+    return [];
+  }
 });
 
 const filteredStations = computed(() => {
+  try {
   const result = reportingStations.value.filter(station => {
     const matchesYear = !selectedYear.value || station.electionId === selectedYear.value;
     const matchesMunicipality = !selectedMunicipality.value || station.municipality === selectedMunicipality.value;
@@ -65,6 +71,10 @@ const filteredStations = computed(() => {
   });
   console.log("Filtered stations count:", result.length);
   return result;
+  } catch (err) {
+    console.error("Error filtering stations:", err);
+    return [];
+  }
 });
 
 const handleSearch = (query) => {
