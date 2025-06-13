@@ -36,10 +36,15 @@ public class ReportingStationService {
      * @return a list of merged {@link ReportingStation} objects
      */
     public ArrayList<ReportingStation> getReportingStations() {
+        try {
         logger.info("Called getReportingStations()");
         ArrayList<ReportingStation> result = new ArrayList<>(getMergedReportingStations());
         logger.info("Returning {} merged reporting stations", result.size());
         return result;
+        } catch (Exception e) {
+            logger.error("Error while getting reporting stations", e);
+            throw new RuntimeException("Unable to fetch reporting stations");
+        }
     }
 
     /**
@@ -50,6 +55,7 @@ public class ReportingStationService {
      *         sorted by votes (descending), then station name
      */
     public List<ReportingStation> getMergedReportingStations() {
+        try {
         logger.debug("Called getMergedReportingStations()");
         List<ReportingStation> mergeStation = transformer.getReportingStations();
         logger.debug("Loaded {} stations from transformer", mergeStation.size());
@@ -83,5 +89,9 @@ public class ReportingStationService {
                         .comparingInt(ReportingStation::getVotes).reversed()
                         .thenComparing(ReportingStation::getStationName))
                 .collect(Collectors.toList());
+        } catch (Exception e) {
+            logger.error("Error while merging reporting stations", e);
+            throw new RuntimeException("Failed to merge reporting station data");
+        }
     }
 }
