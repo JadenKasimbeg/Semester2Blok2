@@ -7,7 +7,7 @@ import {
   extractYearsFromList,
   normalizeName,
   groupPartyVotes
-} from "@/Utils/electionUtils";
+} from "@/Utils/electionUtils.ts";
 
 const provinceVotes = ref({});
 const selectedProvince = ref('');

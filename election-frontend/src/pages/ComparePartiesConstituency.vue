@@ -46,7 +46,7 @@ import {
   normalizeName,
   extractYearsFromList,
   extractUniqueContestsByYear
-} from '@/Utils/electionUtils.js'
+} from '@/Utils/electionUtils.ts'
 
 const selectedYear = ref('')
 const selectedContest = ref('')

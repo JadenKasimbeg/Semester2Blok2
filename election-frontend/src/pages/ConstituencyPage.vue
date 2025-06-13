@@ -8,7 +8,7 @@ import {
   extractYearsFromList,
   groupPartyVotes,
   normalizeName
-} from "@/Utils/electionUtils.js";
+} from "@/Utils/electionUtils.ts";
 
 const constituencies = ref([]);
 const selectedYear = ref('');
