@@ -1,12 +1,10 @@
 package com.election.backendjava.Controllers;
 
-import com.election.backendjava.Models.Election;
 import com.election.backendjava.Models.ReportingStation;
 import com.election.backendjava.Services.ReportingStationService;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 
@@ -17,6 +15,9 @@ import java.util.ArrayList;
 @RestController
 @RequestMapping("/stations")
 public class ReportingStationController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ReportingStationController.class);
+
     private final ReportingStationService reportingStationService;
 
     /**
@@ -35,6 +36,9 @@ public class ReportingStationController {
      */
     @GetMapping("/merged")
     public ArrayList<ReportingStation> getAllReportingStations() {
-        return reportingStationService.getReportingStations();
+        logger.info("GET /stations/merged called");
+        ArrayList<ReportingStation> result = reportingStationService.getReportingStations();
+        logger.info("Returned {} reporting stations", result.size());
+        return result;
     }
 }
