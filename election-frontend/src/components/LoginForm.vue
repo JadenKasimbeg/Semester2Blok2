@@ -39,8 +39,8 @@ const loginUser = async () => {
   isLoading.value = true
   try {
     const response = await axios.post('http://localhost:8080/users/login', form.value)
-    const token = response.data.token
-    login(token)
+    const {token, name} = response.data
+    login(token, name)
     message.value = 'Inloggen gelukt!'
     isError.value = false
     setTimeout(() => router.push('/'), 1200)

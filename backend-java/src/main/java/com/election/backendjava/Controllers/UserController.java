@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -45,7 +47,12 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
         }
 
-        String token = jwtUtil.generateToken(existingUserOpt.get().getEmail());
-        return ResponseEntity.ok(Collections.singletonMap("token", token));
+        User existingUser = existingUserOpt.get();
+        String token = jwtUtil.generateToken(existingUser.getEmail());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("token", token);
+        response.put("name", existingUser.getName()); // ✨ GEBRUIKERSNAAM
+        return ResponseEntity.ok(response);
     }
 }
