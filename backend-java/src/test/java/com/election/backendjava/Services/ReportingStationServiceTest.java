@@ -58,5 +58,16 @@ public class ReportingStationServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    @Test
+    public void testGetStationInArray() {
+        ArrayList<ReportingStation> mockData = new ArrayList<>(List.of(
+                new ReportingStation("1", "P1", "Station X", "1000AA", "Party X", 300, "Den Haag", "E1")
+        ));
 
+        when(transformer.getReportingStations()).thenReturn(mockData);
+
+        ArrayList<ReportingStation> result = service.getReportingStations();
+        assertEquals(1, result.size());
+        assertEquals("Station X", result.get(0).getStationName());
+    }
 }
