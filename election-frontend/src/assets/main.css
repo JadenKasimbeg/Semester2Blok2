@@ -482,8 +482,8 @@ Homepage
 
 
 .cta-button, .homepage-cta-button {
-  background-color: #27374D;
-  color: white;
+  background-color: white;
+  color: #27374D;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
   font-weight: bold;
