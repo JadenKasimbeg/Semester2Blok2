@@ -43,7 +43,7 @@ const loginUser = async () => {
     login(token)
     message.value = 'Inloggen gelukt!'
     isError.value = false
-    setTimeout(() => router.push('/'), 1200)
+    setTimeout(() => router.push('/home'), 1200)
   } catch (err) {
     message.value = err.response?.data || 'Er is iets misgegaan'
     isError.value = true
