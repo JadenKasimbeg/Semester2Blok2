@@ -1,0 +1,39 @@
+package com.election.backendjava.Services;
+
+import com.election.backendjava.Models.ReportingStation;
+import com.election.backendjava.Utils.DutchElectionTransformer;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+public class ReportingStationServiceTest {
+
+    private ReportingStationService service;
+    private DutchElectionTransformer transformer;
+
+    @BeforeEach
+    public void setUp() {
+        transformer = mock(DutchElectionTransformer.class);
+        service = new ReportingStationService(transformer);
+    }
+
+    @Test
+    public void testMergingStationsWithSameKey() {
+        ArrayList<ReportingStation> input = new ArrayList<>(List.of(
+                new ReportingStation("1", "P1", "Station A", "1234AB", "Party A", 100, "Amsterdam", "E1"),
+                new ReportingStation("2", "P1", "Station A", "1234AB", "Party A", 150, "Amsterdam", "E1")
+        ));
+
+        when(transformer.getReportingStations()).thenReturn(input);
+
+        List<ReportingStation> result = service.getMergedReportingStations();
+        assertEquals(1, result.size());
+        assertEquals(250, result.get(0).getVotes());
+    }
+}
