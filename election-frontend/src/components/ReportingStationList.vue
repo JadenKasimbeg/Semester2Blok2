@@ -1,7 +1,7 @@
 <template>
   <!-- Controls row -->
   <div class="form-row">
-    <YearSelector @update:year="selectedYear = $event" />
+    <YearSelector @update:year="selectedYear = $event" class="form-row"/>
 
     <select
         v-if="selectedYear"
