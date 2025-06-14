@@ -22,7 +22,7 @@ const handleSelect = (val) => selected.value = val
         <div v-if="selected" class="button-wrapper">
           <router-link
               :to="{ path: '/parties', query: { residence: selected } }"
-              class="cta-button"
+              class="cta-button residence-btn"
           >
             Bevestig selectie
           </router-link>
