@@ -16,26 +16,20 @@
     <!-- Meldingen zoals op forumpagina -->
     <p v-if="message" :class="{ success: !isError, error: isError }">{{ message }}</p>
 
-    <router-link to="/login" class="back-home-link">
-      Heb je al een account? Log hier in
-    </router-link>
+    <router-link to="/login" class="back-home-link">Heb je al een account? Log hier in</router-link>
   </form>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
-import { useAuth } from '@/composables/useAuth'
-
 
 const router = useRouter()
 const username = ref('')
 const email = ref('')
 const password = ref('')
-const message = ref('')
-const isError = ref(false)
-const { login } = useAuth()
+const errorMessage = ref('')
+const successMessage = ref('')
 
 const handleRegister = async () => {
   message.value = ''
