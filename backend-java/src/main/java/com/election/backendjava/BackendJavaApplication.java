@@ -8,7 +8,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -27,7 +26,6 @@ public class BackendJavaApplication {
 		DutchElectionTransformer transformer = context.getBean(DutchElectionTransformer.class);
 		DutchElectionProcessor<Election> electionProcessor = new DutchElectionProcessor<>(transformer);
 
-		// Get the path of the election data
 		String resourcePath = PathUtils.getResourcePath("/DATASETS");
 		System.out.println("Resource path: " + resourcePath);
 
@@ -44,7 +42,6 @@ public class BackendJavaApplication {
 		Arrays.stream(context.getBeanDefinitionNames()).forEach(System.out::println);
 	}
 
-	// 🔧 Add this bean inside the class (outside the main method)
 	@Bean
 	public WebMvcConfigurer corsConfigurer() {
 		return new WebMvcConfigurer() {
@@ -52,7 +49,7 @@ public class BackendJavaApplication {
 			public void addCorsMappings(CorsRegistry registry) {
 				registry.addMapping("/**")
 						.allowedOrigins("http://localhost:5173")
-						.allowedMethods("GET", "POST", "PUT", "DELETE")
+						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
 						.allowedHeaders("*");
 			}
 		};
