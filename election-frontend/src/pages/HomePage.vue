@@ -15,13 +15,13 @@
 
         <div class="action-card">
           <h2>Bekijk alle Partijen</h2>
-          <p>Lees over standpunten, kandidaten en achtergrond per partij.</p>
+          <p>Bekijk hoe jou mede mens stemt per gebied.</p>
           <router-link to="/parties" class="card-button">Bekijk Partijen</router-link>
         </div>
 
         <div class="action-card">
           <h2>Vergelijk Standpunten</h2>
-          <p>Kies twee partijen en vergelijk waar ze voor staan op belangrijke thema's.</p>
+          <p>Kies twee partijen en vergelijk ze.</p>
           <router-link to="/compare" class="card-button">Start Vergelijking</router-link>
         </div>
 

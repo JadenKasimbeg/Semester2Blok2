@@ -63,7 +63,6 @@ watch(selectedYear, () => {
         <div class="section-title">Stemmen per Provincie</div>
         <p class="page-description">
           Kies hieronder een provincie om de stemverdeling per partij te zien.
-          Laat leeg voor een totaaloverzicht over alle provincies.
         </p>
 
         <YearSelector :years="availableYears" @update:year="selectedYear = $event" class="form-row"/>
