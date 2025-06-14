@@ -5,6 +5,8 @@ import com.election.backendjava.Models.User;
 import com.election.backendjava.Repositories.UserRepository;
 import com.election.backendjava.Services.PostService;
 import com.election.backendjava.Utils.JwtUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +20,8 @@ import java.util.List;
 @RequestMapping("/posts")
 @CrossOrigin(origins = "http://localhost:5173") // Vue dev server port
 public class PostController {
+
+    private static final Logger logger = LoggerFactory.getLogger(PostController.class);
 
     @Autowired
     private PostService postService;
@@ -37,11 +41,19 @@ public class PostController {
      */
     @PostMapping
     public Post createPost(@RequestBody Post post, @RequestHeader("Authorization") String authHeader) {
-        String token = authHeader.replace("Bearer ", "");
-        String email = jwtUtil.validateTokenAndGetEmail(token);
-        User user = userRepository.findByEmail(email).orElseThrow();
-        post.setUser(user);
-        return postService.save(post);
+        logger.info("Received request to create post");
+        try {
+            String token = authHeader.replace("Bearer ", "");
+            String email = jwtUtil.validateTokenAndGetEmail(token);
+            User user = userRepository.findByEmail(email).orElseThrow();
+            post.setUser(user);
+            Post savedPost = postService.save(post);
+            logger.info("Post created successfully by user: {}", email);
+            return savedPost;
+        } catch (Exception e) {
+            logger.error("Error creating post: {}", e.getMessage(), e);
+            throw e; // eventueel eigen exception afhandelen
+        }
     }
 
     /**
@@ -51,6 +63,7 @@ public class PostController {
      */
     @GetMapping
     public List<Post> getAllPosts() {
+        logger.info("Fetching all posts");
         return postService.getAllPosts();
     }
 }
