@@ -2,6 +2,7 @@ import { ref } from 'vue'
 
 const userName = ref(localStorage.getItem('name') || null)
 
+
 export function useAuth() {
     const isLoggedIn = ref(!!localStorage.getItem('token'))
 

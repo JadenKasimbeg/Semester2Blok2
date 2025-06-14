@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -52,6 +53,8 @@ public class UserController {
         }
 
         String token = jwtUtil.generateToken(existingUserOpt.get().getEmail());
-        return ResponseEntity.ok(Collections.singletonMap("token", token));
-    }
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "name", existingUserOpt.get().getName()
+        ));    }
 }
