@@ -11,6 +11,11 @@ const message = ref('')
 const isError = ref(false)
 const isLoggedIn = ref(!!localStorage.getItem('token'))
 
+/**
+ * Formats an ISO date string into a readable Dutch date and time format.
+ * @param {string} iso - The ISO date string.
+ * @returns {string} - The formatted date and time string.
+ */
 const formatDate = (iso) => {
   return new Date(iso).toLocaleString('nl-NL', {
     dateStyle: 'short',
@@ -18,7 +23,12 @@ const formatDate = (iso) => {
   });
 };
 
-
+/**
+ * Fetches all posts from the backend API.
+ * Sorts the posts by timestamp descending (newest first).
+ * Updates the posts reactive variable.
+ * Shows an error message if the request fails.
+ */
 const fetchPosts = async () => {
   try {
     const res = await axios.get('http://localhost:8080/posts')
@@ -29,6 +39,12 @@ const fetchPosts = async () => {
   }
 }
 
+/**
+ * Submits a new post to the backend API.
+ * Requires the user to be logged in (checks token in localStorage).
+ * Clears the input field and fetches updated posts on success.
+ * Shows error message on failure.
+ */
 const submitPost = async () => {
   if (!newPost.value.content.trim()) return
   try {
@@ -46,6 +62,9 @@ const submitPost = async () => {
   }
 }
 
+/**
+ * Navigates the user to the login page.
+ */
 const goToLogin = () => router.push('/login')
 
 onMounted(fetchPosts)
@@ -78,7 +97,6 @@ onMounted(fetchPosts)
           </div>
         </div>
 
-
         <p v-if="message" :class="{ error: isError, success: !isError }">
           {{ message }}
         </p>
@@ -95,6 +113,3 @@ onMounted(fetchPosts)
     </main>
   </div>
 </template>
-
-
-
