@@ -42,53 +42,15 @@ const handleRegister = async () => {
   isError.value = false
 
   try {
-    const res = await axios.post('http://localhost:8080/users/register', {
+    await axios.post('http://localhost:8080/users/register', {
       name: username.value,
       email: email.value,
       password: password.value
     })
 
-    const isStrongPassword = (password) => {
-      const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
-      return regex.test(password);
-    };
-
-    const handleRegister = async () => {
-      message.value = ''
-      isError.value = false
-
-      if (!isStrongPassword(password.value)) {
-        message.value = 'Wachtwoord moet minstens 8 tekens bevatten, inclusief hoofdletters, kleine letters, cijfers en speciale tekens.'
-        isError.value = true
-        return
-      }
-
-      try {
-        const res = await axios.post('http://localhost:8080/users/register', {
-          name: username.value,
-          email: email.value,
-          password: password.value
-        })
-
-        const { token, name } = res.data
-        login(token, name)
-
-        message.value = 'Registratie gelukt! Je wordt doorgestuurd naar de home pagina...'
-        setTimeout(() => router.push('/home'), 2000)
-
-      } catch (err) {
-        console.error('Registratie fout:', err)
-        message.value = err.response?.data || 'Registratie mislukt.'
-        isError.value = true
-      }
-    }
-
-    const { token, name } = res.data
-    login(token, name)
-
-    message.value = 'Registratie gelukt! Je wordt doorgestuurd naar de home pagina...'
+    message.value = 'Registratie gelukt! Je wordt doorgestuurd naar de login pagina...'
     isError.value = false
-    setTimeout(() => router.push('/home'), 2000)
+    setTimeout(() => router.push('/login'), 2000)
 
   } catch (err) {
     console.error('Registratie fout:', err)
@@ -96,5 +58,44 @@ const handleRegister = async () => {
     isError.value = true
   }
 }
-
 </script>
+
+<style scoped>
+.auth-form {
+  max-width: 400px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+input {
+  padding: 0.5rem;
+  font-size: 1rem;
+}
+
+button {
+  padding: 0.5rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.success {
+  color: green;
+  font-weight: bold;
+}
+
+.error {
+  color: red;
+  font-weight: bold;
+}
+
+.back-home-link {
+  text-align: center;
+  display: block;
+  margin-top: 1rem;
+  text-decoration: underline;
+}
+</style>
