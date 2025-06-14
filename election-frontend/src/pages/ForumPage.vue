@@ -11,6 +11,14 @@ const message = ref('')
 const isError = ref(false)
 const isLoggedIn = ref(!!localStorage.getItem('token'))
 
+const formatDate = (iso) => {
+  return new Date(iso).toLocaleString('nl-NL', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+};
+
+
 const fetchPosts = async () => {
   try {
     const res = await axios.get('http://localhost:8080/posts')
@@ -65,25 +73,29 @@ onMounted(fetchPosts)
         </div>
 
         <div v-else class="forum-login-prompt">
-          <p>Je moet inloggen om een bericht te plaatsen.</p>
-          <button class="cta-button" @click="goToLogin">Inloggen</button>
+          <div class="forum-login-box">
+            <p class="login-message">Je moet inloggen om een bericht te plaatsen.</p>
+            <button class="cta-button" @click="goToLogin">Inloggen</button>
+          </div>
         </div>
+
 
         <p v-if="message" :class="{ error: isError, success: !isError }">
           {{ message }}
         </p>
 
         <div class="forum-posts">
-          <h3 class="subsection-title">Recente Posts</h3>
-          <ul>
-            <li v-for="post in posts" :key="post.id" class="forum-post-card">
-              <p class="forum-post-user">Gebruiker: <strong>{{ post.user.name }}</strong></p>
-              <p class="forum-post-content">{{ post.content }}</p>
-              <p class="forum-post-date">{{ formatDate(post.timestamp) }}</p>
-            </li>
-          </ul>
+          <h3>Recente Posts</h3>
+          <div v-for="post in posts" :key="post.id" class="forum-post">
+            <p>Gebruiker: <strong>{{ post.user.name }}</strong></p>
+            <p>{{ post.content }}</p>
+            <small>{{ formatDate(post.timestamp) }}</small>
+          </div>
         </div>
       </div>
     </main>
   </div>
 </template>
+
+
+
