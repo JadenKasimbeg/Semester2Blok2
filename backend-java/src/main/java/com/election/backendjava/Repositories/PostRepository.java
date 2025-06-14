@@ -10,5 +10,5 @@ import java.util.List;
  * Provides CRUD operations via JpaRepository.
  */
 public interface PostRepository extends JpaRepository<Post, Long> {
-    List<Post> findByUserEmail(String email);
+    List<Post> findByEmail(String email);
 }
