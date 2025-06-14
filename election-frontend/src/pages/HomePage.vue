@@ -1,18 +1,36 @@
 <template>
   <div class="homepage">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-content">
-        <h1 class="hero-title">
-          Stem met <span class="brand">VerkiesWijzer</span>
-        </h1>
-        <p class="hero-subtext">
-          Begrijp hoe Nederland stemt. Bekijk partijen. Vergelijk ideeën.
-        </p>
-        <div class="hero-buttons">
-          <router-link to="/parties" class="cta-button">Bekijk Partijen</router-link>
-          <router-link to="/compare" class="cta-button">Vergelijk Standpunten</router-link>
+
+    <!-- 📸 Hero Banner met achtergrondafbeelding -->
+    <section class="hero-banner">
+      <div class="overlay">
+        <h1 class="hero-title">Welkom bij VerkiesWijzer</h1>
+        <p class="hero-subtext">Vergelijk politieke partijen. Begrijp de verkiezingen. Stem bewust.</p>
+      </div>
+    </section>
+
+    <!-- 🧭 Actie-blokken -->
+    <section class="action-section">
+      <div class="container action-grid">
+
+        <div class="action-card">
+          <h2>Bekijk alle Partijen</h2>
+          <p>Lees over standpunten, kandidaten en achtergrond per partij.</p>
+          <router-link to="/parties" class="card-button">Bekijk Partijen</router-link>
         </div>
+
+        <div class="action-card">
+          <h2>Vergelijk Standpunten</h2>
+          <p>Kies twee partijen en vergelijk waar ze voor staan op belangrijke thema's.</p>
+          <router-link to="/compare" class="card-button">Start Vergelijking</router-link>
+        </div>
+
+        <div class="action-card">
+          <h2>Vertel je mening</h2>
+          <p>Bekijk hoe andere denken over de verkiezingen.</p>
+          <router-link to="/forum" class="card-button">Bekijk Data</router-link>
+        </div>
+
       </div>
     </section>
 
@@ -20,20 +38,12 @@
     <section class="chart-section">
       <div class="container">
         <div class="section-title">Stemverdeling per partij</div>
-          <div class="chart-container">
+        <div class="chart-container">
           <VoteBarChartYear />
         </div>
-        </div>
-    </section>
-
-    <!-- Floating Call-to-Action -->
-    <section class="floating-overlay in-view" ref="triggerRef">
-      <div class=" container homepage-overlay-text">
-        <h1>Gebruik jouw stem krachtig.</h1>
-        <p>Bekijk alle partijen en neem een geïnformeerde beslissing.</p>
-        <router-link to="/parties" class="homepage-cta-button">Start Nu</router-link>
       </div>
     </section>
+
   </div>
 </template>
 
