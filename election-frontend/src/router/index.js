@@ -19,8 +19,8 @@ import RegisterPage from "@/pages/RegisterPage.vue";
 
 const routes = [
     {
-        path: '/',
-        name: 'Home',
+        path: '/home',
+        name: 'home',
         component: HomePage
     },
     {

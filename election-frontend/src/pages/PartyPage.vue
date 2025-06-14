@@ -1,22 +1,27 @@
 <script setup>
 import PartyList from '@/components/PartyList.vue'
 import Sidebar from '@/components/Sidebar.vue'
-
-import ResidenceSelect from '@/components/ResidenceSelect.vue'
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { getParties, getVotesPerResidence } from '@/services/electionService'
 
 const parties = ref([])
 const selectedResidence = ref(null)
+
+const route = useRoute()
 
 const fetchNationalParties = async () => {
   const response = await getParties('national')
   parties.value = response.data.sort((a, b) => b.votes - a.votes)
 }
 
-const handleResidenceUpdate = async (residenceName) => {
-  selectedResidence.value = residenceName
+const fetchPartiesForResidence = async (residenceName) => {
+  if (!residenceName) {
+    await fetchNationalParties()
+    return
+  }
 
+  selectedResidence.value = residenceName
   const response = await getVotesPerResidence(residenceName)
   parties.value = Object.entries(response.data)
       .map(([name, votes]) => ({
@@ -27,8 +32,25 @@ const handleResidenceUpdate = async (residenceName) => {
       .sort((a, b) => b.votes - a.votes)
 }
 
-onMounted(fetchNationalParties)
+// ✅ Initial check on mount
+onMounted(() => {
+  const residenceFromQuery = route.query.residence
+  if (residenceFromQuery) {
+    fetchPartiesForResidence(residenceFromQuery)
+  } else {
+    fetchNationalParties()
+  }
+})
+
+// ✅ Watch for updates to query param
+watch(
+    () => route.query.residence,
+    (newResidence) => {
+      fetchPartiesForResidence(newResidence)
+    }
+)
 </script>
+
 
 
 <template>

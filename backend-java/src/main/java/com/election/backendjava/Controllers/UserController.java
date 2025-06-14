@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -34,8 +35,14 @@ public class UserController {
         if (userService.emailExists(user.getEmail())) {
             return ResponseEntity.badRequest().body("Email already in use.");
         }
+
+        if (!userService.isStrongPassword(user.getPassword())) {
+            return ResponseEntity.badRequest().body("Wachtwoord moet minstens 8 tekens bevatten, inclusief hoofdletters, kleine letters, cijfers en speciale tekens.");
+        }
+
         return ResponseEntity.ok(userService.save(user));
     }
+
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User user) {
@@ -46,6 +53,8 @@ public class UserController {
         }
 
         String token = jwtUtil.generateToken(existingUserOpt.get().getEmail());
-        return ResponseEntity.ok(Collections.singletonMap("token", token));
-    }
+        return ResponseEntity.ok(Map.of(
+                "token", token,
+                "name", existingUserOpt.get().getName()
+        ));    }
 }
