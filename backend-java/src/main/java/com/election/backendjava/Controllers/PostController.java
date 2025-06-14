@@ -40,19 +40,33 @@ public class PostController {
      * @return the saved post
      */
     @PostMapping
-    public Post createPost(@RequestBody Post post, @RequestHeader("Authorization") String authHeader) {
+    public Post createPost(@RequestBody Post post, @RequestHeader(value = "Authorization", required = false) String authHeader) {
         logger.info("Received request to create post");
+
+        if (authHeader == null) {
+            logger.warn("Missing Authorization header in request to create post");
+            throw new RuntimeException("Authorization header required");
+        }
+
+        logger.debug("Authorization header: {}", authHeader);
+
         try {
             String token = authHeader.replace("Bearer ", "");
+            logger.debug("Extracted token: {}", token);
+
             String email = jwtUtil.validateTokenAndGetEmail(token);
+            logger.debug("Token validated for email: {}", email);
+
             User user = userRepository.findByEmail(email).orElseThrow();
             post.setUser(user);
+
             Post savedPost = postService.save(post);
             logger.info("Post created successfully by user: {}", email);
+
             return savedPost;
         } catch (Exception e) {
             logger.error("Error creating post: {}", e.getMessage(), e);
-            throw e; // eventueel eigen exception afhandelen
+            throw e;
         }
     }
 
