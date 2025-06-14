@@ -1,6 +1,7 @@
 <template>
   <nav class="homepage-navbar">
     <div class="homepage-nav-links">
+      <router-link to="/Home" :class="{ active: isActive('/Home') }">Startpagina</router-link>
       <router-link to="/parties" :class="{ active: isActive('/parties') }">Stemmen</router-link>
       <router-link to="/compare" :class="{ active: isActive('/compare') }">Vergelijk</router-link>
       <router-link to="/forum" :class="{ active: isActive('/forum') }">Forum</router-link>

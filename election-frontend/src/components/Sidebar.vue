@@ -3,6 +3,9 @@
     <div class="sidebar-header">Filter</div>
     <ul class="sidebar-list">
       <li>
+        <router-link to="/parties" active-class="active">Nationaal</router-link>
+      </li>
+      <li>
         <router-link to="/province/votes" active-class="active">Provincie</router-link>
       </li>
       <li>
