@@ -8,6 +8,9 @@ import com.election.backendjava.Utils.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,14 +62,16 @@ class PostControllerTest {
         when(postService.save(any(Post.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        Post result = postController.createPost(post, authHeader);
+        ResponseEntity<?> response = postController.createPost(post, authHeader);
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Post result = (Post) response.getBody();
 
         // Assert
         assertNotNull(result);
         assertEquals(user, result.getUser());
         assertEquals("Dit is een testbericht", result.getContent());
 
-        System.out.println("Test createPost_success geslaagd: Post succesvol opgeslagen met gebruiker " + result.getUser().getEmail());
+        System.out.println("Test createPost_success geslaagd: Post succesvol opgeslagen met gebruiker " + result.getUser().getEmail() + result.getContent());
     }
 
     /**
@@ -74,17 +79,19 @@ class PostControllerTest {
      * Verwacht: RuntimeException met passende boodschap
      */
     @Test
-    void createPost_noAuthHeader_throwsException() {
+    void createPost_noAuthHeader_returnsUnauthorized() {
         Post post = new Post();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            postController.createPost(post, null);
-        });
+        // Act
+        ResponseEntity<?> response = postController.createPost(post, null);
 
-        assertEquals("Authorization header required", exception.getMessage());
+        // Assert
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Authorization header required", response.getBody());
 
-        System.out.println("Test createPost_noAuthHeader_throwsException geslaagd: Goedgekeurd zonder auth header te gooien");
+        System.out.println("Test createPost_noAuthHeader_returnsUnauthorized geslaagd:" + response.getStatusCode() + response.getBody());
     }
+
 
     /**
      * Test start: createPost - poging tot maken post met ongeldig JWT token
@@ -165,7 +172,7 @@ class PostControllerTest {
         when(postService.getAllPosts()).thenReturn(new ArrayList<>());
 
         // Act
-        List<Post> posts = postController.getAllPosts();
+        List<Post> posts = postController.getAllPosts().getBody();
 
         // Assert
         assertNotNull(posts);
@@ -193,7 +200,7 @@ class PostControllerTest {
         when(postService.getAllPosts()).thenReturn(mockPosts);
 
         // Act
-        List<Post> result = postController.getAllPosts();
+        List<Post> result = postController.getAllPosts().getBody();
 
         // Assert
         assertEquals(2, result.size());
