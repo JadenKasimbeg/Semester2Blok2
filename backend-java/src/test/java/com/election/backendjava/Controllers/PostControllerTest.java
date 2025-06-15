@@ -5,6 +5,7 @@ import com.election.backendjava.Models.User;
 import com.election.backendjava.Repositories.UserRepository;
 import com.election.backendjava.Services.PostService;
 import com.election.backendjava.Utils.JwtUtil;
+import io.jsonwebtoken.JwtException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
@@ -39,8 +40,8 @@ class PostControllerTest {
     }
 
     /**
-     * Test start: createPost - succesvol een post maken met geldige token en gebruiker
-     * Verwacht: post wordt opgeslagen met gekoppelde gebruiker
+     * Test start: createPost - successful post with valid jwt token + user
+     * Verwacht: post saved with user
      */
     @Test
     void createPost_success() {
@@ -75,8 +76,8 @@ class PostControllerTest {
     }
 
     /**
-     * Test start: createPost - poging tot maken post zonder Authorization header
-     * Verwacht: RuntimeException met passende boodschap
+     * Test start: createPost - try to create post without authorization
+     * Verwacht: http response 401
      */
     @Test
     void createPost_noAuthHeader_returnsUnauthorized() {
@@ -94,23 +95,22 @@ class PostControllerTest {
 
 
     /**
-     * Test start: createPost - poging tot maken post met ongeldig JWT token
-     * Verwacht: RuntimeException bij invalid token
+     * Test start: createPost - try to create post with invalid Token
+     * Expected: JWTException by invalid token
      */
     @Test
     void createPost_invalidToken_throwsException() {
         Post post = new Post();
         String authHeader = "Bearer invalid.token";
 
-        when(jwtUtil.validateTokenAndGetEmail("invalid.token")).thenThrow(new RuntimeException("Invalid token"));
+        when(jwtUtil.validateTokenAndGetEmail("invalid.token")).thenThrow(new JwtException("Invalid token"));
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            postController.createPost(post, authHeader);
-        });
+        ResponseEntity<?> response = postController.createPost(post, authHeader);
 
-        assertTrue(exception.getMessage().contains("Invalid token"));
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Invalid JWT Token", response.getBody());
 
-        System.out.println("Test createPost_invalidToken_throwsException geslaagd: Ongeldig token leidt tot exceptie");
+        System.out.println("Test createPost_invalidToken_throwsException geslaagd: Ongeldig token leidt tot exceptie" + response.getStatusCode() + response.getBody());
     }
 
     /**
@@ -127,13 +127,12 @@ class PostControllerTest {
         when(jwtUtil.validateTokenAndGetEmail(token)).thenReturn("notfound@example.com");
         when(userRepository.findByEmail("notfound@example.com")).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            postController.createPost(post, authHeader);
-        });
+        ResponseEntity<?> response = postController.createPost(post, authHeader);
 
-        assertTrue(exception instanceof java.util.NoSuchElementException);
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("User not found", response.getBody());
 
-        System.out.println("Test createPost_userNotFound_throwsException geslaagd: Gebruiker niet gevonden leidt tot exceptie");
+        System.out.println("Test createPost_userNotFound_returnNotFound geslaagd: Gebruiker niet gevonden leidt tot 404 " + response.getStatusCode() + response.getBody());
     }
 
     /**
@@ -153,13 +152,12 @@ class PostControllerTest {
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
         when(postService.save(any(Post.class))).thenThrow(new RuntimeException("DB error"));
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            postController.createPost(post, authHeader);
-        });
+        ResponseEntity<?> response = postController.createPost(post, authHeader);
 
-        assertTrue(exception.getMessage().contains("DB error"));
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Error creating post", response.getBody());
 
-        System.out.println("Test createPost_saveFails_throwsException geslaagd: Opslaan faalt correct met exceptie");
+        System.out.println("Test createPost_saveFails_throwsException geslaagd: Opslaan faalt correct met exceptie" + response.getStatusCode() + response.getBody());
     }
 
     /**
@@ -178,7 +176,7 @@ class PostControllerTest {
         assertNotNull(posts);
         assertTrue(posts.isEmpty());
 
-        System.out.println("Test getAllPosts_emptyList geslaagd: Geen posts aanwezig, lege lijst terug");
+        System.out.println("Test getAllPosts_emptyList geslaagd: Geen posts aanwezig, lege lijst terug: " + posts.size());
     }
 
     /**

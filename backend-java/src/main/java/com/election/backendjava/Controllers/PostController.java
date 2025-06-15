@@ -5,6 +5,7 @@ import com.election.backendjava.Models.User;
 import com.election.backendjava.Repositories.UserRepository;
 import com.election.backendjava.Services.PostService;
 import com.election.backendjava.Utils.JwtUtil;
+import io.jsonwebtoken.JwtException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +77,9 @@ public class PostController {
 
             return ResponseEntity.status(HttpStatus.CREATED).body(savedPost);
 
+        }catch (JwtException e) {
+            logger.error("Invalid JWT token: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid JWT Token");
         } catch (NoSuchElementException e) {
             logger.error("User not found: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
