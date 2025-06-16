@@ -1,20 +1,31 @@
 package com.election.backendjava.Models;
 
+import jakarta.persistence.*;
+
 import java.util.Date;
 
+@Entity
+@Table(name = "constituency")
 public class Constituency {
-    private final String electionCategory;
-    private final String registeredName;
-    private final String contestName;
-    private  int validPartyVotes;
-    private final String electionName;
-    private final String electionIdentifier;
-    private final int affiliationIdentifier;
-    private final int contestIdentifier;
-    private final int validCandidateVotes;
-    private final String ElectionDate;
-    private final int candidateIdentifier;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long Id;
+
+    private  String electionCategory;
+    private  String registeredName;
+    private  String contestName;
+    private  int validPartyVotes;
+    private  String electionName;
+    private  String electionIdentifier;
+    private  int affiliationIdentifier;
+    private  int contestIdentifier;
+    private  int validCandidateVotes;
+    private  String ElectionDate;
+    private  int candidateIdentifier;
+
+
+    public Constituency() {}
 
     public Constituency(String electionCategory,
                         String registeredName,
@@ -38,6 +49,8 @@ public class Constituency {
         this.validCandidateVotes = validCandidateVotes;
         ElectionDate = electionDate;
         this.candidateIdentifier = candidateIdentifier;
+
+
     }
 
     public String getElectionCategory() {

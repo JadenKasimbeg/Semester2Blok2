@@ -5,6 +5,7 @@ import com.election.backendjava.DTO.CheckPartyDTO;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import com.election.backendjava.Models.*;
+import com.election.backendjava.Services.ConstituencyService;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,6 +31,9 @@ public class DutchElectionTransformer implements Transformer<Election> {
     private final Map<String, List<Contest>> municipalityMap = new HashMap<>();
     private final Set<String> residences = new HashSet<>();
     private static final Logger LOG = Logger.getLogger(DutchElectionProcessor.class.getName());
+
+    @Autowired
+    private ConstituencyService constituencyService;
 
     @Autowired
     private PostcodeToResidenceMapper postcodeMapper;
@@ -118,7 +122,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
     public ArrayList<ReportingStation> getReportingStations() {
         return new ArrayList<>(reportingStationData);
     }
-
 
 
     @Override
@@ -243,20 +246,46 @@ public class DutchElectionTransformer implements Transformer<Election> {
         String compositeKey = electionIdentifier + "::" + contestIdentifier;
 
         if (candidateIdentifier == 0) {
-            CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap, compositeKey);
             Constituency constituency = new Constituency(
-                    electionCategory, registeredName, contestName, validPartyVotes,
-                    electionName, electionIdentifier, affiliationIdentifier,
-                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
+                    electionCategory,
+                    registeredName,
+                    contestName,
+                    validPartyVotes,
+                    electionName,
+                    electionIdentifier,
+                    affiliationIdentifier,
+                    contestIdentifier,
+                    validCandidateVotes,
+                    electionDate,
+                    candidateIdentifier);
+
+            // Opslaan in DB
+            constituencyService.save(constituency);
+
+            // Lokale map updaten (optioneel)
+            CheckPartyDTO checkParty = new CheckPartyDTO(constituenciesMap, compositeKey);
             checkParty.addPartyConstituencyIfNotExists(contestIdentifier, constituency);
         }
 
         if (candidateIdentifier > 0 && validCandidateVotes >= 0) {
-            CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap, compositeKey);
             Constituency candidateVote = new Constituency(
-                    electionCategory, registeredName, contestName, 0,
-                    electionName, electionIdentifier, affiliationIdentifier,
-                    contestIdentifier, validCandidateVotes, electionDate, candidateIdentifier);
+                    electionCategory,
+                    registeredName,
+                    contestName,
+                    0,
+                    electionName,
+                    electionIdentifier,
+                    affiliationIdentifier,
+                    contestIdentifier,
+                    validCandidateVotes,
+                    electionDate,
+                    candidateIdentifier);
+
+            // Opslaan in DB
+            constituencyService.save(candidateVote);
+
+            // Lokale map updaten (optioneel)
+            CheckCandidateDTO checkCandidateDTO = new CheckCandidateDTO(constituenciesMap, compositeKey);
             checkCandidateDTO.addCandidateConstituencyIfNotExists(contestIdentifier, candidateVote);
         }
     }
@@ -279,7 +308,6 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
         return candidatesMap;
     }
-
 
 
     @Override

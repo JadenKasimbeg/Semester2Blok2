@@ -26,8 +26,6 @@ watch([selectedParty1, selectedParty2], async () => {
 
 <template>
   <div class="page-container">
-    <Sidebar />
-
     <main class="main-content">
       <div class="container">
         <div class="section-title">Vergelijk Partijen</div>
