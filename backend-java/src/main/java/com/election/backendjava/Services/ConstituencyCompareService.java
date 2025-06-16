@@ -20,7 +20,7 @@ public class ConstituencyCompareService {
     }
 
     public List<Map<String, Object>> comparePartiesInConstituency(String contestName, String registeredName1, String registeredName2) {
-        List<Constituency> allVotes = constituencyService.getConstituencyVotes();
+        List<Constituency> allVotes = constituencyService.getAllFromDb();
         Map<String, Candidate> candidateMap = dutchElectionTransformer.getCandidatesMap();
 
         Map<String, Map<String, Object>> result = new HashMap<>();

@@ -23,6 +23,9 @@ public class PostService {
      * @return the saved post
      */
     public Post save(Post post) {
+        if (post.getUser() == null) {
+            throw new IllegalArgumentException("Post must have a user.");
+        }
         return postRepository.save(post);
     }
 

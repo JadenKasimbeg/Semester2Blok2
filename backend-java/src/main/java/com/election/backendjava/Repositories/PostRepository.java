@@ -10,6 +10,4 @@ import java.util.List;
  * Provides CRUD operations via JpaRepository.
  */
 public interface PostRepository extends JpaRepository<Post, Long> {
-    List<Post> findByEmail(String email);
-    List<Post> findALLContentStartsWith(String startsWith);
 }

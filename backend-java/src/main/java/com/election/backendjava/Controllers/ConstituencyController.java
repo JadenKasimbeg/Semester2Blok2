@@ -11,35 +11,22 @@ import java.util.Map;
 @RestController
 @RequestMapping("/constituency")
 public class ConstituencyController {
+
     private final ConstituencyService constituencyService;
 
+    @Autowired
     public ConstituencyController(ConstituencyService constituencyService) {
         this.constituencyService = constituencyService;
     }
 
     @GetMapping("")
     public List<Constituency> getAll() {
-        List<Constituency> constituencyVotes = constituencyService.getConstituencyVotes();
-        return constituencyService.getConstituencyVotes();
+        return constituencyService.getAllFromDb();
     }
 
-    @GetMapping("/candidates")
-    public List<Map<String, Object>> getVotesWithNames(
-            @RequestParam(required = false) String contestName,
-            @RequestParam(required = false) int affiliationId
-    ) {
-        return constituencyService.getConstituencyVotesForCandidates(contestName, affiliationId);
-    }
-
-    // for pie chart
-    @GetMapping("/party-totals")
-    public Map<String, Integer> getTotalVotesPerParty() {
-        return constituencyService.getTotalVotesPerParty();
-    }
-
-    @GetMapping("/unique-constituency")
-    public List<String> getUniqueContests() {
-        return constituencyService.getUniqueContestNames();
+    @GetMapping("/contest/{contestName}")
+    public List<Constituency> getByContest(@PathVariable String contestName) {
+        return constituencyService.getByContestName(contestName);
     }
 
 }

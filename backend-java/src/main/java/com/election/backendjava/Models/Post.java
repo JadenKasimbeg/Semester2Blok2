@@ -62,6 +62,10 @@ public class Post {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     /**
      * Gets the content of the post.
      *
