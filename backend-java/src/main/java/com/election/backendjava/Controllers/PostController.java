@@ -95,12 +95,19 @@ public class PostController {
      * @return ResponseEntity containing a list of all posts and HTTP status code:
      *         <ul>
      *             <li>200 OK - if posts are successfully retrieved</li>
+     *             <li>204 No content - if there are 0 posts </li>
      *         </ul>
      */
     @GetMapping
     public ResponseEntity<List<Post>> getAllPosts() {
         logger.info("Fetching all posts");
         List<Post> posts = postService.getAllPosts();
-        return ResponseEntity.ok(posts);
+
+        if (posts.isEmpty()) {
+            logger.info("No posts found");
+            return ResponseEntity.noContent().build(); // 204 No Content
+        }
+        return ResponseEntity.ok(posts); // 200 OK with list of posts
     }
+
 }
