@@ -20,6 +20,9 @@ public class User {
     // Constructor, getters en setters
     public User() {}
 
+    public User(String mail, String rawpass, Object o) {
+    }
+
     public Long getId() {
         return id;
     }

@@ -58,7 +58,7 @@ public class UserController {
 
         Map<String, Object> response = new HashMap<>();
         response.put("token", token);
-        response.put("name", existingUser.getName()); // ✨ GEBRUIKERSNAAM
+        response.put("name", existingUser.getName());
         return ResponseEntity.ok(response);
     }
 }
