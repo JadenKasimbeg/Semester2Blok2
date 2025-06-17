@@ -2,9 +2,13 @@ package com.election.backendjava.Utils;
 
 import com.election.backendjava.DTO.CheckCandidateDTO;
 import com.election.backendjava.DTO.CheckPartyDTO;
+import com.election.backendjava.Entities.AffiliationEntity;
+import com.election.backendjava.Entities.CandidateEntity;
 import com.election.backendjava.Models.*;
 import com.election.backendjava.Models.Election;
 import com.election.backendjava.Models.*;
+import com.election.backendjava.Repositories.AffiliationRepository;
+import com.election.backendjava.Repositories.CandidateRepository;
 import com.election.backendjava.Services.ConstituencyService;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +41,13 @@ public class DutchElectionTransformer implements Transformer<Election> {
 
     @Autowired
     private PostcodeToResidenceMapper postcodeMapper;
+
+    @Autowired
+    private AffiliationRepository affiliationRepository;
+
+    @Autowired
+    private CandidateRepository candidateRepository;
+
 
     @Override
     public void registerElection(Map<String, String> electionData) {
@@ -75,6 +86,13 @@ public class DutchElectionTransformer implements Transformer<Election> {
         if (contestMap.containsKey(contestId)) {
             contestMap.get(contestId).addAffiliation(partyMap.get(partyId));
         }
+
+        if (!affiliationRepository.existsById(partyId)) {
+            AffiliationEntity entity = new AffiliationEntity(partyId, registeredName);
+            affiliationRepository.save(entity);
+        }
+
+
     }
 
     @Override
@@ -90,6 +108,11 @@ public class DutchElectionTransformer implements Transformer<Election> {
             partyMap.get(affiliationId).addCandidate(candidate);
         }
     }
+
+
+
+
+
 
     @Override
     public void registerUnitVotes(Map<String, String> unitVotesData) {
@@ -308,6 +331,41 @@ public class DutchElectionTransformer implements Transformer<Election> {
         }
         return candidatesMap;
     }
+
+    public void persistElectionData() {
+        // Cache om dubbele CandidateEntity instanties met hetzelfde ID te voorkomen
+        Map<String, CandidateEntity> candidateEntityCache = new HashMap<>();
+
+        for (Affiliation party : partyMap.values()) {
+            // Bouw JPA entity voor Affiliation
+            AffiliationEntity affiliationEntity = new AffiliationEntity(party.getId(), party.getRegisteredName());
+            affiliationEntity.setVotesPerLevel(party.getVotesPerLevel());
+            affiliationEntity.setVotesPerYear(party.getVotesPerYear());
+
+            List<CandidateEntity> candidateEntities = new ArrayList<>();
+
+            for (Candidate candidate : party.getCandidates()) {
+                // Gebruik cache om meerdere instanties met hetzelfde ID te voorkomen
+                CandidateEntity candidateEntity = candidateEntityCache.computeIfAbsent(candidate.getId(), id -> {
+                    CandidateEntity newEntity = new CandidateEntity();
+                    newEntity.setId(candidate.getId()); // Alleen nodig als je ID's zelf beheert
+                    newEntity.setFirstName(candidate.getFirstName());
+                    newEntity.setLastName(candidate.getLastName());
+                    newEntity.setVotes(candidate.getVotes());
+                    return newEntity;
+                });
+
+                // Koppel de kandidaat aan de juiste Affiliation
+                candidateEntity.setAffiliation(affiliationEntity);
+                candidateEntities.add(candidateEntity);
+            }
+
+            affiliationEntity.setCandidates(candidateEntities);
+            affiliationRepository.save(affiliationEntity);
+        }
+    }
+
+
 
 
     @Override
