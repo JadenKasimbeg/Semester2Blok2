@@ -56,7 +56,7 @@ public class ConstituencyCompareService {
                 candidateData.put("candidateIdentifier", constituency.getCandidateIdentifier());
                 candidateData.put("validCandidateVotes", constituency.getValidCandidateVotes());
 
-                String uniqueKey = constituency.getAffiliationIdentifier() + "_" + constituency.getCandidateIdentifier();
+                String uniqueKey = constituency.getAffiliation() + "_" + constituency.getCandidateIdentifier();
                 Candidate candidate = candidateMap.get(uniqueKey);
                 if (candidate != null) {
                     candidateData.put("firstName", candidate.getFirstName());

@@ -260,13 +260,21 @@ public class DutchElectionTransformer implements Transformer<Election> {
         int validPartyVotes = Integer.parseInt(constituencyVoteData.get("ValidPartyVotes"));
         String electionName = constituencyVoteData.get("ElectionName");
         String electionIdentifier = constituencyVoteData.get("ElectionIdentifier");
-        int affiliationIdentifier = Integer.parseInt(constituencyVoteData.get("AffiliationIdentifier"));
+        String affiliationIdentifier = constituencyVoteData.get("AffiliationIdentifier");
         int contestIdentifier = Integer.parseInt(constituencyVoteData.get("ContestIdentifier"));
         int validCandidateVotes = Integer.parseInt(constituencyVoteData.get("ValidCandidateVotes"));
         String electionDate = constituencyVoteData.get("ElectionDate");
         int candidateIdentifier = Integer.parseInt(constituencyVoteData.get("CandidateIdentifier"));
 
         String compositeKey = electionIdentifier + "::" + contestIdentifier;
+
+        // Haal AffiliationEntity op via repository
+        AffiliationEntity affiliationEntity = affiliationRepository.findById(affiliationIdentifier).orElse(null);
+
+        if (affiliationEntity == null) {
+            System.err.println("AffiliationEntity niet gevonden voor id: " + affiliationIdentifier);
+            return;  // of gooi een exception als dat beter is
+        }
 
         if (candidateIdentifier == 0) {
             Constituency constituency = new Constituency(
@@ -276,7 +284,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     validPartyVotes,
                     electionName,
                     electionIdentifier,
-                    affiliationIdentifier,
+                    affiliationEntity,
                     contestIdentifier,
                     validCandidateVotes,
                     electionDate,
@@ -298,7 +306,7 @@ public class DutchElectionTransformer implements Transformer<Election> {
                     0,
                     electionName,
                     electionIdentifier,
-                    affiliationIdentifier,
+                    affiliationEntity,
                     contestIdentifier,
                     validCandidateVotes,
                     electionDate,

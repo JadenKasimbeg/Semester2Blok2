@@ -61,7 +61,7 @@ public class ProvinceService {
 
             Map<String, Object> data = new HashMap<>();
             data.put("registeredName", c.getRegisteredName());
-            data.put("affiliationIdentifier", c.getAffiliationIdentifier());
+            data.put("affiliationIdentifier", c.getAffiliation());
             data.put("validPartyVotes", c.getValidPartyVotes());
             data.put("contestName", normalizedContestName);
             data.put("electionIdentifier", c.getElectionIdentifier());
@@ -72,7 +72,7 @@ public class ProvinceService {
             List<Map<String, Object>> provinceVotes = provinceMap.get(provinceKey);
             boolean partyFound = false;
             for (Map<String, Object> partyData : provinceVotes) {
-                if (partyData.get("affiliationIdentifier").equals(c.getAffiliationIdentifier())) {
+                if (partyData.get("affiliationIdentifier").equals(c.getAffiliation())) {
                     // Als partij al in de provincie bestaat, voeg de stemmen toe
                     int currentVotes = (int) partyData.get("validPartyVotes");
                     partyData.put("validPartyVotes", currentVotes + c.getValidPartyVotes());
@@ -95,7 +95,7 @@ public class ProvinceService {
         for (Constituency c : transformer.getConstituencyVotes()) {
 
             if (c.getCandidateIdentifier() == 0) continue;
-            if (affiliationId != null && affiliationId != c.getAffiliationIdentifier()) continue;
+            if (affiliationId != null && !c.getAffiliation().getId().equals(String.valueOf(affiliationId))) continue;
             String constituency = c.getContestName();
             if (!provinceName.equals(provinces.get(constituency))) continue;
 
@@ -104,9 +104,9 @@ public class ProvinceService {
             data.put("registeredName", c.getRegisteredName());
             data.put("candidateIdentifier", c.getCandidateIdentifier());
             data.put("validCandidateVotes", c.getValidCandidateVotes());
-            data.put("affiliationId", c.getAffiliationIdentifier());
+            data.put("affiliationId", c.getAffiliation().getId());
 
-            String uniqueCandidateKey = c.getAffiliationIdentifier() + "_" + c.getCandidateIdentifier();
+            String uniqueCandidateKey = c.getAffiliation().getId() + "_" + c.getCandidateIdentifier();
             Candidate candidate = candidateMap.get(uniqueCandidateKey);
             if (candidate != null) {
                 data.put("firstName", candidate.getFirstName());
