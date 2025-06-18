@@ -1,4 +1,6 @@
 package com.election.backendjava.Models;
+import com.election.backendjava.Entities.AffiliationEntity;
+
 
 import jakarta.persistence.*;
 
@@ -18,7 +20,11 @@ public class Constituency {
     private  int validPartyVotes;
     private  String electionName;
     private  String electionIdentifier;
-    private  int affiliationIdentifier;
+
+    @ManyToOne
+    @JoinColumn(name = "affiliation_id", referencedColumnName = "id")
+    private AffiliationEntity affiliation;
+
     private  int contestIdentifier;
     private  int validCandidateVotes;
     private  String ElectionDate;
@@ -33,7 +39,7 @@ public class Constituency {
                         int validPartyVotes,
                         String electionName,
                         String electionIdentifier,
-                        int affiliationIdentifier,
+                        AffiliationEntity affiliation,
                         int contestIdentifier,
                         int validCandidateVotes,
                         String electionDate,
@@ -44,7 +50,7 @@ public class Constituency {
         this.validPartyVotes = validPartyVotes;
         this.electionName = electionName;
         this.electionIdentifier = electionIdentifier;
-        this.affiliationIdentifier = affiliationIdentifier;
+        this.affiliation = affiliation;
         this.contestIdentifier = contestIdentifier;
         this.validCandidateVotes = validCandidateVotes;
         ElectionDate = electionDate;
@@ -81,10 +87,13 @@ public class Constituency {
         return electionIdentifier;
     }
 
-    public int getAffiliationIdentifier() {
-        return affiliationIdentifier;
+    public AffiliationEntity getAffiliation() {
+        return affiliation;
     }
 
+    public void setAffiliation(AffiliationEntity affiliation) {
+        this.affiliation = affiliation;
+    }
 
     public int getContestIdentifier() {
         return contestIdentifier;

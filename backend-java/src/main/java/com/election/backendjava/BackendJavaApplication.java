@@ -35,6 +35,9 @@ public class BackendJavaApplication {
 
 		Election election = electionProcessor.processResults("TK2023", resourcePath);
 
+		transformer.persistElectionData();
+
+
 		System.out.println("All the files are processed.\n");
 		System.out.println(election);
 

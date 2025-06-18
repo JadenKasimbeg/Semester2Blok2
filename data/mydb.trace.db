@@ -1643,3 +1643,9 @@ Caused by: org.h2.mvstore.MVStoreException: The file is locked: /Users/kyran.oi/
 	at org.h2.mvstore.SingleFileStore.open(SingleFileStore.java:81)
 	at org.h2.mvstore.MVStore.<init>(MVStore.java:286)
 	... 58 more
+2025-06-18 00:49:55.983659+02:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Table "CANDIDATE" not found; SQL statement:
+SELECT ID, COUNT(*) 
+FROM CANDIDATE 
+GROUP BY ID 
+HAVING COUNT(*) > 1 [42102-232]

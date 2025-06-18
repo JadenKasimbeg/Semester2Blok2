@@ -23,7 +23,7 @@ public class CheckCandidateDTO {
         // Controleer of de kandidaat (candidate) al in de lijst zit voor dit contest
         boolean candidateExists = constituencies.stream().anyMatch(c ->
                 c.getCandidateIdentifier() == constituency.getCandidateIdentifier() &&
-                        c.getAffiliationIdentifier() == constituency.getAffiliationIdentifier());
+                        c.getAffiliation() == constituency.getAffiliation());
 
         if (!candidateExists) {
             constituencies.add(constituency);

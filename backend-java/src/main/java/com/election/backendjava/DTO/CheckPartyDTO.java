@@ -21,7 +21,7 @@ public class CheckPartyDTO {
         List<Constituency> constituencies = constituenciesMap.computeIfAbsent(key, k -> new ArrayList<>());
 
         boolean affiliationExists = constituencies.stream().anyMatch(c ->
-                c.getAffiliationIdentifier() == constituency.getAffiliationIdentifier() &&
+                c.getAffiliation() == constituency.getAffiliation() &&
                         c.getContestName().equals(constituency.getContestName()));
 
         if (!affiliationExists) {
